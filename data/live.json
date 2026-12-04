@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-12-04",
  "values": {
   "bor.BX.inc": {
    "v": 48676.0,
@@ -7,7 +7,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.BX.pov": {
    "v": 27.8,
@@ -15,7 +15,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.BX.unemp": {
    "v": 6.5,
@@ -30,7 +30,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.BK.pov": {
    "v": 19.1,
@@ -38,7 +38,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.BK.unemp": {
    "v": 4.9,
@@ -53,7 +53,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.MN.pov": {
    "v": 16.5,
@@ -61,7 +61,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.MN.unemp": {
    "v": 4.3,
@@ -76,7 +76,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.QN.pov": {
    "v": 12.9,
@@ -84,7 +84,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.QN.unemp": {
    "v": 4.3,
@@ -99,7 +99,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.SI.pov": {
    "v": 11.5,
@@ -107,7 +107,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "bor.SI.unemp": {
    "v": 5.6,
@@ -115,7 +115,7 @@
    "src": "US Census Bureau, ACS data profile",
    "url": "https://api.census.gov/data/2024/acs/acs5/profile",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "city.unemp": {
    "v": 5.0,
@@ -123,7 +123,7 @@
    "src": "US Bureau of Labor Statistics, LAUS (New York city, not seasonally adjusted)",
    "url": "https://data.bls.gov/timeseries/LAUCT365100000000003",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "city.water": {
    "v": 1002.0,
@@ -131,7 +131,7 @@
    "src": "NYC Open Data: Water Consumption in the City of New York (DEP)",
    "url": "https://data.cityofnewyork.us/d/ia2d-e54m",
    "method": "auto",
-   "fetched": "2026-11-27"
+   "fetched": "2026-12-04"
   },
   "city.shoot": {
    "v": 626.0,
@@ -192,7 +192,7 @@
    "nb": "Chelsea, Clinton, Hudson Yards"
   },
   "105": {
-   "pop": 63420,
+   "pop": 55707,
    "unemp": 5.1,
    "burd": 44.5,
    "o65": 19.2,
@@ -348,7 +348,7 @@
    "nb": "Fordham, Morris Heights, University Heights"
   },
   "206": {
-   "pop": 88160,
+   "pop": 78831,
    "unemp": 14.9,
    "burd": 60.0,
    "o65": 11.4,
@@ -856,7 +856,7 @@
   "asOf": "ACS 2020–2024 5-year",
   "src": "US Census Bureau ACS data profiles by PUMA (PUMAs approximate community districts; some cover two districts)",
   "url": "https://api.census.gov/data/2024/acs/acs5/profile",
-  "fetched": "2026-11-27",
+  "fetched": "2026-12-04",
   "districts": 43
  }
 }

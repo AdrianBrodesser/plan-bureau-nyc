@@ -1,22 +1,22 @@
-# Data update report, 2026-11-27
+# Data update report, 2026-12-04
 
 | Figure | Old | New | Result | As of |
 |---|---|---|---|---|
-| bor.BX.pov | 27.6 | 27.8 | updated | ACS 2020–2024 5-year |
+| bor.BX.pov | 27.8 | 27.8 | unchanged | ACS 2020–2024 5-year |
 | bor.BX.unemp | 6.5 | 11.4 | rejected: jump from 6.5 to 11.4 (> 60%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
-| bor.BX.inc | 47600 | 48676.0 | updated | ACS 2020–2024 5-year |
-| bor.BK.pov | 19.8 | 19.1 | updated | ACS 2020–2024 5-year |
+| bor.BX.inc | 48676.0 | 48676.0 | unchanged | ACS 2020–2024 5-year |
+| bor.BK.pov | 19.1 | 19.1 | unchanged | ACS 2020–2024 5-year |
 | bor.BK.unemp | 4.9 | 7.9 | rejected: jump from 4.9 to 7.9 (> 60%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
-| bor.BK.inc | 80263 | 80263.0 | unchanged | ACS 2020–2024 5-year |
-| bor.MN.pov | 17.2 | 16.5 | updated | ACS 2020–2024 5-year |
+| bor.BK.inc | 80263.0 | 80263.0 | unchanged | ACS 2020–2024 5-year |
+| bor.MN.pov | 16.5 | 16.5 | unchanged | ACS 2020–2024 5-year |
 | bor.MN.unemp | 4.3 | 7.6 | rejected: jump from 4.3 to 7.6 (> 60%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
-| bor.MN.inc | 103931 | 103931.0 | unchanged | ACS 2020–2024 5-year |
-| bor.QN.pov | 13.1 | 12.9 | updated | ACS 2020–2024 5-year |
+| bor.MN.inc | 103931.0 | 103931.0 | unchanged | ACS 2020–2024 5-year |
+| bor.QN.pov | 12.9 | 12.9 | unchanged | ACS 2020–2024 5-year |
 | bor.QN.unemp | 4.3 | 7.2 | rejected: jump from 4.3 to 7.2 (> 60%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
-| bor.QN.inc | 88160 | 86136.0 | updated | ACS 2020–2024 5-year |
-| bor.SI.pov | 11.2 | 11.5 | updated | ACS 2020–2024 5-year |
-| bor.SI.unemp | 4.2 | 5.6 | updated | ACS 2020–2024 5-year |
-| bor.SI.inc | 98333 | 98333.0 | unchanged | ACS 2020–2024 5-year |
+| bor.QN.inc | 86136.0 | 86136.0 | unchanged | ACS 2020–2024 5-year |
+| bor.SI.pov | 11.5 | 11.5 | unchanged | ACS 2020–2024 5-year |
+| bor.SI.unemp | 5.6 | 5.6 | unchanged | ACS 2020–2024 5-year |
+| bor.SI.inc | 98333.0 | 98333.0 | unchanged | ACS 2020–2024 5-year |
 | cd.108.unemp | 2.0 | 4.9 | rejected: jump from 2.0 to 4.9 (> 100%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
 | cd.109.unemp | 3.8 | 11.3 | rejected: jump from 3.8 to 11.3 (> 100%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
 | cd.111.unemp | 5.2 | 11.3 | rejected: jump from 5.2 to 11.3 (> 100%), rerun with --accept-jumps if correct | ACS 2020–2024 5-year |
@@ -36,4 +36,6 @@
 | cd.* (districts) |  | 43 | updated 43 of 59 districts | ACS 2020–2024 5-year |
 | city.unemp | 5.0 | 5.0 | unchanged | October 2026 |
 | city.water | 1002.0 | 1002.0 | unchanged | 2024 |
-| city.shoot | 626.0 | 626.0 | unchanged | 12 months to 2026-09-28 |
+| Shootings 5ucz-vwe8 |  |  | failed: https://data.cityofnewyork.us/resource/5ucz-vwe8.json?$select=incident_key&$where=occur_date+between+'2025-09-29T00:00:0: HTTP Error 503: Service Unavailable |  |
+| Shootings 833y-fsy8 |  |  | failed: https://data.cityofnewyork.us/resource/833y-fsy8.json?$select=incident_key&$where=occur_date+between+'2025-09-29T00:00:0: HTTP Error 503: Service Unavailable |  |
+| city.shoot | 626.0 | 2.0 | rejected: 2.0 outside 100–3000 | 12 months to 2026-09-28 |

@@ -79,3 +79,7 @@ CENSUS_API_KEY=... python scripts/update_data.py --dry-run   # see what would ch
 Layout: `src/` game code (model and interface), `data/` live and manual figures, `geo/` community
 district boundaries (NYC Department of City Planning; `scripts/simplify_geo.py` makes the compact
 version), `scripts/` updater, checks and build, `.github/workflows/` the monthly job.
+
+## Fonts
+
+Alfa Slab One, Fredoka and Caveat (SIL Open Font License, licences in `fonts/`) are subset to Latin and embedded into the page by `scripts/build.py`, so the site loads no outside font service.

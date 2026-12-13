@@ -17,6 +17,12 @@ def main():
     cd_fallback = json.dumps(live.get("cd") or {}, separators=(",", ":"))
     ui = (src / "ui.js").read_text().replace("/*CDGEO*/", (geo / "cd_simpl.json").read_text().strip()).replace("/*CDDATA*/", cd_fallback)
     inject = "const LIVE_DATA = " + json.dumps(live, separators=(",", ":"), ensure_ascii=False) + ";\nconst MANUAL_DATA = " + json.dumps(manual, separators=(",", ":"), ensure_ascii=False) + ";\nconst SITE_CONFIG = " + json.dumps(site) + ";\nconst UPDATES_DATA = " + json.dumps(updates, ensure_ascii=False) + ";\n"
+    import base64
+    faces = ""
+    for fam, fn, wt in (("Alfa Slab One", "alfa-slab-one.woff", "400"), ("Fredoka", "fredoka.woff", "300 700"), ("Caveat", "caveat-bold.woff", "400 700")):
+        b64 = base64.b64encode((ROOT / "fonts" / fn).read_bytes()).decode()
+        faces += f'@font-face{{font-family:"{fam}";src:url(data:font/woff;base64,{b64}) format("woff");font-weight:{wt};font-display:swap}}\n'
+    shell = shell.replace("/*FONTS*/", faces)
     html = shell.replace("/*MODEL*/", inject + model).replace("/*UI*/", ui)
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "index.html").write_text(html)

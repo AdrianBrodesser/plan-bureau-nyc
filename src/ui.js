@@ -193,7 +193,7 @@ function header() {
   $('#qtr').textContent = qLabel(S);
   $('#prog').innerHTML = Array.from({ length: 20 }, (_, i) => `<span class="${i < S.t ? 'on' : i === S.t ? 'now' : ''}"></span>`).join('');
   const d = S.b.deficit;
-  $('#chips').innerHTML = `<span class="chip">Support <b>${pct(S.support, 0)}</b></span><span class="chip">Budget <b>${esc(bn(d))}</b>/yr</span><span class="chip opt2">Legal risk <b>${S.legal.toFixed(0)}</b></span><span class="chip opt2">Info <b>${pct(S.info * 100, 0)}</b></span><span class="chip opt2">Rating <b>${esc(ratingName(S.fin.notch).replace(' (S&P scale)', ''))}</b></span>${S.decision ? `<button class="chip" id="decChip" style="border:0;background:#f2b04a;color:#000;cursor:pointer">${esc(S.decision.chip || 'Contract talks')} <b>decide</b></button>` : ''}${S.el2029 ? `<span class="chip" style="${S.el2029.won ? '' : 'background:#000;color:#fff'}">${S.el2029.won ? 'Re-elected' : 'Voted out'} <b>${pct(S.el2029.share)}</b></span>` : `<span class="chip vote">Nov 2029 vote <b>${pct(voteShare(S))}</b></span>`}${S.b.fcb ? '<span class="chip" style="background:#000;color:#fff">State control</span>' : ''}${S.mode === 'sandbox' ? '<span class="chip">Sandbox</span>' : ''}`;
+  $('#chips').innerHTML = `<span class="chip">Support <b>${pct(S.support, 0)}</b></span><span class="chip">Budget <b>${esc(bn(d))}</b>/yr</span><span class="chip opt2">Legal risk <b>${S.legal.toFixed(0)}</b></span><span class="chip opt2">Info <b>${pct(S.info * 100, 0)}</b></span><span class="chip opt2">Rating <b>${esc(ratingName(S.fin.notch).replace(' (S&P scale)', ''))}</b></span>${S.decision ? `<button class="chip dec" id="decChip">${esc(S.decision.chip || 'Contract talks')} <b>decide</b></button>` : ''}${S.el2029 ? `<span class="chip${S.el2029.won ? '' : ' inv'}">${S.el2029.won ? 'Re-elected' : 'Voted out'} <b>${pct(S.el2029.share)}</b></span>` : `<span class="chip vote">Nov 2029 vote <b>${pct(voteShare(S))}</b></span>`}${S.b.fcb ? '<span class="chip inv">State control</span>' : ''}${S.mode === 'sandbox' ? '<span class="chip">Sandbox</span>' : ''}`;
   { const n = S.decBase ? decChanges().length : 0; const q = $('#queued'); if (q) { q.hidden = false; q.innerHTML = n ? `Decisions <b>${n}</b>` : 'Decisions'; q.title = n ? `${n} change${n > 1 ? 's' : ''} queued for this quarter` : 'Every choice for this quarter on one page'; q.classList.toggle('has', n > 0); q.onclick = () => { tab = 'decide'; render(); window.scrollTo({ top: 0 }); }; } }
   $('#undo').disabled = !undoStack.length;
   const dc = $('#decChip'); if (dc) dc.onclick = decisionModal;
@@ -221,7 +221,7 @@ function overview() {
   const row = (k, target) => {
     const d = KP[k]; if (!d) return '';
     const v = last[k], dv = v - prev[k], good = dv * d.better > 0, g = target && d.goal ? d.goal(S) : null, ok = g != null ? met(S, k, v) : null;
-    const col = ok == null ? 'var(--ink2)' : ok ? 'var(--good)' : 'var(--red)';
+    const col = ok == null ? 'var(--ink2)' : ok ? 'var(--good)' : 'var(--redtx)';
     const pr = g != null ? goalProg(k, v) : null;
     const bd = target && S.t < 20 ? mc().band[k] : null, bl = bd ? bd[bd.length - 1] : null;
     const rng = bl ? `<td class="r mu rngc" title="Middle 80% of 40 simulated futures with random events and varied assumptions">${esc(d.f(bl.p10))} to ${esc(d.f(bl.p90))}</td>` : '<td></td>';
@@ -563,7 +563,7 @@ function solverHTML() {
     if (se.deficit > -0.3 && se.deficit < 0.5) bind.push('the operating budget (more spending would trigger the Financial Control Board)');
     if (S.trainScale < 1) bind.push('training capacity at CUNY');
     res = `<div class="grid g2" style="margin-top:12px"><div><h3>Proposed changes (${r.evals} plans tested)</h3><div class="scroll"><table><thead><tr><th>Lever</th><th class="r">Now</th><th class="r">Solver</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td><td class="r"><b>${esc(x[2])}</b></td></tr>`).join('') || '<tr><td colspan="3" class="note">No change beats your current plan.</td></tr>'}</tbody></table></div></div>
-      <div><h3>Result at the end of the plan</h3><div class="scroll"><table><thead><tr><th>Indicator</th><th class="r">Your plan</th><th class="r">Solver</th><th class="r">Goal</th></tr></thead><tbody>${Object.keys(SOLVE_NAMES).concat(['deficit', 'vote']).map(k => { const d = KP[k]; const g = d.goal ? d.goal(S) : null; const ok = g != null ? met(S, k, se[k]) : null; return `<tr><td>${esc(d.name)}</td><td class="r">${esc(d.f(ne[k]))}</td><td class="r" style="color:${ok == null ? 'inherit' : ok ? 'var(--good)' : 'var(--red)'}"><b>${esc(d.f(se[k]))}</b></td><td class="r note">${g != null ? esc(d.gtxt(g)) : ''}</td></tr>`; }).join('')}</tbody></table></div></div></div>
+      <div><h3>Result at the end of the plan</h3><div class="scroll"><table><thead><tr><th>Indicator</th><th class="r">Your plan</th><th class="r">Solver</th><th class="r">Goal</th></tr></thead><tbody>${Object.keys(SOLVE_NAMES).concat(['deficit', 'vote']).map(k => { const d = KP[k]; const g = d.goal ? d.goal(S) : null; const ok = g != null ? met(S, k, se[k]) : null; return `<tr><td>${esc(d.name)}</td><td class="r">${esc(d.f(ne[k]))}</td><td class="r" style="color:${ok == null ? 'inherit' : ok ? 'var(--good)' : 'var(--redtx)'}"><b>${esc(d.f(se[k]))}</b></td><td class="r note">${g != null ? esc(d.gtxt(g)) : ''}</td></tr>`; }).join('')}</tbody></table></div></div></div>
       <p style="margin-top:10px">${unmet.length ? `<b>Out of reach under today's laws:</b> ${unmet.map(k => esc(SOLVE_NAMES[k])).join(', ')}. ${bind.length ? 'The binding constraint is ' + bind.join(' and ') + '.' : ''} Change laws (revenue, ownership, land) and solve again.` : '<b>All ticked goals are reachable.</b>'} Cost of the solver's plan: ${bn(CAPITAL.reduce((a, c) => a + r.plan.cap[c.id], 0))}/yr capital.</p>
       <div class="row"><button class="btn go" id="applySol">Apply this plan</button><button class="btn" id="dropSol">Discard</button></div>`;
   }
@@ -613,7 +613,7 @@ function planTables() {
     return `<tr><td><b>${esc(r.name)}</b><br><span class="note">${esc(r.unit)}</span><details><summary>how it's calculated</summary><span class="note">${esc(r.how)}</span></details></td><td class="r">${esc(f(r.need))}</td><td class="r">${esc(f(r.have))}</td><td><div class="bal"><div class="meter"><i class="${ok ? 'ok' : 'bad'}" style="width:${Math.min(100, ratio * 100)}%"></i></div><span class="num" style="white-space:nowrap;font-size:13px">${pct(ratio * 100, 0)}</span></div></td></tr>`;
   }).join('')}</tbody>`;
   projCache = null; const p = proj(); const end = p[p.length - 1], now = S.hist[S.hist.length - 1];
-  $('#endT').innerHTML = `<thead><tr><th>Indicator</th><th class="r">Now</th><th class="r">End of plan</th><th class="r">Goal</th></tr></thead><tbody>${GOALK.concat(['rent', 'top', 'gcp']).map(k => { const d = KP[k]; const g = d.goal ? d.goal(S) : null; const ok = g != null ? met(S, k, end[k]) : null; return `<tr><td>${esc(d.name)}</td><td class="r">${esc(d.f(now[k]))}</td><td class="r" style="color:${ok == null ? 'inherit' : ok ? 'var(--good)' : 'var(--red)'}"><b>${esc(d.f(end[k]))}</b></td><td class="r note">${g != null ? esc(d.gtxt(g)) : ''}</td></tr>`; }).join('')}</tbody>`;
+  $('#endT').innerHTML = `<thead><tr><th>Indicator</th><th class="r">Now</th><th class="r">End of plan</th><th class="r">Goal</th></tr></thead><tbody>${GOALK.concat(['rent', 'top', 'gcp']).map(k => { const d = KP[k]; const g = d.goal ? d.goal(S) : null; const ok = g != null ? met(S, k, end[k]) : null; return `<tr><td>${esc(d.name)}</td><td class="r">${esc(d.f(now[k]))}</td><td class="r" style="color:${ok == null ? 'inherit' : ok ? 'var(--good)' : 'var(--redtx)'}"><b>${esc(d.f(end[k]))}</b></td><td class="r note">${g != null ? esc(d.gtxt(g)) : ''}</td></tr>`; }).join('')}</tbody>`;
 }
 
 // ---------- people: ages, child care, schools, CUNY, elder care, labor ----------
@@ -641,7 +641,7 @@ function peopleView() {
         <div class="row sp"><span>Public school enrollment (district)</span><b class="num">${n0(S.ed.enroll)}</b></div>
         <div class="row sp"><span>Teachers still needed for class-size law</span><b class="num">${n0(Math.max(0, S.ed.teacherGap))}</b></div>
         <div class="row sp"><span>CUNY students</span><b class="num">${n0(S.cu.enroll)}</b></div>
-        <div class="row sp"><span>Training seats asked / available</span><b class="num" style="color:${asked > cap ? 'var(--red)' : 'inherit'}">${n0(asked)} / ${n0(cap)}</b></div>
+        <div class="row sp"><span>Training seats asked / available</span><b class="num" style="color:${asked > cap ? 'var(--redtx)' : 'inherit'}">${n0(asked)} / ${n0(cap)}</b></div>
         <p class="note">Enrollment is projected to fall another 128,000 by 2034–35. CUNY and the colleges run your training programs, so their capacity caps how fast you can retrain people.</p></div>
       <div class="card"><h2>Elder care</h2>
         <div class="row sp"><span>Residents 65+</span><b class="num">${n0(G.s65)}</b></div>
@@ -1266,7 +1266,7 @@ function decTaxSum() {
   const propCh = D.prop.some((x, c) => Math.abs(x - S.tax.prop[c]) > 1e-9), albCh = TAXDEF.some(t => t.who === 'albany' && Math.abs(tget(D, t) - tget(S.tax, t)) > 1e-9);
   $('#dTxVote').disabled = !propCh || S.lost; $('#dTxAlb').disabled = !albCh || S.lost;
   const v = propCh ? (S.mode === 'sandbox' ? { pass: true, yes: 51, no: 0 } : propTaxVote(S, D)) : null;
-  o.innerHTML = Math.abs(d) < 0.05 && !propCh && !albCh ? 'Your draft matches the taxes in force.' : `Your draft would raise <b>${d >= 0 ? '+' : '−'}$${Math.abs(d).toFixed(1)}B a year</b> after people and firms react.${v ? ` Council whip count for the property rates: <b style="color:${v.pass ? 'var(--good)' : 'var(--red)'}">${v.yes} yes, ${v.no} no</b>.` : ''} Nothing changes until you vote or send it.`;
+  o.innerHTML = Math.abs(d) < 0.05 && !propCh && !albCh ? 'Your draft matches the taxes in force.' : `Your draft would raise <b>${d >= 0 ? '+' : '−'}$${Math.abs(d).toFixed(1)}B a year</b> after people and firms react.${v ? ` Council whip count for the property rates: <b style="color:${v.pass ? 'var(--good)' : 'var(--redtx)'}">${v.yes} yes, ${v.no} no</b>.` : ''} Nothing changes until you vote or send it.`;
 }
 function taxCouncilVote(D) {
   if (S.lost) return; const v = S.mode === 'sandbox' ? { pass: true, yes: 51, no: 0, by: [] } : propTaxVote(S, D);
@@ -1798,6 +1798,16 @@ const POSTERS = {
     return g;
   },
 };
+// campaign poster: a golden sun rising behind the skyline, orange-red rays, a plum star
+POSTERS.rally = () => {
+  const cx = 300, cy = 600, L = 640, n = 15, a0 = Math.PI * 1.22, span = Math.PI * 0.56; let g = '<defs><clipPath id="rayClip"><circle cx="300" cy="600" r="590"/></clipPath></defs><g clip-path="url(#rayClip)">';
+  for (let i = 0; i < n; i++) { const w = span / n, b0 = a0 + i * w + w * 0.18, b1 = b0 + w * 0.5; g += `<polygon points="${cx},${cy} ${(cx + Math.cos(b0) * L).toFixed(1)},${(cy + Math.sin(b0) * L).toFixed(1)} ${(cx + Math.cos(b1) * L).toFixed(1)},${(cy + Math.sin(b1) * L).toFixed(1)}" fill="var(--flame)"/>`; }
+  g += '</g>';
+  g += `<circle cx="${cx}" cy="${cy}" r="250" fill="var(--off)"/><circle cx="${cx}" cy="${cy}" r="232" fill="var(--gold)"/><circle cx="${cx}" cy="${cy}" r="186" fill="none" stroke="var(--flame)" stroke-width="16"/>`;
+  const st = Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 58 : 142, a = -Math.PI / 2 + k * Math.PI / 5; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy - 30 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+  g += `<polygon points="${st}" fill="var(--plum)" stroke="var(--off)" stroke-width="8" stroke-linejoin="round"/>`;
+  return g;
+};
 Object.assign(POSTERS, {
   // E: a planning sheet with an approval stamp
   stamp: () => {
@@ -2269,8 +2279,8 @@ function climateView() {
     <p class="lead">The Paris Agreement aims to limit warming to 1.5 °C. Scientists' pathways for that cut global greenhouse gases about 43% below 2019 levels by 2030 and 60% by 2035. New York's own law (Local Law 97) asks for 40% below 2005 by 2030 and carbon neutrality by 2050. Your plan target follows the 1.5 °C pathway: <b>${esc(KP.ghg.f(goal))} Mt by the end of 2031</b>.</p>
     <div class="climtop">
       <div><span class="note">Emissions now</span><b class="num big">${KP.ghg.f(last.ghg)} Mt</b><span class="note">CO₂e a year · 2027: ${KP.ghg.f(h[0].ghg)}</span></div>
-      <div><span class="note">${done ? 'End of 2031 (actual)' : 'Projected end of 2031'}</span><b class="num big" style="color:${end.ghg <= goal ? 'var(--good)' : 'var(--red)'}">${KP.ghg.f(end.ghg)} Mt</b><span class="note">1.5 °C path: ${KP.ghg.f(goal)} · Local Law 97: ${KP.ghg.f(ll(19))}</span></div>
-      <div><span class="note">City's fair share of the global 1.5 °C budget</span><b class="num big" style="color:var(--red)">${left > 0 ? Math.round(left) + ' Mt left' : 'used up'}</b><span class="note">${outQ ? 'Runs out ' + esc(outQ) : 'Lasts beyond 2031 at this pace'}</span></div>
+      <div><span class="note">${done ? 'End of 2031 (actual)' : 'Projected end of 2031'}</span><b class="num big" style="color:${end.ghg <= goal ? 'var(--good)' : 'var(--redtx)'}">${KP.ghg.f(end.ghg)} Mt</b><span class="note">1.5 °C path: ${KP.ghg.f(goal)} · Local Law 97: ${KP.ghg.f(ll(19))}</span></div>
+      <div><span class="note">City's fair share of the global 1.5 °C budget</span><b class="num big" style="color:var(--redtx)">${left > 0 ? Math.round(left) + ' Mt left' : 'used up'}</b><span class="note">${outQ ? 'Runs out ' + esc(outQ) : 'Lasts beyond 2031 at this pace'}</span></div>
     </div>
     <section class="climgrid">
       <div class="card"><h2>Emissions against the targets</h2><div class="fig" id="clFig"></div><p class="note">Solid: history. Dashed: your plan. Red line: 1.5 °C pathway. Grey line: Local Law 97.</p></div>
@@ -2680,7 +2690,6 @@ function startScreen() {
   const dn = $('#dataNote'); if (dn) { const na = Object.values(LIVE.values || {}).filter(x => x.method === 'auto').length; dn.textContent = `Last data update: ${LIVE.generated || 'n/a'}` + (na ? ` · ${na} figures refreshed automatically` : ''); }
   if (!shared && saved && saved.v === 3 && saved.t > 0) { $('#resumeNote').innerHTML = `A saved plan exists (${esc(qLabel(saved))}). <button class="btn" id="resume" style="margin-left:8px">Resume it</button>`; $('#resume').onclick = () => boot(saved); }
   $('#pgfx').innerHTML = (POSTERS[(SITE && SITE.poster) || 'star'] || POSTERS.star)();
-  { const g = $('#pgfx'), fit = () => g.setAttribute('preserveAspectRatio', innerWidth >= 1700 ? 'xMinYMid slice' : 'xMaxYMax meet'); fit(); addEventListener('resize', fit); }
   $('#introOpen').onclick = () => openIntro(0);
   $('#whyOpen').onclick = openPrologue;
   $('#teachOpen').onclick = openTeach; $('#teachTop').onclick = openTeach;

@@ -4,24 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan Bureau</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
 <style>
-/* VOICE a public planning bureau's poster wall: direct, confident, plain words
-   IDEA a 1920s planning poster brought to New York: cream paper, black ink, one red that means "the plan"
-   PICTURE the start poster: a red sun over a black skyline, cut by a red diagonal; huge condensed type
-   COLOUR newsprint cream, true black, plan red; poster blue for data; ochre/green/violet only inside charts
-   TYPE Archivo throughout: condensed 800 for headlines and figures, normal width for reading
-   LAYOUT black command bar, tab strip, content on a 1240px sheet; hard-edged panels with ink borders */
+/*FONTS*/</style>
+<style>
+/* VOICE a 1970s campaign poster brought to life: direct, warm, loud, plain words
+   IDEA a printed rally poster for running the city: plum sky, golden type, orange-red stamp, black ink
+   PICTURE the start poster: golden slab headline with a hard orange-red shadow over a black skyline podium
+   COLOUR plum #4A2C85, golden yellow #F4B41A, orange-red #FF5A36, off-black #111111; pale golden paper for long reading
+   TYPE Alfa Slab One for headings, Fredoka for reading and controls, Caveat for hand-lettered accents
+   LAYOUT chunky colour blocks, thick black borders, hard offset shadows, nothing soft */
 :root{color-scheme:light dark;
---bg:light-dark(#e8dfc6,#141210);--panel:light-dark(#f6f0de,#1c1a17);--panel2:light-dark(#ede5cd,#25221d);--ink:light-dark(#000000,#f3ebd6);--ink2:light-dark(#4d463a,#bcb39d);--line:light-dark(#c9bc98,#3b362d);--rule:light-dark(#000000,#5a5246);
---paper:light-dark(#f6f0de,#1c1a17);--navy:light-dark(#1f2f6e,#8ea3e6);--navyd:#1b2860;--orange:light-dark(#e3612b,#e87446);--yellow:light-dark(#f1cf3b,#e2c13a);--pink:light-dark(#eeaaa2,#d78a83);
---red:light-dark(#d2231b,#ff5a4a);--redtx:light-dark(#b3170f,#ff7a6c);--redfill:light-dark(#d2231b,#b8231a);--redbg:light-dark(#f6d9cf,#3c1c17);--good:light-dark(#1d6b3a,#5ac485);--goodbg:light-dark(#dbe8cf,#1b2e20);--warn:light-dark(#8f5400,#f0a63a);--warnbg:light-dark(#f4e1b5,#352812);
---s1:light-dark(#2e5ba8,#5e8bd8);--s2:light-dark(#c46a0c,#d07e28);--s3:light-dark(#2c8c6a,#35a982);--s4:light-dark(#7a4bb0,#9c78d8);
---r0:light-dark(#8ea7d0,#1f3557);--r1:light-dark(#6a8cc0,#2c4f84);--r2:light-dark(#4a70ab,#4a70ab);--r3:light-dark(#2d518a,#7393c6);--r4:light-dark(#17305a,#a9c0e3);
---water:light-dark(#c8cfc6,#10141a);--park:light-dark(#c6cf9e,#28311f);--land:light-dark(#ddd2b2,#29251f);
---display:"Archivo","Arial Narrow",system-ui,sans-serif;--text:"Archivo",system-ui,sans-serif}
+--plum:#4A2C85;--gold:#F4B41A;--flame:#FF5A36;--off:#111111;
+--bg:light-dark(#FCE6B0,#4A2C85);--panel:light-dark(#FFF4D6,#3B216E);--panel2:light-dark(#F8D88C,#5A3A99);--ink:light-dark(#111111,#F4B41A);--ink2:light-dark(#3E2670,#F2DDA6);--line:light-dark(#D7B25E,#7457B2);--rule:#111111;
+--paper:light-dark(#FFF4D6,#3B216E);--navy:light-dark(#4A2C85,#C9B0EC);--navyd:#4A2C85;--orange:#FF5A36;--yellow:#F4B41A;--pink:light-dark(#F7A38E,#E0876F);
+--red:#FF5A36;--redtx:light-dark(#B3300F,#FF8C70);--redfill:#FF5A36;--redbg:light-dark(#FBD0BE,#6A2B5E);--good:light-dark(#1A6636,#86E0A6);--goodbg:light-dark(#DCE7C0,#2F4A57);--warn:light-dark(#8A4F00,#FFB061);--warnbg:light-dark(#F7D48A,#5C3A6E);
+--band:light-dark(#4A2C85,#111111);--onbg:light-dark(#111111,#F4B41A);--onfg:light-dark(#F4B41A,#111111);
+--s1:light-dark(#5B3AA6,#8FD3FF);--s2:light-dark(#C2410C,#FF8C70);--s3:light-dark(#0E8A63,#7FE0B8);--s4:light-dark(#1F5FA8,#F4B41A);
+--r0:light-dark(#E2D3F3,#5E3FA0);--r1:light-dark(#BFA3E2,#7E5EC0);--r2:light-dark(#9472CB,#A383D8);--r3:light-dark(#6847A8,#C9B0EC);--r4:light-dark(#3A1F6E,#F0E4FF);
+--water:light-dark(#AFC7D8,#2A1752);--park:light-dark(#C9CF8E,#4E5A8C);--land:light-dark(#F3D894,#6648A6);
+--head:"Alfa Slab One","Rockwell",Georgia,serif;--hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+--display:"Fredoka","Varela Round","Arial Rounded MT Bold",Arial,sans-serif;--text:"Fredoka","Varela Round","Arial Rounded MT Bold",Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -679,24 +681,254 @@ select{max-width:100%}
 @media(max-width:640px){.ptop{flex-direction:column;align-items:flex-start}.ptop .row{margin-left:0;justify-content:flex-start}}
 .tform{display:grid;gap:10px}.tform select{font:inherit;font-size:15px}.tform .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:600px){.tform .g2{grid-template-columns:1fr}}
+
+/* ===== campaign poster layer (Dec 2026): plum, gold, orange-red, off-black; slab, rounded, hand ===== */
+*{font-synthesis:none}
+body{font:16px/1.5 var(--text);font-weight:400;letter-spacing:.005em}
+b,strong,th{font-weight:600}
+h1,h2,h3,.ph,.bigq,.intro h2,.pro h2,.unum,.cfbig .num,.prostats b,.tle .tly,.chero h1.ph,.jgrid h2,.dtop h2,.dsec h2,.unit-main h2,.tline h2,.myths h2,.quiz h2,.reads h2,.subcard h2,.xsec h2,.toy h4,.qq,.myth .mq,.teach-h,.cfhead h1,main>.view>h1:not(.ph){font-family:var(--head);font-weight:400;font-stretch:100%;letter-spacing:.005em}
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.05}
+h2{font-size:20px;line-height:1.15}
+h3{font-family:var(--display);font-weight:600;font-size:17px}
+.num,.kpi .v,.sl output,.dproj>b,.num.big,.jt b.num,.cmapn b,.qtr,.chip b,.cfv{font-family:var(--display);font-weight:600;font-stretch:100%;font-variant-numeric:tabular-nums}
+.lead,.unit-main>p,.tres,.ev li,.qx,.sl output{font-family:var(--text)}
+.lead,.unit-main>p{font-size:17.5px;line-height:1.55}
+a{color:var(--s1);text-decoration-thickness:2px;text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--flame);outline-offset:3px}
+.btn:focus-visible,.dchip:focus-visible,.opt:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar :focus-visible,.rail :focus-visible,.hero :focus-visible{outline-color:var(--gold)}
+
+/* buttons: printed tickets with a hard black shadow; they press down on hover */
+.btn{border-radius:6px;border:3px solid var(--off);background:var(--gold);color:var(--off);font:600 15.5px/1.2 var(--text);padding:9px 16px;min-height:44px;box-shadow:4px 4px 0 var(--off);transition:transform .08s ease-out,box-shadow .08s ease-out;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:not(.go):not(.proGo):hover,.btn:hover{background:var(--gold);transform:translateY(4px);box-shadow:none;filter:none}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.go,.btn.subst,.teach .btn.teach-b,.bar .btn.go,.btn.drun{background:var(--flame);color:var(--off);border-color:var(--off)}
+.btn.go:hover,.btn.subst:hover,.teach .btn.teach-b:hover,.bar .btn.go:hover{background:var(--flame);filter:none}
+.btn:disabled,.btn:disabled:hover{opacity:.5;transform:none;box-shadow:4px 4px 0 var(--off);cursor:not-allowed}
+.bar .btn{background:var(--gold);color:var(--off);border-color:var(--off)}
+.btn.queued{background:var(--panel);color:var(--off)}.btn.queued.has{background:var(--gold);color:var(--off);border-color:var(--off)}
+.btn.queued b,.dnav a b{background:var(--off);color:var(--gold)}
+.btn.proGo{background:var(--flame);color:var(--off);border-color:var(--off)}.btn.proAlt{background:var(--gold);color:var(--off);border-color:var(--off)}
+.qa .btn{justify-content:flex-start;background:var(--panel);color:var(--ink)}
+.qa .btn.right{background:var(--goodbg);color:var(--ink)}.qa .btn.wrong{background:var(--redbg);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.btn:hover,.btn:active{transform:none}}
+.pill{border-radius:6px;border:2px solid var(--off);background:var(--panel);font-weight:600}
+.qm{border-radius:4px;border-width:2px;font-family:var(--display);font-weight:700}
+.qm:hover,.qm:focus-visible{background:var(--ink);color:var(--bg)}
+select,.fl input,.fl textarea{border:2px solid var(--off);border-radius:6px;background:var(--panel);color:var(--ink)}
+
+/* top bar: a plum banner with a flame and black stripe under it */
+.bar{background:var(--plum);color:var(--gold);border-bottom:6px solid var(--flame);box-shadow:0 4px 0 var(--off)}
+.bar .star{fill:var(--gold)}
+.qtr{font-family:var(--head);font-weight:400;font-size:24px;color:var(--gold);text-shadow:2px 2px 0 var(--flame)}
+.chip{border:2px solid var(--gold);border-radius:4px;color:var(--gold);background:transparent;font-weight:500}
+.bar .chip{border-color:color-mix(in srgb,var(--gold) 70%,transparent);color:#FFF1C9}
+.bar .chip b{color:var(--gold);font-weight:700}
+.prog span{background:rgba(17,17,17,.45)}.prog span.on{background:var(--gold)}.prog span.now{background:var(--flame)}
+
+/* department rail: off-black, gold labels, the current page is a gold ticket */
+#app:not([hidden]){background:var(--bg)}
+@media(min-width:1100px){
+#app:not([hidden]){background:linear-gradient(90deg,var(--off) 0 232px,var(--bg) 232px)}
+.rail{background:var(--off)}
+.rail .railhead{background:var(--plum);color:var(--gold);font:400 18px/1.05 var(--head);text-transform:none;border-bottom:6px solid var(--flame);text-shadow:2px 2px 0 var(--off)}
+.rail .railhead .star{fill:var(--flame)}
+.rail .railhead small{font:500 12.5px var(--text);color:#FFF1C9;text-shadow:none}
+.tgl{color:#CDB98A;font:600 12.5px var(--text)}
+.rail button{color:#FFF1C9;font-weight:500;border-radius:0}
+.rail button:hover{color:var(--gold);background:#24163F}
+.rail button .no{color:var(--flame);font:700 14px var(--display)}
+.rail button[aria-selected=true]{background:var(--gold);color:var(--off);box-shadow:inset 6px 0 0 var(--flame);font-weight:600}
+.rail button[aria-selected=true] .no{color:var(--off)}
+.rail .railsub,.railsub{background:var(--flame);color:var(--off);border:3px solid var(--off);border-radius:6px;box-shadow:3px 3px 0 var(--gold);font:600 15px var(--text)}
+.rail .railsub:hover{filter:none;transform:translateY(3px);box-shadow:none}
+.rail .railsub[aria-selected=true]{outline:3px solid var(--gold);outline-offset:2px}
+}
+@media(max-width:1099px){.tabs{background:var(--off)}.tabs button{color:#FFF1C9}.tabs button[aria-selected=true]{background:var(--gold);color:var(--off);box-shadow:inset 0 -5px 0 var(--flame)}
+#tabs .railsub{border-radius:6px;background:var(--flame);color:var(--off);border:2px solid var(--gold)}
+.bar #next{box-shadow:4px 4px 0 var(--off)}}
+
+/* page headings: slab type, a black rule and a flame tab above */
+main>.view>h1:not(.ph),.view>.learn>h1{font-size:clamp(30px,3.6vw,48px);line-height:1.04;text-shadow:3px 3px 0 color-mix(in srgb,var(--flame) 85%,transparent)}
+main>.view>h1:not(.ph)[data-no]::before{font-family:var(--head);font-weight:400;color:var(--flame);text-shadow:none;font-size:.62em;margin-top:.16em}
+main>.view>h1:not(.ph)::after,.view>.learn>h1::after,.cfhead::after{background:linear-gradient(90deg,var(--flame) 0 160px,transparent 160px)}
+.cfhead h1{text-shadow:3px 3px 0 var(--flame)}
+.card>h2:first-child,.card>.row.sp:first-child>h2,.modal .card>h2:first-child{background:var(--band);color:var(--gold);font:400 18px/1.2 var(--head);border-radius:4px 4px 0 0}
+.cft .grp td{background:var(--band);color:var(--gold);font:600 14px var(--display)}
+.kpi .v{font-size:27px;font-weight:600;line-height:1.08}
+.kpi .l{font-weight:500}
+.kpi.sel{outline:3px solid var(--flame)}
+.up{color:var(--good)}.dn{color:var(--redtx)}
+.ev.bad b{color:var(--redtx)}
+.tag.red{color:var(--redtx)}
+
+/* panels: solid blocks, thick ink borders, hard shadows */
+.modal{background:color-mix(in srgb,var(--off) 70%,transparent)}
+.modal .card{border:3px solid var(--off);border-top:12px solid var(--flame);border-radius:8px;box-shadow:10px 10px 0 var(--off);background:var(--panel)}
+.modal .card>h2:first-child{border-radius:0}
+.toy,.dside,.subform{border:3px solid var(--off);border-radius:8px;box-shadow:6px 6px 0 var(--flame);background:var(--panel)}
+.att li{border:2px solid var(--off);border-radius:6px;background:var(--panel)}
+.att .a-info{background:transparent;border-style:dashed}
+#pop{border:3px solid var(--off);border-radius:8px;box-shadow:6px 6px 0 var(--flame)}
+#pop .ph2{color:var(--redtx)}
+.tt{background:var(--off);color:#FFF1C9;border-left:5px solid var(--flame);border-radius:4px;font-family:var(--text)}
+.tip{border:3px solid var(--off);border-left:12px solid var(--flame);border-radius:6px;background:var(--panel)}
+.tip b{color:var(--ink);font-family:var(--head);font-weight:400}
+.calq,.upd li,.gloop li,.gcol,.gfirst li{border:3px solid var(--off);border-radius:6px}
+.calq.now{border-color:var(--off);box-shadow:5px 5px 0 var(--flame)}.calq.now b{color:var(--ink)}
+.gcol.gin{border-color:var(--off);box-shadow:5px 5px 0 var(--flame)}
+.gcol.gout{background:var(--band);color:#FFF1C9}.gcol.gout .gnode b{color:var(--gold)}
+.gloop li::before{font-family:var(--head);font-weight:400;color:var(--flame);text-shadow:2px 2px 0 var(--off)}
+.gloopback span{background:var(--bg)}
+.gback,.gloopback span{font-family:var(--hand);font-weight:700;font-size:22px;color:var(--redtx)}
+.gchk{border-radius:6px;border-width:3px}
+.upd time{color:var(--redtx);font-family:var(--head);font-weight:400}
+.cmtxt{border-left:8px solid var(--flame);border-radius:0 6px 6px 0}
+
+/* law options: printed tickets, the one in force gets a hand-stamped mark */
+.opt{border:2px solid color-mix(in srgb,var(--off) 55%,transparent);border-radius:6px;background:var(--panel)}
+.opt:hover{border-color:var(--off)}
+.opt.on{border:3px solid var(--off);background:var(--panel2);box-shadow:inset 8px 0 0 var(--flame),4px 4px 0 var(--off)}
+.opt.on::after{font:700 21px/1 var(--hand);color:var(--redtx);border:2.5px solid var(--flame);border-radius:6px;background:var(--panel);padding:1px 8px 3px}
+.opt .n{font-weight:600}
+.dchip{border:2px solid color-mix(in srgb,var(--off) 55%,transparent);border-radius:6px;font-family:var(--text);font-weight:500}
+.dchip:hover{border-color:var(--off);background:var(--panel)}
+.dchip.on{background:var(--onbg);color:var(--onfg);border-color:var(--onbg)}.dchip.on::before{background:var(--flame);border-color:var(--flame)}
+.dchip.on small{color:var(--onfg);opacity:.85}
+.dside{top:calc(var(--barh,64px) + 16px)}
+.dnav{border-top:3px solid var(--off);border-bottom:3px solid var(--off)}
+.dnav a{font-weight:600}
+.layers button,.seg2 button,.mapctl button{font-family:var(--text);font-weight:600}
+.layers button{border:2px solid var(--off);border-radius:6px}
+.layers button.on,.seg2 button.on{background:var(--onbg);color:var(--onfg)}
+.seg2{border:2px solid var(--off);border-radius:6px}.seg2 button{border-left-width:2px;border-left-color:var(--off)}
+.mapctl button{border:2px solid var(--off);border-radius:6px;box-shadow:3px 3px 0 var(--off)}
+.steps button{border:2px solid var(--off);border-radius:4px;font-family:var(--display);font-weight:700}
+.steps button.on{background:var(--flame);border-color:var(--off);color:var(--off)}
+.bigq{color:var(--redtx);border:4px solid var(--flame);border-radius:8px;font-size:clamp(30px,4.2vw,50px);text-shadow:none}
+.myth{background:var(--plum);color:#FFF1C9;border:3px solid var(--off);border-radius:8px;box-shadow:6px 6px 0 var(--flame)}
+.myth .mq{color:var(--gold)}
+.myth::after{color:var(--gold);font:700 20px var(--hand)}
+.myth.open{background:var(--panel);color:var(--ink);border-color:var(--off)}.myth.open .mq{color:var(--ink)}.myth.open::after{color:var(--redtx)}
+.unum{color:var(--flame);text-shadow:4px 4px 0 var(--off);font-size:96px}
+.cfbig .num{color:var(--redtx);font-size:clamp(46px,6.4vw,92px)}
+.cmapn b{color:var(--redtx)}
+.tle .tly{font-size:34px}.tle.k-plan .tly{color:var(--redtx)}
+.prostats b{color:var(--flame);text-shadow:3px 3px 0 var(--off)}
+.ingame{border-left:8px solid var(--flame)}
+.teach{border-radius:8px}
+
+/* prologue slides: full poster blocks */
+.bg-red{background:var(--flame);color:var(--off)}.bg-red p{color:var(--off)}
+.bg-black{background:var(--off);color:#FFF1C9}.bg-black h2{color:var(--gold)}
+.bg-paper{--ink:#F4B41A;--ink2:#F2DDA6;--paper:#4A2C85;--bg:#4A2C85;background:var(--plum);color:#FFF1C9}.bg-paper h2{color:var(--gold);text-shadow:4px 4px 0 var(--flame)}
+.bg-red h2{text-shadow:4px 4px 0 var(--gold)}
+.bg-black h2{text-shadow:4px 4px 0 var(--flame)}
+.pro h2{font-size:clamp(40px,5.6vw,92px);line-height:1}
+.pro.big h2{font-size:clamp(48px,7.6vw,124px)}
+.prodots a{border-radius:2px}
+#prologue[data-bg=paper] .prodots{color:var(--gold)}
+.pronext{font:700 26px/1 var(--hand);text-decoration-thickness:2px}
+.intro .ill{background:var(--flame)}
+.intro .ill .ink{fill:var(--off)}.intro .ill .red{fill:var(--plum)}.intro .ill .pap{fill:var(--flame)}.intro .ill .sk{stroke:var(--off)}.intro .ill text{fill:var(--off)!important}
+.intro h2{font-size:clamp(26px,3vw,36px);line-height:1.05;text-transform:none}
+
+/* ===== the start poster ===== */
+.start{background:var(--off);min-height:100vh;color:#FFF1C9;display:block;overflow:hidden}
+.start .wrap{min-height:0;display:block;padding-block:0}
+.hero{position:relative;background:var(--plum);color:#FFF1C9;padding-top:clamp(14px,2.4vw,28px)}
+.hero .wrap{position:relative;z-index:1}
+.ptop{border-bottom:4px solid var(--gold);padding-bottom:14px}
+.ptop::before{display:none}
+.ptop .brand{font:400 21px/1 var(--head);text-transform:none;color:var(--gold);text-shadow:2px 2px 0 var(--flame)}
+.ptop .brand .star{fill:var(--flame)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:end;gap:clamp(12px,3vw,48px);margin-top:clamp(20px,4vw,56px)}
+.hcopy{padding-bottom:clamp(120px,15vw,230px)}
+.start .wrap .slogan,.slogan{display:inline-block;margin:0 0 6px -4px;background:none;color:var(--gold);font:700 clamp(26px,2.8vw,40px)/1 var(--hand);padding:0;transform:rotate(-4deg);transform-origin:left bottom;letter-spacing:0}
+.slogan::after{content:"";display:block;height:4px;background:var(--flame);margin-top:2px;width:86%;transform:skewX(-20deg)}
+#start h1.ph span{background:none;padding:0;margin:0;-webkit-box-decoration-break:slice;box-decoration-break:slice}
+.ph,.start .ph{font:400 clamp(56px,9.4vw,150px)/.92 var(--head);color:var(--gold);text-shadow:4px 4px 0px #FF5A36;text-transform:none;letter-spacing:0;margin:10px 0 22px;max-width:7.2ch}
+#start .plead,.plead{background:var(--off);box-shadow:none;color:#FFF1C9;font:500 clamp(17px,1.6vw,21px)/1.4 var(--text);max-width:34ch;padding:12px 16px;margin:0;border-left:10px solid var(--flame);transform:rotate(-1deg);display:inline-block}
+.pgfx{position:relative;inset:auto;right:auto;top:auto;width:100%;height:auto;overflow:visible;max-height:min(70vh,640px);display:block;align-self:end;margin-bottom:clamp(40px,6vw,90px)}
+.skyline{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(110px,15vw,240px);display:block;fill:var(--off);z-index:2;pointer-events:none}
+.hbody{background:var(--off);position:relative;z-index:3}
+.hbody .wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:start;padding-block:0 clamp(40px,6vw,80px)}
+.pctl{margin-top:calc(-1 * clamp(70px,9vw,150px));position:relative;background:var(--gold);color:var(--off);border:4px solid var(--off);border-radius:8px;box-shadow:10px 10px 0 var(--flame);padding:18px 18px 20px;max-width:none;transform:rotate(-.6deg)}
+.pctl .plab{font:400 18px var(--head);color:var(--off)}
+.pctl .qm{color:var(--off)}
+.city{border:2px solid var(--off);border-radius:6px;background:#FCE6B0;color:var(--off)}
+.city b{font:600 19px var(--display)}
+.city.on{background:var(--plum);color:var(--gold);border-color:var(--off)}
+.city span{opacity:1}
+.seg{border:2px solid var(--off);border-radius:6px;overflow:hidden;background:#FCE6B0}
+.seg button{color:var(--off);font-weight:500}
+.seg button+button{border-left:2px solid var(--off)}
+.seg button.on{background:var(--plum);color:var(--gold);font-weight:600}
+#begin{font:400 21px var(--head);min-height:56px;letter-spacing:.01em}
+.hside{display:flex;flex-direction:column;gap:22px;padding-top:clamp(18px,3vw,40px)}
+.teach{margin:0;max-width:560px;background:var(--flame);color:var(--off);border:4px solid var(--off);border-left-width:4px;box-shadow:8px 8px 0 var(--gold);transform:rotate(.8deg)}
+.teach p{color:var(--off)}
+.teach-h{font-size:22px;line-height:1.1}
+.teach .btn.teach-b{background:var(--gold)}
+.start .note{color:#F2DDA6;font-size:14px}
+.start .pfoot{margin:0;padding:0}
+.hero .ptop .btn{box-shadow:4px 4px 0 var(--off)}
+@media(min-width:1700px){.start .wrap{max-width:1640px;margin:0 auto;padding-inline:clamp(32px,4vw,80px)}.pgfx{left:auto;width:100%}}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}.hbody .wrap{grid-template-columns:minmax(0,1fr)}.hside{padding-top:8px}}
+@media(max-width:760px){
+.start{display:block}.start .wrap{order:initial;padding-bottom:0}
+.hgrid{grid-template-columns:minmax(0,1fr);margin-top:20px}
+.start .wrap .slogan{margin-top:52px}
+.hcopy{padding-bottom:0}
+.pgfx{order:0;margin:0 auto;max-width:300px;height:190px;margin-bottom:clamp(70px,22vw,120px)}
+.ph,.start .ph{font-size:clamp(50px,15vw,84px)}
+.pctl{margin-top:-30px;transform:none;box-shadow:6px 6px 0 var(--flame)}
+.teach{transform:none}
+.skyline{height:110px}
+}
+@media(max-width:640px){.ptop .row{gap:10px}.ptop .btn{min-height:40px;padding:6px 11px;font-size:14.5px}}
+.chero h1.ph{color:var(--ink);text-shadow:4px 4px 0 var(--flame);font-size:clamp(40px,5.2vw,80px);line-height:1;max-width:none;margin:0 0 16px}
+.btn.queued,.btn.queued:hover{background:#FFF4D6;color:var(--off)}
+@media(min-width:1100px){.rail .railhead{font-size:17px;white-space:nowrap}.rail .railsub{width:calc(100% - 32px)}}
+.bar .chip.dec{background:var(--flame);color:var(--off);border:2px solid var(--off);cursor:pointer;font-family:var(--text)}.bar .chip.dec b{color:var(--off)}
+.bar .chip.inv{background:var(--off);color:var(--gold);border-color:var(--off)}
+.gl .no{color:var(--redtx)}
+.unum{color:var(--redtx);text-shadow:4px 4px 0 var(--flame)}
+@media(max-width:700px){.cfbtns{flex-direction:row;flex-wrap:wrap;gap:12px}.cfbtns .subbtn{margin-left:0}}
+.bar .brand{font:400 18px/1 var(--head);text-transform:none;color:var(--gold);text-shadow:2px 2px 0 var(--flame)}.bar .brand .star{fill:var(--flame)}
+#prologue .proskip,#prologue[data-bg=black] .proskip{background:var(--gold);color:var(--off);border-color:var(--off)}
+#prologue[data-bg=black] .proskip{border-color:var(--gold)}
 </style>
 </head>
 <body>
 <div id="start" class="start">
-  <svg class="pgfx" id="pgfx" viewBox="0 0 600 800" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"></svg>
-  <div class="wrap">
-    <div class="ptop"><div class="brand"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.5 14.6,9 22.5,9 16.1,13.7 18.6,21.5 12,16.7 5.4,21.5 7.9,13.7 1.5,9 9.4,9"/></svg><span>Plan Bureau</span></div><span class="row"><button class="btn" id="whyOpen">Why this exists</button><button class="btn" id="introOpen">How it works</button><button class="btn" id="teachTop">For teachers</button><button class="btn subst" id="subStart">Submit your plan</button></span></div>
-    <p class="slogan">Create and manage a five-year plan</p>
-    <h1 class="ph"><span>Plan the city</span></h1>
-    <p class="plead">You decide what gets built, who pays and who benefits, with real public data that updates itself.</p>
-    <div class="pctl">
-      <div><div class="plab">City</div><div class="cities" id="cities"></div></div>
-      <div><div class="plab">Rules <button type="button" class="qm" data-help="mode" aria-label="What do the rules mean?">?</button></div><div class="seg" id="modeSeg"><button data-m="real" class="on">Realistic: the city's real legal and money limits apply</button><button data-m="sandbox">Sandbox: the city has full powers</button></div></div>
-      <button class="btn go" id="begin">Start the plan in 2027</button>
+  <section class="hero">
+    <div class="wrap">
+      <div class="ptop"><div class="brand"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.5 14.6,9 22.5,9 16.1,13.7 18.6,21.5 12,16.7 5.4,21.5 7.9,13.7 1.5,9 9.4,9"/></svg><span>Plan Bureau</span></div><span class="row"><button class="btn" id="whyOpen">Why this exists</button><button class="btn" id="introOpen">How it works</button><button class="btn" id="teachTop">For teachers</button><button class="btn subst" id="subStart">Submit your plan</button></span></div>
+      <div class="hgrid">
+        <div class="hcopy">
+          <p class="slogan">Create and manage a five-year plan</p>
+          <h1 class="ph"><span>Plan the city</span></h1>
+          <p class="plead">You decide what gets built, who pays and who benefits, with real public data that updates itself.</p>
+        </div>
+        <svg class="pgfx" id="pgfx" viewBox="0 0 600 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+      </div>
     </div>
-    <aside class="teach" aria-label="For teachers"><div><b class="teach-h">Teaching with Plan Bureau?</b><p>Are you a teacher or lecturer and want to use this simulation in class? Get in touch. We are happy to help with lesson ideas, classroom set-ups and questions about the model.</p></div><button class="btn teach-b" id="teachOpen">Contact us</button></aside>
-    <div class="pfoot"><p class="note" id="resumeNote"></p><p class="note" id="dataNote"></p></div>
-  </div>
+    <svg class="skyline" viewBox="0 0 2400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0,200 L0,82 L8,82 L8,64 L59,64 L59,82 L67,82 L67,62 L113,62 L113,89 L143,89 L143,97 L151,97 L151,79 L179,79 L179,97 L187,97 L187,73 L215,73 L215,136 L223,136 L223,118 L277,118 L277,136 L285,136 L285,80 L355,80 L355,27 L415,27 L430,92 L444,92 L444,70 L456,70 L456,48 L464,48 L464,22 L468,22 L468,0 L470,0 L470,22 L474,22 L474,48 L482,48 L482,70 L494,70 L494,92 L508,92 L508,79 L516,79 L516,61 L550,61 L550,79 L558,79 L558,113 L566,113 L566,103 L568,89 L580,89 L582,103 L582,113 L595,113 L595,40 L650,40 L650,64 L704,64 L704,61 L751,61 L751,89 L759,89 L759,71 L782,71 L782,89 L790,89 L790,114 L859,114 L859,71 L901,71 L901,91 L927,91 L927,71 L957,71 L957,65 L965,65 L965,47 L974,47 L974,65 L982,65 L982,89 L990,89 L990,71 L1008,71 L1008,89 L1016,89 L1016,37 L1070,37 L1070,81 L1134,81 L1134,44 L1198,44 L1198,83 L1206,83 L1206,65 L1230,65 L1230,83 L1238,83 L1238,104 L1246,104 L1246,94 L1248,80 L1260,80 L1262,94 L1262,104 L1279,104 L1279,66 L1321,66 L1321,45 L1377,45 L1377,43 L1420,43 L1420,69 L1480,69 L1480,90 L1488,90 L1488,72 L1510,72 L1510,90 L1518,90 L1518,64 L1579,64 L1579,83 L1646,83 L1646,74 L1691,74 L1720,40 L1726,34 L1746,8 L1750,8 L1750,0 L1752,0 L1752,8 L1756,8 L1776,34 L1782,40 L1782,143 L1790,143 L1790,125 L1826,125 L1826,143 L1834,143 L1834,73 L1842,73 L1842,55 L1877,55 L1877,73 L1885,73 L1885,102 L1925,102 L1925,39 L1959,39 L1959,144 L1967,144 L1967,126 L2007,126 L2007,144 L2015,144 L2050,92 L2064,92 L2064,70 L2076,70 L2076,48 L2084,48 L2084,22 L2088,22 L2088,0 L2090,0 L2090,22 L2094,22 L2094,48 L2102,48 L2102,70 L2114,70 L2114,92 L2128,92 L2128,89 L2195,89 L2195,130 L2203,130 L2203,112 L2213,112 L2213,130 L2221,130 L2221,42 L2273,42 L2273,36 L2334,36 L2334,90 L2342,90 L2342,72 L2366,72 L2366,90 L2374,90 L2374,77 L2426,77 L2400,200 Z"/></svg>
+  </section>
+  <section class="hbody">
+    <div class="wrap">
+      <div class="pctl">
+        <div><div class="plab">City</div><div class="cities" id="cities"></div></div>
+        <div><div class="plab">Rules <button type="button" class="qm" data-help="mode" aria-label="What do the rules mean?">?</button></div><div class="seg" id="modeSeg"><button data-m="real" class="on">Realistic: the city's real legal and money limits apply</button><button data-m="sandbox">Sandbox: the city has full powers</button></div></div>
+        <button class="btn go" id="begin">Start the plan in 2027</button>
+      </div>
+      <div class="hside">
+        <aside class="teach" aria-label="For teachers"><div><b class="teach-h">Teaching with Plan Bureau?</b><p>Are you a teacher or lecturer and want to use this simulation in class? Get in touch. We are happy to help with lesson ideas, classroom set-ups and questions about the model.</p></div><button class="btn teach-b" id="teachOpen">Contact us</button></aside>
+        <div class="pfoot"><p class="note" id="resumeNote"></p><p class="note" id="dataNote"></p></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div id="prologue" hidden role="dialog" aria-modal="true" aria-label="Why this project exists"></div>

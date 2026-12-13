@@ -898,6 +898,33 @@ main>.view>h1:not(.ph)::after,.view>.learn>h1::after,.cfhead::after{background:l
 .bar .brand{font:400 18px/1 var(--head);text-transform:none;color:var(--gold);text-shadow:2px 2px 0 var(--flame)}.bar .brand .star{fill:var(--flame)}
 #prologue .proskip,#prologue[data-bg=black] .proskip{background:var(--gold);color:var(--off);border-color:var(--off)}
 #prologue[data-bg=black] .proskip{border-color:var(--gold)}
+
+/* ===== usability pass (Dec 2026) ===== */
+.qm{position:relative;width:26px;height:26px;min-width:26px;font-size:14.5px;margin-left:6px;vertical-align:middle}
+.qm::after{content:"";position:absolute;inset:-9px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--plum);vertical-align:middle;cursor:pointer}
+details summary{padding:8px 0;min-height:24px}
+.tag{font-size:13px}
+.toyc.rat label{font-size:14px}.toyc.rat label b{font-size:14px}
+div.kpi{cursor:default}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+/* press-down only where there is a real pointer to hover; on touch the button presses while the finger is down */
+@media(hover:none){
+.btn:hover,.btn:not(.go):not(.proGo):hover{transform:none;box-shadow:4px 4px 0 var(--off)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.rail .railsub:hover{transform:none;box-shadow:3px 3px 0 var(--gold)}
+}
+@media(pointer:coarse){
+.btn,.pill,.dchip,.mapctl button,.layers button,.seg2 button,.steps button{min-height:44px}
+.lnk{padding:10px 0;display:inline-block}
+.city,.seg button{min-height:48px}
+}
+main.wrap{padding-block:26px 64px}
+@media(max-width:1099px){main.wrap{padding-bottom:112px}}
+@media(pointer:coarse){.tip button,.dnav a{min-height:44px}.dnav a{display:inline-flex;align-items:center}}
+/* readable line length: about 75 characters per line, wherever text sits */
+main p,main .card li,main .learn li,.modal p{max-width:76ch}
+main .tip p,main .cfbig p{max-width:none}
 </style>
 </head>
 <body>
@@ -971,7 +998,7 @@ main>.view>h1:not(.ph)::after,.view>.learn>h1::after,.cfhead::after{background:l
   </main>
   </div>
 </div>
-<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Plan Bureau"><div class="card" id="modalCard"></div></div>
 <script>
 /*MODEL*/
 </script>

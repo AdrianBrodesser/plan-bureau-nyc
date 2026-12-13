@@ -238,7 +238,7 @@ function overview() {
       <aside class="cfside"><h2>${rep ? 'Report for ' + esc(rep.label) : 'Briefing'}</h2>
         <ul class="list">${evs || `<li>You take office on 1 January 2027 with a $125.8B budget, a 1.41% rental vacancy rate and a power grid NYISO already flags as short in summer. Open <b>Decisions</b> to see every choice in one place, with what needs attention first. Then run the quarter.</li><li>Every resource is a balance: homes need construction crews, crews need training, everything needs money, and money comes from a tax base that can leave.</li>`}</ul></aside>
     </div>
-    <section class="cfchart"><div class="row sp"><h2 id="mainT">${esc(KP[selKpi].name)}</h2><label class="note row" style="gap:6px"><input type="checkbox" id="bandT" ${showBand ? 'checked' : ''} style="width:18px;height:18px"> show the 10–90% range of 40 simulated futures</label></div><p class="note" style="margin:0">Solid: history. Dashed: projection.${showBand ? ' Shaded: range with random events.' : ''}</p><div class="fig" id="mainFig"></div></section>`;
+    <section class="cfchart"><div class="row sp"><h2 id="mainT">${esc(KP[selKpi].name)}</h2><label class="note row" style="gap:6px"><input type="checkbox" id="bandT" ${showBand ? 'checked' : ''}> show the 10–90% range of 40 simulated futures</label></div><p class="note" style="margin:0">Solid: history. Dashed: projection.${showBand ? ' Shaded: range with random events.' : ''}</p><div class="fig" id="mainFig"></div></section>`;
   $$('#v-overview tr.cf').forEach(r => { r.onclick = () => { selKpi = r.dataset.k; overview(); $('#mainT').scrollIntoView({ block: 'nearest' }); }; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.onclick(); } }; });
   $('#bandT').onchange = e => { showBand = e.target.checked; overview(); };
   $('#subOv').onclick = submitForm; $('#toDec').onclick = () => { tab = 'decide'; render(); window.scrollTo({ top: 0 }); };
@@ -569,8 +569,8 @@ function solverHTML() {
   }
   return `<div class="row sp"><h2 style="margin:0">Let the bureau find the cheapest plan ${qm('solver', 'the solver')}</h2><button class="btn go" id="runSol" ${solving ? 'disabled' : ''}>${solving ? 'Searching…' : 'Solve'}</button></div>
     <p class="note" style="margin:6px 0 10px">Searches every investment and training lever for the cheapest plan that meets the goals you tick by Q4 2031, without triggering the Financial Control Board or losing the 2029 election. Real planning offices do this with linear programming, invented by Leonid Kantorovich in 1939.</p>
-    <div class="row" style="gap:6px 14px">${Object.keys(SOLVE_NAMES).map(k => `<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" class="sg" value="${k}" ${solveGoals.includes(k) ? 'checked' : ''} style="width:18px;height:18px">${esc(SOLVE_NAMES[k])}</label>`).join('')}
-    <label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="solTax" ${solveTax ? 'checked' : ''} style="width:18px;height:18px"><b>May change taxes</b> (commercial property rate, millionaire surcharge)</label>${qm('solver.tax', 'letting the solver change taxes')}</div>
+    <div class="row" style="gap:6px 14px">${Object.keys(SOLVE_NAMES).map(k => `<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" class="sg" value="${k}" ${solveGoals.includes(k) ? 'checked' : ''}>${esc(SOLVE_NAMES[k])}</label>`).join('')}
+    <label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="solTax" ${solveTax ? 'checked' : ''}><b>May change taxes</b> (commercial property rate, millionaire surcharge)</label>${qm('solver.tax', 'letting the solver change taxes')}</div>
     <div class="meter" style="margin-top:10px;${solving ? '' : 'display:none'}"><i id="solBar" style="width:0%"></i></div>${res}`;
 }
 function bindSolver() {
@@ -701,7 +701,7 @@ function scenariosView() {
   const sel = (id, v) => `<select id="${id}" aria-label="Indicator">${KPIS.filter(x => x.better !== 0 || x.k === 's65').map(x => `<option value="${x.k}" ${x.k === v ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
   $('#v-scenarios').innerHTML = `<h1>Compare plans before you commit</h1>
     <p class="lead">Save your current laws and plan as a scenario, change them, save again, and compare where each leads by Q4 2031. Then check how sure you can be: 40 simulated futures with random shocks, and a test of which assumptions matter most.</p>
-    <div class="card"><div class="row sp"><h2 style="margin:0">Scenarios</h2><div class="row"><input id="scName" type="text" placeholder="Name, e.g. Vienna model" style="padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:16px;min-height:44px;width:220px"><button class="btn go" id="scSave" ${scs.length >= 4 ? 'disabled' : ''}>Save current plan</button>${qm('scenario', 'saving a scenario')}</div></div>
+    <div class="card"><div class="row sp"><h2 style="margin:0">Scenarios</h2><div class="row"><input id="scName" type="text" aria-label="Scenario name" placeholder="Name, e.g. Vienna model" style="padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:16px;min-height:44px;width:220px"><button class="btn go" id="scSave" ${scs.length >= 4 ? 'disabled' : ''}>Save current plan</button>${qm('scenario', 'saving a scenario')}</div></div>
       <p class="note">Up to four. Each is projected from today's state without random events.</p>
       <div class="row" style="margin:8px 0">${sel('scM', scMetric)}</div>
       <div class="fig" id="scFig"></div>
@@ -1093,8 +1093,21 @@ function endCard() {
   setTimeout(() => { const b = $('#subEnd'); if (b) b.onclick = submitForm; }, 0);
   return `<p style="margin:10px 0"><button class="btn go" id="subEnd">Submit this plan as a proposal</button></p><p class="lead" style="margin-top:8px">You met <b>${done.length} of ${GOALK.length}</b> goals. ${done.length >= 7 ? 'A plan that delivered.' : done.length >= 4 ? 'Partial fulfilment, the usual outcome of real five-year plans.' : 'The plan fell short; read the balances to see which constraint bound first.'}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px">${GOALK.map(k => goalRow(k, last)).join('')}</div>`;
 }
-function modal(html) { $('#modalCard').classList.remove('wide'); $('#modalCard').innerHTML = html; $('#modal').classList.add('on'); const c = $('#mClose'); if (c) { c.onclick = closeModal; c.focus(); } }
-function closeModal() { $('#modal').classList.remove('on'); $('#modalCard').classList.remove('wide'); }
+function modal(html) { noteOpener(); $('#modalCard').classList.remove('wide'); $('#modalCard').innerHTML = html; $('#modal').classList.add('on'); const c = $('#mClose'); if (c) { c.onclick = closeModal; c.focus(); } }
+let modalFrom = null;
+function noteOpener() { const a = document.activeElement; if (!$('#modal').classList.contains('on') && a && a !== document.body && !a.closest('#modal')) modalFrom = a; }
+function closeModal() { const was = $('#modal').classList.contains('on'); $('#modal').classList.remove('on'); $('#modalCard').classList.remove('wide'); if (was) { const f = modalFrom; modalFrom = null; if (f && document.contains(f) && f.offsetParent !== null) f.focus(); } }
+// keep keyboard focus inside an open dialog (prologue or modal); Tab cycles within it
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const pro = $('#prologue'), box = pro && !pro.hidden ? pro : ($('#modal').classList.contains('on') ? $('#modal') : null);
+  if (!box) return;
+  const f = [...box.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden');
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+});
 function toast(msg) { modal(`<p style="margin:0 0 12px">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn go" id="mClose">OK</button></div>`); }
 function changed() { projCache = null; mcCache = null; save(); header(); }
 let saveT = null;
@@ -1458,7 +1471,7 @@ function vizView() {
       <div><div class="note">Data</div><div class="seg2" id="vzSrc">${VZ_SRC.map(s => `<button data-s="${s[0]}" class="${VZ.src === s[0] ? 'on' : ''}">${esc(s[1])}</button>`).join('')}</div></div>
       <div class="row" style="gap:8px 14px">${[0, 1, 2].map(sel).join('')}</div>
       <div><div class="note">Chart</div><div class="seg2" id="vzType">${VZ_TYPES[VZ.src].map(t => `<button data-t="${t[0]}" class="${VZ.type === t[0] ? 'on' : ''}">${esc(t[1])}</button>`).join('')}</div></div>
-      ${VZ.src === 'time' ? `<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="vzDiff" ${VZ.diff ? 'checked' : ''} style="width:18px;height:18px">Correlate quarter-to-quarter changes, not levels</label>` : ''}
+      ${VZ.src === 'time' ? `<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="vzDiff" ${VZ.diff ? 'checked' : ''}>Correlate quarter-to-quarter changes, not levels</label>` : ''}
     </div>
     <div class="row" style="gap:6px;margin-top:10px"><span class="note">Try:</span>${VZ_PRE.map((p, i) => `<button class="pill" data-p="${i}">${esc(p.n)}</button>`).join('')}</div></div>
     <div class="grid g21" style="margin-top:14px">
@@ -1710,10 +1723,10 @@ function introHTML() {
     <div class="inav"><button class="skip" id="iSkip">${last ? '' : 'Skip the intro'}</button>${introStep ? '<button class="btn" id="iBack">Back</button>' : ''}${last && S ? '<button class="btn" id="iGuide">Full guide</button>' : ''}<button class="btn go" id="iNext">${last ? (S ? 'Start planning' : 'Close') : 'Next'}</button></div></div></div>`;
 }
 function openIntro(step = 0) {
-  introStep = step;
+  introStep = step; noteOpener();
   const card = $('#modalCard'); card.classList.add('wide'); card.innerHTML = introHTML(); $('#modal').classList.add('on');
   const bind = () => {
-    $$('[data-st]', card).forEach(b => b.onclick = () => { introStep = +b.dataset.st; card.innerHTML = introHTML(); bind(); });
+    $$('[data-st]', card).forEach(b => b.onclick = () => { introStep = +b.dataset.st; card.innerHTML = introHTML(); bind(); const n = $(`[data-st="${introStep}"]`, card); if (n) n.focus(); });
     const done = () => { try { localStorage.setItem('pb-intro', '1'); } catch (e) { } card.classList.remove('wide'); closeModal(); };
     $('#iNext').onclick = () => { if (introStep === INTRO.length - 1) done(); else { introStep++; card.innerHTML = introHTML(); bind(); $('#introH').focus(); } };
     const bk = $('#iBack'); if (bk) bk.onclick = () => { introStep--; card.innerHTML = introHTML(); bind(); $('#introH').focus(); };
@@ -2194,7 +2207,7 @@ function submitView() {
           <label class="fl">Name of your plan<input id="sbName" type="text" maxlength="80" value="${esc(S.sharedName || '')}" placeholder="e.g. Homes first, taxes on the top 1%"></label>
           <label class="fl">What did you find? What should the city actually do?<textarea id="sbNote" rows="5" maxlength="1200" placeholder="Which choice made the biggest difference, what surprised you, and why it could work in the real city"></textarea></label>
           <div class="grid g2" style="gap:10px"><label class="fl">Your name (optional)<input id="sbAuthor" type="text" maxlength="80"></label><label class="fl">Email for replies (optional)<input id="sbContact" type="email" maxlength="120"></label></div>
-          <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbPub" checked style="width:18px;height:18px">You may publish this proposal (without my email address)</label>
+          <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbPub" checked>You may publish this proposal (without my email address)</label>
         </div>
         <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           ${trap('sbBot')}<button class="btn go" id="sbMail" ${em || SITE.formKey ? '' : 'disabled'}>Send to Plan Bureau</button>
@@ -2343,11 +2356,11 @@ const TAB_GROUPS = [['Start here', ['guide']], ['The plan', ['decide', 'overview
 const VIEWS = { submit: submitView, decide: decideView, overview, map: mapView, laws: lawsView, taxes: taxesView, plan: planView, economy: economyView, politics: politicsView, scenarios: scenariosView, viz: vizView, labor: peopleView, services: servicesView, justice: justiceView, climate: climateView, budget: budgetView, trends: trendsView, learn: learnView, sources: sourcesView, guide: guideView, updates: updatesView };
 function tabs() {
   let n = 0;
-  $('#tabs .wrap').innerHTML = `<button class="railsub" role="tab" aria-selected="${tab === 'submit'}" data-t="submit" type="button">Submit your plan</button>` + TAB_GROUPS.map(([gname, ids]) => `<div class="tg"><span class="tgl">${esc(gname)}</span>${ids.map(id => { const no = id === 'guide' ? '★' : '§' + (++n); return `<button role="tab" aria-selected="${id === tab}" data-t="${id}"><span class="no">${no}</span><span>${esc(TABS.find(t => t[0] === id)[1])}</span></button>`; }).join('')}</div>`).join('');
+  $('#tabs .wrap').innerHTML = `<button class="railsub" aria-selected="${tab === 'submit'}"${tab === 'submit' ? ' aria-current="page"' : ''} data-t="submit" type="button">Submit your plan</button>` + TAB_GROUPS.map(([gname, ids]) => `<div class="tg"><span class="tgl">${esc(gname)}</span>${ids.map(id => { const no = id === 'guide' ? '★' : '§' + (++n); return `<button type="button" aria-selected="${id === tab}"${id === tab ? ' aria-current="page"' : ''} data-t="${id}"><span class="no">${no}</span><span>${esc(TABS.find(t => t[0] === id)[1])}</span></button>`; }).join('')}</div>`).join('');
   $('#tabs .wrap').insertAdjacentHTML('beforeend', `<div class="tg tgx"><span class="tgl">About</span><button type="button" id="railWhy">Why this exists</button><button type="button" id="railHow">How it works</button><button type="button" id="railTeach">For teachers</button><button type="button" id="railStart">Back to the start</button></div>`);
   $('#railTeach').onclick = openTeach; $('#railWhy').onclick = openPrologue; $('#railHow').onclick = () => openIntro(0);
   $('#railStart').onclick = () => { save(); $('#app').hidden = true; $('#start').hidden = false; startScreen(); window.scrollTo({ top: 0 }); };
-  $$('#tabs button[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); window.scrollTo({ top: 0 }); try { history.replaceState(null, '', '#' + tab); } catch (e) { } });
+  $$('#tabs button[data-t]').forEach(b => b.onclick = e => { tab = b.dataset.t; render(); window.scrollTo({ top: 0 }); try { history.replaceState(null, '', '#' + tab); } catch (er) { } if (e && e.detail === 0) { const h = $('#v-' + tab + ' h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } else { const nb = $(`#tabs button[data-t="${tab}"]`); if (nb) nb.focus(); } } else { const nb = $(`#tabs button[data-t="${tab}"]`); if (nb) nb.focus({ preventScroll: true }); } });
 }
 
 // ---------- city detail panels appended to existing pages ----------
@@ -2663,7 +2676,7 @@ const PILL = {
 const PAGE_ILL = { decide: () => LILL.ledger, economy: () => LILL.factory, services: () => LILL.queue, labor: () => PILL.people, justice: () => PILL.scales, climate: () => LILL.tub, politics: () => PILL.ballot, budget: () => PILL.coins, map: () => LILL.crane };
 function pageIll() { const f = PAGE_ILL[tab], v = $('#v-' + tab); if (!f || !v || v.querySelector('.pgill')) return; const h = v.querySelector(':scope > h1'); if (h) h.insertAdjacentHTML('beforebegin', `<div class="pgill ill" aria-hidden="true">${f()}</div>`); }
 
-function addNum() { try { pageIll(); } catch (e) { } try { addExtras(); } catch (e) { console.error(e); } const h = $('#v-' + tab + ' > h1'); const i = TAB_GROUPS.flatMap(g => g[1]).indexOf(tab); if (h && i >= 0) h.dataset.no = '§' + (i + 1); }
+function addNum() { try { pageIll(); } catch (e) { } try { addExtras(); } catch (e) { console.error(e); } const h = $('#v-' + tab + ' > h1'); const i = TAB_GROUPS.flatMap(g => g[1]).filter(x => x !== 'guide').indexOf(tab); if (h && tab === 'guide') h.dataset.no = '★'; else if (h && i >= 0) h.dataset.no = '§' + (i + 1); }
 function render() {
   header(); tabs();
   $$('.view').forEach(v => { const on = v.id === 'v-' + tab; v.classList.toggle('on', on); if (!on && v.innerHTML) v.innerHTML = ''; });

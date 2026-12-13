@@ -925,6 +925,10 @@ main.wrap{padding-block:26px 64px}
 /* readable line length: about 75 characters per line, wherever text sits */
 main p,main .card li,main .learn li,.modal p{max-width:76ch}
 main .tip p,main .cfbig p{max-width:none}
+@media(min-width:901px){.jtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.btn{max-width:100%}@media(max-width:700px){.btn{white-space:normal}}
+.kpi .d,.kpi .l{white-space:normal;overflow-wrap:break-word}
 </style>
 </head>
 <body>

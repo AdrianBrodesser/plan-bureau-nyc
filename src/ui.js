@@ -659,32 +659,24 @@ function peopleView() {
 // ---------- services: water, waste, safety, transit ----------
 function servicesView() {
   const W = S.wt, WS = S.ws, SF = S.sf;
-  $('#v-services').innerHTML = `<h1>The city underneath: water, waste and safety</h1>
-    <p class="lead">Planning is not only new things. Pipes, trucks and patrols must keep running, and they compete for the same money and workers.</p>
+  $('#v-services').innerHTML = `<h1>The city underneath: water, waste, power and transit</h1>
+    <p class="lead">Planning is not only new things. Pipes, trucks, trains and power lines must keep running, and they compete for the same money and workers.</p>
     <div class="grid g3">
       <div class="card kpi"><span class="l">Water used</span><span class="v num">${n0(W.mgd)} M gal/day</span><span class="d mu">990 in 2025, from upstate reservoirs</span></div>
       <div class="card kpi"><span class="l">Water main breaks</span><span class="v num">${n0(W.breaks)}/yr</span><span class="d mu">359 in FY2024, then +54% in FY2025</span></div>
       <div class="card kpi"><span class="l">Typical homeowner water bill</span><span class="v num">$${n0(W.bill)}/yr</span><span class="d mu">$1,224 in FY2026; paid to the Water Board, not taxes</span></div>
       <div class="card kpi"><span class="l">Waste diverted from landfill</span><span class="v num">${pct(WS.divert)}</span><span class="d mu">18.8% DSNY-managed, FY2025</span></div>
       <div class="card kpi"><span class="l">Refuse exported</span><span class="v num">${WS.tons.toFixed(2)}M t/yr</span><span class="d mu">≈3.2M tons a year, trucked and railed out of the city</span></div>
-      <div class="card kpi"><span class="l">Shootings</span><span class="v num">${n0(SF.shoot)}/yr</span><span class="d mu">688 in 2025, the lowest on record; officers ${n0(SF.officers)}</span></div>
+      <div class="card kpi"><span class="l">Average commute</span><span class="v num">${S.d.commuteAvg.toFixed(1)} min</span><span class="d mu">one way; subway crowding ${S.d.crowd.toFixed(2)}× today's level</span></div>
     </div>
     <div class="grid g3" style="margin-top:14px">
       <div class="card"><h2>Water main breaks</h2><div class="fig sm" id="svW"></div><p class="note">Add money under "Water mains & sewers" in the Plan. DEP already runs a $33.3B ten-year capital plan.</p></div>
       <div class="card"><h2>Waste diverted</h2><div class="fig sm" id="svD"></div><p class="note">Citywide curbside composting began in October 2024. Plants and markets for recyclables raise the rate.</p></div>
-      <div class="card"><h2>Shootings per year</h2><div class="fig sm" id="svS"></div><p class="note">Modelled from poverty, unemployment and your safety law. The Office of Community Safety ($260M) answers only part of the ~200,000 mental-health calls police handle each year.</p></div>
-    </div>
-    <h2 style="margin-top:26px">Climate: heat and floods</h2>
-    <div class="grid g2">
-      <div class="card"><h2>Heat deaths per year</h2><div class="fig sm" id="svH"></div><p class="note">About 500 New Yorkers die from heat each year; most heat-stress deaths happen at home, often without working air conditioning. Fund "Cooling" in the Plan.</p></div>
-      <div class="card"><h2>Waterfront protected from a 100-year flood</h2><div class="fig sm" id="svF"></div><p class="note">1.3 million people live in or next to the floodplain. Unprotected coast turns a hurricane into billions in damage and lost homes. Fund "Coastal flood protection".</p></div>
+      <div class="card"><h2>Commute time by borough</h2>${hbars(['BX', 'BK', 'MN', 'QN', 'SI'].map(b => [boroName(b), S.d.commute[b]]), 'var(--s1)', v => v.toFixed(1) + ' min')}<p class="note">Minutes one way. Crowding ${S.d.crowd.toFixed(2)}× today's level. Starting values: ACS 2020–24 mean travel time to work.</p></div>
     </div>`;
   const pair = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }];
   lineChart($('#svW'), pair('breaks', 'var(--s1)'), { yf: v => n0(v) });
   lineChart($('#svD'), pair('divert', 'var(--s3)'), { yf: v => pct(v, 0) });
-  lineChart($('#svS'), pair('shoot', 'var(--s2)'), { yf: v => n0(v) });
-  lineChart($('#svH'), pair('heat', 'var(--s2)'), { yf: v => n0(v), zero: true });
-  lineChart($('#svF'), pair('protect', 'var(--s1)'), { yf: v => pct(v, 0), zero: true, ymax: 100 });
 }
 
 // ---------- scenarios, uncertainty, sensitivity ----------
@@ -735,10 +727,10 @@ function fmtD(k, v) { const s = KP[k].f(Math.abs(v)).replace('+', ''); return (v
 
 // ---------- budget ----------
 function budgetView() {
-  const B = S.b; const rp = Object.entries(B.revParts || { 'FY2027 adopted budget': 125.8 }), ep = Object.entries(B.expParts || { 'FY2027 adopted budget': 125.8 });
+  const B = S.b, F = S.fin; const rp = Object.entries(B.revParts || { 'FY2027 adopted budget': 125.8 }), ep = Object.entries(B.expParts || { 'FY2027 adopted budget': 125.8 });
   $('#v-budget').innerHTML = `<h1>${B.deficit >= -0.05 ? 'The budget balances' : 'The plan runs a ' + bn(-B.deficit) + ' yearly deficit'}</h1>
     <p class="lead">State law requires a balanced operating budget. Agencies can absorb up to $4B/yr of shortfall through service cuts. Next come one-time reserves (Rainy Day Fund and the retiree health trust, $7.2B). After that, four deficit quarters in a row put the city under the Financial Control Board, as in 1975. Set tax rates on the Taxes tab. The top 1% of filers paid 48% of city income tax in 2021, so policies that push them out shrink revenue.</p>
-    <div class="grid g3">
+    <div class="grid g4">
       <div class="card kpi"><span class="l">Revenue</span><span class="v num">${bn(B.rev)}</span><span class="d mu">per year, annualized</span></div>
       <div class="card kpi"><span class="l">Plan bonds issued</span><span class="v num">${bn(B.newDebt)}</span><span class="d mu">headroom left ≈ ${bn(B.headroom)} (assumption)</span></div>
       <div class="card kpi"><span class="l">Reserves left</span><span class="v num">${bn(B.reserves ?? 7.2)}</span><span class="d mu">rating ${esc(ratingName(S.fin.notch).replace(' (S&P scale)', ''))}, bonds at ${pct((S.fin.rate ?? S.A.bondRate) * 100, 2)}</span></div>
@@ -748,7 +740,17 @@ function budgetView() {
       <div class="card"><h2>Where the money comes from</h2>${hbars(rp, 'var(--s1)', v => bn(v))}</div>
       <div class="card"><h2>Where it goes</h2>${hbars(ep, 'var(--s2)', v => bn(v))}</div>
     </div>
-    <div class="card" style="margin-top:14px"><h2>Operating balance, $B per year</h2><div class="fig" id="defFig"></div></div>`;
+    <div class="card" style="margin-top:14px"><h2>Operating balance, $B per year</h2><div class="fig" id="defFig"></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Lenders and the credit rating</h2>
+        <div class="grid kp2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="kpi"><span class="l">GO rating</span><span class="v num">${esc(ratingName(F.notch).replace(' (S&P scale)', ''))}</span><span class="d mu">outlook ${F.outlook < 0 ? 'negative' : 'stable'}</span></div>
+          <div class="kpi"><span class="l">Interest on new bonds</span><span class="v num">${pct((F.rate ?? S.A.bondRate) * 100, 2)}</span><span class="d mu">+0.25 points per notch lost</span></div>
+          <div class="kpi"><span class="l">Economy</span><span class="v num">${F.recession > 0 ? 'Recession' : 'Growing'}</span><span class="d mu">${F.recession > 0 ? F.recession + (F.recession === 1 ? ' quarter left' : ' quarters left') : 'pension change ' + bn(F.pensionAdj) + '/yr'}</span></div>
+        </div><p class="note" style="margin-top:8px">Agencies watch structural balance, reserve use and debt. Two years of stress costs a notch; three good years can win one back.</p></div>
+      <div class="card"><h2>Reserves, $B</h2><div class="fig sm" id="poR"></div><p class="note">Rainy Day Fund and the retiree health trust. They cover one-time gaps, not a lasting deficit.</p></div>
+    </div>`;
+  lineChart($('#poR'), [{ name: '', color: 'var(--s1)', pts: series('reserves') }, { name: '', color: 'var(--s1)', pts: pseries('reserves'), dash: true, dot: false }], { yf: v => bn(v), zero: true });
   lineChart($('#defFig'), [{ name: 'balance', color: 'var(--ink)', pts: series('deficit'), w: 2.5 }, { name: 'projection', color: 'var(--red)', pts: pseries('deficit'), dash: true }], { yf: v => bn(v), zeroLine: true });
 }
 
@@ -870,14 +872,14 @@ const GUIDE_PAGES = {
   laws: 'Change the rules: rent, land, energy, food, safety and more. Some need the Council, some need Albany.',
   taxes: 'Draft a tax package and see who pays. Property tax is local; most other taxes need Albany.',
   plan: 'Invest and train, and check that homes, builders, power and money add up. Red rows are shortfalls.',
-  economy: 'Offices, storefronts and displacement, plus what happens inside the plan: queues, hoarding, black markets and protest.',
+  economy: 'Offices, storefronts, firms and commuters, plus what happens inside the plan: queues, hoarding, black markets and graft.',
   map: 'The 59 community districts. Compare neighbourhoods and set where new public homes go first.',
-  labor: 'City hiring, workers by sector, training pipelines, migration and an ageing population.',
-  services: 'Water, waste, subway, roads, schools and hospitals: the systems that must keep working.',
-  justice: 'Crime, jails, overdoses and evictions, with the evidence behind each lever.',
-  climate: 'Emissions against the 1.5 °C path, heat, floods and sea level rise.',
-  politics: 'Council blocs, Albany, Washington, unions and lenders, and the tools to shape the Council.',
-  budget: 'Where the money comes from and where it goes, and the yearly budget calendar. Four deficit quarters hand the budget to the State.',
+  labor: 'Schools and class sizes, child and elder care, city hiring, workers by sector, migration and an ageing population.',
+  services: 'Water, waste, power, the subway, roads and hospitals: the systems that must keep working.',
+  justice: 'Shootings, murders, jails, overdoses and evictions, with the evidence behind each lever.',
+  climate: 'Emissions against the 1.5 °C path, heat deaths, flood protection and sea level rise.',
+  politics: 'Council blocs, Albany, Washington, unions, protest and public support, and the tools to shape the Council.',
+  budget: 'Where the money comes from and where it goes, the credit rating and the yearly budget calendar. Four deficit quarters hand the budget to the State.',
   scenarios: 'Save versions of your plan and compare them across 40 possible futures.',
   viz: 'Build your own chart from any indicators.',
   trends: 'Your simulated history next to real historical data.',
@@ -1360,8 +1362,8 @@ function politicsView() {
   const due = c => c.at[0] * 4 + c.at[1] - 1, nowQ = S.year * 4 + S.q - 1;
   const pend = Object.keys(S.pending).map(l => `<li><span class="tag warn">Albany</span> ${esc(optName2(l, S.pending[l]))} <span class="note">(${esc(LAWS.find(x => x.id === l).name)})</span></li>`);
   if (S.taxPending) pend.push(`<li><span class="tag warn">Albany</span> Your tax package <span class="note">(sent ${S.taxPending.age || 0} quarters ago)</span></li>`);
-  $('#v-politics').innerHTML = `<h1>Votes, unions and lenders</h1>
-    <p class="lead">A plan needs 26 Council votes, Albany's consent, labor peace and investors willing to lend. This page shows where each stands.</p>
+  $('#v-politics').innerHTML = `<h1>Votes, unions and the street</h1>
+    <p class="lead">A plan needs 26 Council votes, Albany's consent, labor peace and enough public support to survive the next election. This page shows where each stands. Lenders and the credit rating are on the Budget page.</p>
     <div class="grid g2">
       <div class="card"><h2>City Council, 51 seats</h2>
         <div class="seats" aria-hidden="true">${seats.map(c => `<i style="background:${c}"></i>`).join('')}</div>
@@ -1377,23 +1379,11 @@ ${councilPowerHTML()}
         <div class="scroll"><table><thead><tr><th>Union</th><th>Due</th><th>Status</th></tr></thead><tbody>${CONTRACTS.map(c => `<tr><td>${esc(c.name)}</td><td>Q${c.at[1]} ${c.at[0]}</td><td>${S.un.done[c.id] != null ? `Settled at ${S.un.done[c.id]}% a year` : due(c) <= nowQ ? '<span class="tag warn">Talks open</span>' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
         <p style="margin-top:8px">Wage pattern now: <b>${(0.75 * S.un.civ + 0.25 * S.un.uni).toFixed(2)}% a year</b>. Workforce morale ${pct(S.lab.morale * 100, 0)}.${F.wtr > 0 ? ' <span class="tag red">Work-to-rule slows agencies</span>' : ''}</p>
         ${S.decision ? `<button class="btn go" id="openDec">${esc(S.decision.btn || 'Decide the open contract')}</button>` : ''}</div>
-      <div class="card"><h2>Bond markets</h2>
-        <div class="grid kp2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-          <div class="kpi"><span class="l">GO rating</span><span class="v num">${esc(rating)}</span><span class="d mu">outlook ${F.outlook < 0 ? 'negative' : 'stable'}</span></div>
-          <div class="kpi"><span class="l">Interest on new bonds</span><span class="v num">${pct((F.rate ?? S.A.bondRate) * 100, 2)}</span><span class="d mu">+0.25 points per notch lost</span></div>
-          <div class="kpi"><span class="l">Reserves</span><span class="v num">${bn(B.reserves ?? 7.2)}</span><span class="d mu">Rainy Day Fund + retiree health trust</span></div>
-          <div class="kpi"><span class="l">Economy</span><span class="v num">${F.recession > 0 ? 'Recession' : 'Growing'}</span><span class="d mu">${F.recession > 0 ? F.recession + (F.recession === 1 ? ' quarter left' : ' quarters left') : 'pension change ' + bn(F.pensionAdj) + '/yr'}</span></div>
-        </div><p class="note" style="margin-top:8px">Agencies watch structural balance, reserve use and debt. Two years of stress costs a notch; three good years can win one back.</p></div>
+      <div class="card"><h2>Protest pressure</h2><div class="pbar big"><i style="width:${Math.min(100, S.d.protest)}%;background:${S.d.protest > 45 ? 'var(--red)' : 'var(--ink)'}"></i></div><p class="note">${S.d.protest > 45 ? 'High: protests are likely and Council members are wavering.' : S.d.protest > 25 ? 'Rising: grievances are building.' : 'Low.'} Queues, rents, commutes, job losses and cuts bring people onto the streets. It reduces public support by ${S.d.supPen.toFixed(1)} points.</p><div class="fig sm" id="poP"></div></div>
     </div>
-    <div class="grid g3" style="margin-top:14px">
-      <div class="card"><h2>Reserves, $B</h2><div class="fig sm" id="poR"></div></div>
-      <div class="card"><h2>Agency load, % of capacity</h2><div class="fig sm" id="poC"></div><p class="note">Above 100%, projects slip and cost more. Training planners raises capacity.</p></div>
-      <div class="card"><h2>Commuters into the city</h2><div class="fig sm" id="poM"></div><p class="note">About a million suburbanites work for city employers. ${n0(S.reg.moved)} jobs have left so far.</p></div>
-    </div>`;
+`;
   const pair = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }];
-  lineChart($('#poR'), pair('reserves', 'var(--s1)'), { yf: v => bn(v), zero: true });
-  lineChart($('#poC'), pair('capUse', 'var(--s2)'), { yf: v => pct(v, 0), goal: 100, goalLab: 'capacity' });
-  lineChart($('#poM'), pair('commuters', 'var(--s3)'), { yf: v => k1(v) });
+  lineChart($('#poP'), pair('protest', 'var(--red)'), { yf: v => v.toFixed(0), zero: true });
   const od = $('#openDec'); if (od) od.onclick = decisionModal;
   councilPowerBind();
 }
@@ -1594,7 +1584,7 @@ const INTRO = [
   { ill: 'balance', h: 'Everything has to add up', p: ['A new home needs builders. Builders need training. Everything needs money. The Plan tab lists each resource as needed against available, the way real planning offices did it.', 'A red row is a shortage. Fix it by investing or training, or lower the goal.'] },
   { ill: 'others', h: 'You don\'t rule alone', p: ['The City Council votes on your laws, and you need 26 of 51 votes. The State government in Albany controls income tax and rent law. Unions negotiate wages, courts can strike laws down, and lenders watch your budget.', 'If deficits pile up, the State takes over the budget, as it did in 1975. In November 2029, voters decide whether you stay.'] },
   { ill: 'goals', h: 'Your goals for 2031', p: ['There are ten goals: fewer homes missing, fewer people in shelters, less hunger, enough power, lower emissions, jobs, health, child care, public support and a budget that balances.', 'Real five-year plans rarely hit every target. See how many you can, and which ones fight each other.'] },
-  { ill: 'look', h: 'Look before you leap', p: ['The Economy page shows what the plan does underneath: hidden reserves, queues, black markets, graft and protest, and a map of how it all connects. The Map shows needs district by district; Scenarios runs 40 possible futures. Undo takes back the last quarter.', 'A good first move: open Laws, choose Universal child care, then press Run quarter.'] },
+  { ill: 'look', h: 'Look before you leap', p: ['The Economy page shows what the plan does underneath: hidden reserves, queues, black markets and graft, and a map of how it all connects. The Map shows needs district by district; Scenarios runs 40 possible futures. Undo takes back the last quarter.', 'A good first move: open Laws, choose Universal child care, then press Run quarter.'] },
 ];
 // ---------- prologue: why this exists ----------
 function proPanels() {
@@ -1742,17 +1732,17 @@ const TIPS = {
   decide: 'Every choice you can make this quarter in one place: laws, taxes, investment, training, rules and borough priorities. The box on the right lists what you changed and how many targets the plan now reaches by 2031.',
   overview: 'The control figures: every target of the plan with its starting value, today\'s value and how much of the way you have come. Select a row to chart it.',
   climate: 'Emissions against the 1.5 °C pathway and Local Law 97, where they come from, and the city\'s share of the remaining global carbon budget.',
-  economy: 'What happens inside the plan: how enterprises report and hoard, queues and waiting lists, black markets, graft and protest. The map at the bottom shows how everything connects.',
+  economy: 'What happens inside the plan: how enterprises report and hoard, queues and waiting lists, black markets and graft, plus offices, shops, firms and commuters. The map at the bottom shows how everything connects.',
   map: 'Colour shows one indicator for each of the 59 districts; pick a Height to add a second. Click a district for details, and set a borough\'s priority for new public homes.',
   laws: 'Pick one option per row. Tags show the cost, the risks and today\'s Council vote count. New laws take effect when you run the quarter.',
   taxes: 'Drag the sliders to draft a tax package and see who pays. Property tax goes to a Council vote; everything else has to be sent to Albany.',
   plan: 'Set investment and training here. The table shows where the plan is short; red rows need attention. The solver can search for the cheapest plan that meets your goals.',
-  politics: 'Who can block or slow you down: Council blocs, Albany, union contracts and the bond markets.',
+  politics: 'Who can block or slow you down: Council blocs, Albany, Washington, union contracts and protest. Lenders are on the Budget page.',
   scenarios: 'Save your current plan, change it, save again and compare. The lower half shows how sure you can be across 40 possible futures.',
   viz: 'Pick up to three indicators and a chart type, or start with one of the questions under "Try".',
   labor: 'Workers by sector, training pipelines and how the population is ageing. Training takes years, so start early.',
-  services: 'Water, waste, safety, heat and floods: the systems that have to keep working whatever else you change.',
-  budget: 'Where the money comes from and where it goes. Deficits that last four quarters hand the budget to the State.',
+  services: 'Water, waste, power, transit and hospitals: the systems that have to keep working whatever else you change.',
+  budget: 'Where the money comes from and where it goes, and what lenders think of it. Deficits that last four quarters hand the budget to the State.',
   trends: 'Pick any indicator to chart its simulated history and your projection, next to real historical data.',
 };
 function tipSeen(t) { try { return (JSON.parse(localStorage.getItem('pb-tips') || '[]')).includes(t); } catch (e) { return true; } }
@@ -1938,7 +1928,7 @@ function economyView() {
   const row = (name, val, note) => `<tr><td>${esc(name)}${note ? `<br><span class="note">${esc(note)}</span>` : ''}</td><td class="r"><b class="num">${esc(val)}</b></td></tr>`;
   const cm = causalMap();
   $('#v-economy').innerHTML = `<h1>The economy under the plan</h1>
-    <p class="lead">A plan is carried out by enterprises, offices and people who all respond to it. This page shows the side effects that decided the fate of real planned economies: hidden reserves, hoarding, queues, waiting lists, black markets, graft, half-finished projects and protest.</p>
+    <p class="lead">A plan is carried out by enterprises, offices and people who all respond to it. This page shows the side effects that decided the fate of real planned economies: hidden reserves, hoarding, queues, waiting lists, black markets, graft and half-finished projects. Protest is on the Politics page.</p>
     <section class="econ">
       <div><h2>Public enterprises</h2><p class="note">Run as: <b>${esc(g.name)}</b> (change it under Laws). Public enterprises produce ${pct(D.peWeight * 100, 0)} of the city's output; the more they produce, the more their rules matter.</p>
         <table><tbody>${row('Spare capacity hidden from the bureau', pct(D.conceal * 100), 'Managers keep reserves so next year\'s target stays reachable')}${row('Extra inputs requested and hoarded', pct(D.hoardNow * 100), 'Insurance against supply delays; it raises everyone\'s costs')}${row('Gap between reports and reality', pct(D.dataGap), 'Feeds directly into planning information')}${row('Phantom completions', k1(D.phantom), 'Homes reported as finished that are not ready')}${row('Quality of public output', D.quality.toFixed(0), '100 = today')}${row('Losses covered by the city', bn(D.subsidy) + '/yr', g.soft >= 0.9 ? 'Soft budget: losses are always refinanced' : 'Partly hard budget: loss-makers shed staff')}${row('Jobs lost in closures', k1(D.closures))}</tbody></table></div>
@@ -1948,14 +1938,12 @@ function economyView() {
         <table><tbody>${row('Informal economy (share of activity)', pct(D.informal), 'Untaxed cash work and black markets; costs sales and business taxes')}${row('New spending lost to waste and graft', pct(D.leak), 'Grows with fast programme growth; audits cut it')}${row('City contracts registered late', pct(D.late, 0), '80.7% in FY2024; late contracts mean unpaid providers')}${row('Audits budget', bn(S.plan.audit || 0) + '/yr', 'Set under Plan → Rules of allocation')}</tbody></table></div>
       <div><h2>The building cycle</h2>
         <table><tbody>${row('Public homes paid for but stalled', k1(D.stalled), 'When starts exceed the construction workforce')}${row('Money tied up in unfinished projects', bn(D.stalledB))}${row('Construction cost index', S.h.costIdx.toFixed(3), '1.000 = 2027')}${row('Extra projects enterprises start', pct(g.hunger * 100, 0), 'Investment hunger: success is measured by growth')}</tbody></table></div>
-      <div><h2>Transit and commutes</h2><p class="note">Crowding ${D.crowd.toFixed(2)}× today's level. Average commute ${D.commuteAvg.toFixed(1)} minutes one way.</p>
-        ${hbars(['BX', 'BK', 'MN', 'QN', 'SI'].map(b => [boroName(b), D.commute[b]]), 'var(--s1)', v => v.toFixed(1) + ' min')}<p class="note">Starting values: ACS 2020–24 mean travel time to work.</p></div>
-      <div><h2>Protest pressure</h2><div class="pbar big"><i style="width:${Math.min(100, D.protest)}%;background:${D.protest > 45 ? 'var(--red)' : 'var(--ink)'}"></i></div><p class="note">${D.protest > 45 ? 'High: protests are likely and Council members are wavering.' : D.protest > 25 ? 'Rising: grievances are building.' : 'Low.'} It reduces public support by ${D.supPen.toFixed(1)} points.</p><div class="fig sm" id="ecP"></div></div>
+      <div><h2>Commuters into the city</h2><div class="fig sm" id="ecM"></div><p class="note">About a million suburbanites work for city employers. ${n0(S.reg.moved)} jobs have left so far.</p></div>
     </section>
     <section class="cmwrap"><h2>Cause and effect</h2><p class="note">How the parts of the model push on each other. Select a box to see its links: green raises, red lowers, dashed depends on your choices. Values are live.</p>
       <div class="scroll"><svg class="cmap" viewBox="0 0 900 600" role="img" aria-label="Cause and effect map">${cm.svg}</svg></div><p id="cmTxt" class="cmtxt">${cm.txt}</p></section>`;
   const pair = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }];
-  lineChart($('#ecP'), pair('protest', 'var(--red)'), { yf: v => v.toFixed(0), zero: true });
+  lineChart($('#ecM'), pair('commuters', 'var(--s3)'), { yf: v => k1(v) });
   $$('#v-economy .cmn').forEach(n => { const go = () => { cmSel = n.dataset.n; const c = causalMap(); $('#v-economy .cmap').innerHTML = c.svg; $('#cmTxt').innerHTML = c.txt; economyBind(); }; n.onclick = go; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
 }
 function economyBind() { $$('#v-economy .cmn').forEach(n => { const go = () => { cmSel = n.dataset.n; const c = causalMap(); $('#v-economy .cmap').innerHTML = c.svg; $('#cmTxt').innerHTML = c.txt; economyBind(); }; n.onclick = go; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }); }
@@ -2245,13 +2233,13 @@ function waffle(n, cap, per) {
 }
 function justiceView() {
   const h = S.hist, J = S.js, last = h[h.length - 1], h0 = h[0], p = proj(), end = p[p.length - 1];
-  const tile = (lab, v, f, base, better, note) => { const d = v - base; const good = better < 0 ? d < 0 : d > 0; return `<div class="jt"><span class="note">${esc(lab)}</span><b class="num">${esc(f(v))}</b><span class="note ${Math.abs(d) / (Math.abs(base) || 1) < 0.005 ? '' : good ? 'pos' : 'neg'}">${Math.abs(d) / (Math.abs(base) || 1) < 0.005 ? 'same as 2027' : (d > 0 ? '+' : '−') + f(Math.abs(d)) + ' since 2027'}</span>${note ? `<span class="note">${esc(note)}</span>` : ''}</div>`; };
+  const tile = (lab, v, f, base, better, note) => { const d = v - base; const good = better < 0 ? d < 0 : d > 0; return `<div class="jt"><span class="note">${esc(lab)}</span><b class="num">${esc(f(v))}</b><span class="note ${Math.abs(d) / (Math.abs(base) || 1) < 0.005 || !better ? '' : good ? 'pos' : 'neg'}">${Math.abs(d) / (Math.abs(base) || 1) < 0.005 ? 'same as 2027' : (d > 0 ? '+' : '−') + f(Math.abs(d)) + ' since 2027'}</span>${note ? `<span class="note">${esc(note)}</span>` : ''}</div>`; };
   const law = id => optOf(S, id).name;
   $('#v-justice').innerHTML = `<h1>Safety and justice</h1>
     <p class="lead">Crime in New York is at record lows: 305 murders and 688 shootings in 2025, the fewest ever recorded. The question for a planner is what keeps it falling, and who pays the price: police stops, jail, evictions and overdoses fall hardest on the same poor neighbourhoods.</p>
     <div class="jtiles">
       ${tile('Major felonies a year', last.felony, n0, h0.felony, -1)}${tile('Murders a year', last.murder, n0, h0.murder, -1)}${tile('People in city jails', last.jail, n0, h0.jail, -1)}
-      ${tile('Overdose deaths a year', last.od, n0, h0.od, -1)}${tile('Evictions a year', last.evict, n0, h0.evict, -1)}${tile('Trust in public safety (index)', last.trust, v => v.toFixed(0), h0.trust, 1)}
+      ${tile('Overdose deaths a year', last.od, n0, h0.od, -1)}${tile('Evictions a year', last.evict, n0, h0.evict, -1)}${tile('Trust in public safety (index)', last.trust, v => v.toFixed(0), h0.trust, 1)}${tile('Shootings a year', S.sf.shoot, n0, h0.shoot ?? S.sf.shoot, -1)}${tile('Police officers', S.sf.officers, n0, 34700, 0)}
     </div>
     <section class="jgrid">
       <div><h2>Rikers has to close</h2><p>City law (Local Law 192 of 2019) closes Rikers Island in August 2027. The four new borough jails will hold 4,160 people. Each square is 25 people in jail today; red squares have no bed after Rikers closes.</p>
@@ -2262,8 +2250,11 @@ function justiceView() {
         <p class="row"><button class="btn" data-go2="decide" data-a="dx-safe">Change the laws on Decisions</button></p></div>
     </section>
     <section class="jgrid">
+      <div><h2>Shootings per year</h2><div class="fig" id="jShoot"></div><p class="note">688 in 2025, the lowest on record. Modelled from poverty, unemployment and your safety law; officers now ${n0(S.sf.officers)}. The Office of Community Safety ($260M) answers only part of the ~200,000 mental-health calls police handle each year.</p></div>
       <div><h2>Murders: history and your plan</h2><div class="fig" id="jFig"></div><p class="note">Solid: simulated so far. Dashed: projection to 2031 if you keep today's settings (${n0(end.murder)} a year).</p></div>
-      <div><h2>What the research says</h2><ul class="ev">
+    </section>
+    <section class="jgrid">
+      <div style="grid-column:1/-1"><h2>What the research says</h2><ul class="ev">
         <li><b>More police, fewer murders, more arrests.</b> Each 10% more officers cuts violent crime by about 3% (Chalfin & McCrary 2018), but also raises low-level arrests, mostly of Black residents (Chalfin et al. 2022).</li>
         <li><b>Jobs and outreach prevent violence.</b> Summer jobs for teenagers cut violent-crime arrests in Chicago (Heller 2014) and incarceration and deaths in New York (Gelber et al. 2016). Violence interrupters reduced shootings in some NYC precincts (Butts et al. 2015).</li>
         <li><b>Poverty and housing drive harm.</b> Here, crime rises with poverty and unemployment, and every eviction adds to shelter entries.</li>
@@ -2272,6 +2263,7 @@ function justiceView() {
     </section>`;
   const ser = [{ name: 'murders', color: 'var(--ink)', pts: h.map(x => [x.t, x.murder]), w: 2.5, lab: false }, { name: 'plan', color: 'var(--red)', pts: p.map(x => [x.t, x.murder]), dash: true, dot: false }];
   lineChart($('#jFig'), ser, { yf: v => n0(v), zero: true });
+  lineChart($('#jShoot'), [{ name: 'shootings', color: 'var(--ink)', pts: series('shoot'), w: 2.5, lab: false }, { name: 'plan', color: 'var(--red)', pts: pseries('shoot'), dash: true, dot: false }], { yf: v => n0(v), zero: true });
   const v = $('#v-justice');
   v.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => { const x = +inp.value; S.plan[inp.id.split('-')[1]] = x; inp.previousElementSibling.textContent = DSAFE.find(r => 'safe-' + r[0] === inp.id)[5](x); changed(); });
   v.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => { tab = b.dataset.go2; render(); const el = document.getElementById(b.dataset.a); if (el) el.scrollIntoView({ block: 'start' }); });
@@ -2399,6 +2391,12 @@ function hhPanel() {
     <div class="tblw"><table class="jlev hh"><thead><tr><th>Group</th><th class="r">Money left</th><th class="r">Rent-burdened</th><th class="r">Displaced or evicted</th><th class="r">Moved into a public home</th><th class="r">Left the city</th></tr></thead><tbody>
     ${H.rows.map(r => `<tr><td>${esc(r.name)}</td><td class="r ${r.money < (Math.pow(1.03, S.t / 4) - 1) * 100 - 1.5 ? 'neg' : 'pos'}">${f(r.money)}</td><td class="r">${r.burden0 ? `${pct(r.burden0, 0)} → <b>${pct(r.burden, 0)}</b>` : '–'}</td><td class="r">${pct(r.disp, 1)}</td><td class="r">${pct(r.pub, 1)}</td><td class="r">${pct(r.left, 1)}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">Incomes rise about 3% a year for everyone in work. Red marks groups falling behind that pace; rent is usually why.</p>`);
+}
+function heatFloodPanel() {
+  return xSec('Heat deaths and flood protection', `<div class="grid g2">
+      <div class="card"><h2>Heat deaths per year</h2><div class="fig sm" id="svH"></div><p class="note">About 500 New Yorkers die from heat each year; most heat-stress deaths happen at home, often without working air conditioning. Fund "Cooling" in the Plan.</p></div>
+      <div class="card"><h2>Waterfront protected from a 100-year flood</h2><div class="fig sm" id="svF"></div><p class="note">1.3 million people live in or next to the floodplain. Unprotected coast turns a hurricane into billions in damage and lost homes. Fund "Coastal flood protection".</p></div>
+    </div>`);
 }
 function hazardPanel() {
   const X = S.cx; if (!X || !X.cd) return '';
@@ -2643,15 +2641,15 @@ function landusePanel() {
     <p class="note">In force: <b>${esc(optOf(S, 'landuse').name)}</b>. Sources: <a href="${esc(SOURCES.memberDef[1])}" target="_blank" rel="noopener">${esc(SOURCES.memberDef[0].split(':')[0])}</a>, <a href="${esc(SOURCES.fastTrack[1])}" target="_blank" rel="noopener">${esc(SOURCES.fastTrack[0].split(':')[0])}</a>.</p>`);
 }
 const EXTRAS = {
-  services: () => mtaPanel() + gridPanel() + subwayPanel() + roadPanel() + schoolPanel() + hospPanel(),
+  services: () => mtaPanel() + gridPanel() + subwayPanel() + roadPanel() + hospPanel(),
   economy: () => officePanel() + shopsPanel() + bizPanel() + projPanel(),
-  budget: () => calPanel() + fedPanel(),
+  budget: () => calPanel() + xSec('Washington', `<p class="note">Federal grants pay about ${bn((S.b.revParts || {})['Federal aid'] ?? 7.4)} a year, shown as "Federal aid" above. Threats to that money and your response to them are on the Politics page.</p>`),
   politics: () => opinionPanel() + albanyPanel() + newsPanel() + fedPanel(),
   plan: () => sitesPanel() + landusePanel() + deliverPanel(),
   laws: () => rgbPanel() + landlordPanel(),
   taxes: () => avoidPanel(),
-  labor: () => hirePanel() + icePanel() + migPanel() + hhPanel(),
-  climate: () => hazardPanel() + seaPanel(),
+  labor: () => schoolPanel() + hirePanel() + icePanel() + migPanel() + hhPanel(),
+  climate: () => heatFloodPanel() + hazardPanel() + seaPanel(),
   sources: () => backtestPanel() + auditPanel(),
 };
 function addExtras() {
@@ -2659,6 +2657,7 @@ function addExtras() {
   const html = f(); if (!html) return; v.insertAdjacentHTML('beforeend', html);
   const G = S.cx && S.cx.gr;
   if ($('#gridFig') && G) { const hrs = G.sum.map((_, h) => h); lineChart($('#gridFig'), [{ name: 'Summer day', color: 'var(--red)', pts: hrs.map(h => [h, G.sum[h]]), dot: false, w: 2.5 }, { name: 'Winter day', color: 'var(--s1)', pts: hrs.map(h => [h, G.win[h]]), dot: false, w: 2.5 }, { name: 'Firm supply', color: 'var(--ink)', pts: [[0, G.firmS], [23, G.firmS]], dash: true, dot: false, w: 1.5 }], { xf: h => h + ':00', yf: v => n0(v) + ' MW', rlab: true }); }
+  if ($('#svH')) { const pr = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }]; lineChart($('#svH'), pr('heat', 'var(--s2)'), { yf: v => n0(v), zero: true }); lineChart($('#svF'), pr('protect', 'var(--s1)'), { yf: v => pct(v, 0), zero: true, ymax: 100 }); }
   if ($('#offFig')) { const h = S.hist; lineChart($('#offFig'), [{ name: 'Office vacancy', color: 'var(--ink)', pts: h.map(x => [x.t, x.offVac ?? 11.1]), w: 2.5 }, { name: 'Empty storefronts', color: 'var(--red)', pts: h.map(x => [x.t, x.shopVac ?? 11.32]), w: 2 }], { xf: t => qLabelT(t), yf: v => v.toFixed(1) + '%', rlab: true }); }
   if ($('#bizFig')) { const h = S.hist; lineChart($('#bizFig'), [{ name: 'Opened', color: 'var(--good)', pts: h.map(x => [x.t, x.bizOpen || 0]), w: 2 }, { name: 'Closed', color: 'var(--red)', pts: h.map(x => [x.t, x.bizClose || 0]), w: 2 }, { name: 'Moved away', color: 'var(--ink2)', pts: h.map(x => [x.t, x.bizMoved || 0]), w: 2, dash: true }], { yf: v => n0(v), zero: true, rlab: true }); }
   if ($('#rpRent')) { const r = replayRent(); lineChart($('#rpRent'), [{ name: 'Recorded', color: 'var(--ink)', pts: r.years.map((y, i) => [y, r.obs[i]]).filter(p => p[1] != null), w: 2.5 }, { name: 'Model', color: 'var(--red)', pts: r.years.map((y, i) => [y, r.model[i]]), dash: true, w: 2 }], { xf: x => String(x), yf: v => v.toFixed(0) + '%', zero: true, rlab: true }); }

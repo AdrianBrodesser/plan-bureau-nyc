@@ -28,6 +28,24 @@ run('ambitious', s => { Object.assign(s.pol, { housing: 'h3', energy: 'e1', care
   const c = M.newGame({ seed: 3 }); c.mode = 'real'; c.support = 60; M.startCRC(c, 'method', 'p3'); for (let i = 0; i < 4; i++) { c.support = 60; M.step(c, { events: false }); }
   check('council: charter amendment passes with popular mayor', c.pol.method === 'p3' && c.cn.crcLog[0].res === 'passed');
 }
+// Real-world machinery (Dec 2026): Rent Guidelines Board, budget talks, Washington, hiring
+{
+  const s = M.newGame({ seed: 5 });
+  check('rgb: game starts with the 2026 rent freeze in force', s.pol.housing === 'h1' && s.rgb.want === 'h1');
+  s.rgb.want = 'h0'; for (let i = 0; i < 4; i++) { M.step(s, { events: false }); while (s.decision) M.applyDecision(s, s.decision.id, s.decision.def || 'r3'); }
+  check('rgb: freeze ends only with October leases after the June vote', s.pol.housing === 'h0' && s.rgb.log.length === 1);
+  const b = M.newGame({ seed: 5 }); M.step(b, { events: true });
+  const kinds = []; let d = b.decision; if (d) kinds.push(d.kind || 'contract'); (b.decQ || []).forEach(x => kinds.push(x.kind || 'contract'));
+  check('budget: Council talks open after the preliminary budget', kinds.includes('budget'));
+  while (b.decision && b.decision.kind !== 'budget') M.applyDecision(b, b.decision.id, b.decision.def || 'r3');
+  M.applyDecision(b, b.decision.id, 'full'); check('budget: funding the Council list costs money in the fiscal year', b.bud.cost > 0 && b.bud.fy === 2028);
+  const f = M.newGame({ seed: 5 }); M.pushDecision(f, { kind: 'fed', id: 'bus', def: 'pay', t: 'x', d: 'x', opts: M.FED_OPTS });
+  M.applyDecision(f, 'bus', 'sue'); check('fed: suing freezes the money while the case runs', M.fedHeld(f) > 0 && f.fed.cases.length === 1 && !f.decision);
+  const g = M.newGame({ seed: 5 }); g.pol.transit = 't1'; M.pushDecision(g, { kind: 'fed', id: 'bus', def: 'pay', t: 'x', d: 'x', opts: M.FED_OPTS });
+  M.applyDecision(g, 'bus', 'comply'); check('fed: giving in brings back bus fares', g.pol.transit === 't0' && M.fedHeld(g) === 0);
+  const h = M.newGame({ seed: 5 }); h.pol.hiring = 'hr2'; for (let i = 0; i < 8; i++) M.step(h, { events: false });
+  check('hiring: a freeze saves money and leaves jobs empty', h.hr.save > 0.5 && h.hr.vac > 0.08);
+}
 const mc = M.monteCarlo(M.newGame(), 10);
 check('monte carlo', mc.ends.length === 10);
 console.log('live data generated', M.LIVE.generated, 'unemployment start', M.U0());

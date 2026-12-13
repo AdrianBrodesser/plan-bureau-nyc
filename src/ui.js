@@ -193,7 +193,7 @@ function header() {
   $('#qtr').textContent = qLabel(S);
   $('#prog').innerHTML = Array.from({ length: 20 }, (_, i) => `<span class="${i < S.t ? 'on' : i === S.t ? 'now' : ''}"></span>`).join('');
   const d = S.b.deficit;
-  $('#chips').innerHTML = `<span class="chip">Support <b>${pct(S.support, 0)}</b></span><span class="chip">Budget <b>${esc(bn(d))}</b>/yr</span><span class="chip opt2">Legal risk <b>${S.legal.toFixed(0)}</b></span><span class="chip opt2">Info <b>${pct(S.info * 100, 0)}</b></span><span class="chip opt2">Rating <b>${esc(ratingName(S.fin.notch).replace(' (S&P scale)', ''))}</b></span>${S.decision ? '<button class="chip" id="decChip" style="border:0;background:#f2b04a;color:#000;cursor:pointer">Contract talks <b>decide</b></button>' : ''}${S.el2029 ? `<span class="chip" style="${S.el2029.won ? '' : 'background:#000;color:#fff'}">${S.el2029.won ? 'Re-elected' : 'Voted out'} <b>${pct(S.el2029.share)}</b></span>` : `<span class="chip">Nov 2029 vote <b>${pct(voteShare(S))}</b></span>`}${S.b.fcb ? '<span class="chip" style="background:#000;color:#fff">State control</span>' : ''}${S.mode === 'sandbox' ? '<span class="chip">Sandbox</span>' : ''}`;
+  $('#chips').innerHTML = `<span class="chip">Support <b>${pct(S.support, 0)}</b></span><span class="chip">Budget <b>${esc(bn(d))}</b>/yr</span><span class="chip opt2">Legal risk <b>${S.legal.toFixed(0)}</b></span><span class="chip opt2">Info <b>${pct(S.info * 100, 0)}</b></span><span class="chip opt2">Rating <b>${esc(ratingName(S.fin.notch).replace(' (S&P scale)', ''))}</b></span>${S.decision ? `<button class="chip" id="decChip" style="border:0;background:#f2b04a;color:#000;cursor:pointer">${esc(S.decision.chip || 'Contract talks')} <b>decide</b></button>` : ''}${S.el2029 ? `<span class="chip" style="${S.el2029.won ? '' : 'background:#000;color:#fff'}">${S.el2029.won ? 'Re-elected' : 'Voted out'} <b>${pct(S.el2029.share)}</b></span>` : `<span class="chip vote">Nov 2029 vote <b>${pct(voteShare(S))}</b></span>`}${S.b.fcb ? '<span class="chip" style="background:#000;color:#fff">State control</span>' : ''}${S.mode === 'sandbox' ? '<span class="chip">Sandbox</span>' : ''}`;
   { const n = S.decBase ? decChanges().length : 0; const q = $('#queued'); if (q) { q.hidden = false; q.innerHTML = n ? `Decisions <b>${n}</b>` : 'Decisions'; q.title = n ? `${n} change${n > 1 ? 's' : ''} queued for this quarter` : 'Every choice for this quarter on one page'; q.classList.toggle('has', n > 0); q.onclick = () => { tab = 'decide'; render(); window.scrollTo({ top: 0 }); }; } }
   $('#undo').disabled = !undoStack.length;
   const dc = $('#decChip'); if (dc) dc.onclick = decisionModal;
@@ -476,17 +476,21 @@ function optCard(l, o) {
   if (e.legal) tags.push(`<span class="tag ${e.legal >= 3 ? 'red' : 'warn'}">Legal risk ${e.legal >= 3 ? 'high' : 'some'}</span>`);
   if (e.climate && e.climate <= -1) tags.push('<span class="tag red">Investors leave</span>');
   if (e.support > 0) tags.push(`<span class="tag good">Support +</span>`); else if (e.support < 0) tags.push('<span class="tag red">Support −</span>');
-  if (S.mode === 'real' && o.id !== l.opts[0].id && !e.albany && !on) { const v = councilVote(S, o); tags.push(`<span class="tag ${v.pass ? 'good' : 'red'}">Council ${v.yes}–${v.no}</span>`); if (!v.pass && v.short <= DEAL_MAX) tags.push(`<span class="tag warn">Deal: ${v.short} vote${v.short > 1 ? 's' : ''}, $${Math.round(v.short * dealPer(o) * 1000)}M/yr</span>`); }
+  if (o.rgb) { const g = rgbOf(S); if (g.want === o.id && !on) tags.push(`<span class="tag warn">Board votes June ${S.q <= 2 ? S.year : S.year + 1}</span>`); else if (on && g.want !== o.id) tags.push('<span class="tag warn">Ends after the June vote</span>'); else tags.push('<span class="tag">Rent Guidelines Board</span>'); }
+  if (o.mayor && o.id !== l.opts[0].id) tags.push('<span class="tag">Mayor decides</span>');
+  if (S.mode === 'real' && o.id !== l.opts[0].id && !e.albany && !on && !o.rgb && !o.mayor) { const v = councilVote(S, o); tags.push(`<span class="tag ${v.pass ? 'good' : 'red'}">Council ${v.yes}–${v.no}</span>`); if (!v.pass && v.short <= DEAL_MAX) tags.push(`<span class="tag warn">Deal: ${v.short} vote${v.short > 1 ? 's' : ''}, $${Math.round(v.short * dealPer(o) * 1000)}M/yr</span>`); }
   return `<div class="opt ${on ? 'on' : ''} ${pend ? 'pend' : ''}" role="button" tabindex="0" data-l="${l.id}" data-o="${o.id}" aria-pressed="${on}"><span class="n">${esc(o.name)} ${qm('opt.' + l.id + '.' + o.id, o.name)}</span><span class="ds">${esc(o.desc)}</span>${o.prec ? `<span class="pr">${esc(o.prec)}</span>` : ''}<span>${tags.join('')}</span></div>`;
 }
-function lawRefresh() { if (tab === 'decide') { decideView(); addNum(); } else lawsView(); }
+function lawRefresh() { if (tab === 'decide') { decideView(); addNum(); } else { lawsView(); addExtras(); } }
 function chooseLaw(lid, oid) {
   const l = LAWS.find(x => x.id === lid), o = l.opts.find(x => x.id === oid);
   if (S.pol[lid] === oid) { delete S.pending[lid]; changed(); lawRefresh(); return; }
   if (S.pending[lid] === oid) { delete S.pending[lid]; changed(); lawRefresh(); toast('Request to Albany withdrawn.'); return; }
   const cur = optOf(S, lid);
+  if (o.rgb && (S.pol[lid] === 'h0' || S.pol[lid] === 'h1')) { const g = rgbOf(S); if (g.want === oid) { toast(`Already asked: the Rent Guidelines Board votes on "${o.name}" in June.`); return; } undoStack.push(JSON.stringify(S)); g.want = oid; changed(); lawRefresh(); toast(`The Rent Guidelines Board will vote on this in June ${S.q <= 2 ? S.year : S.year + 1}. The new rates apply to leases from October. No Council vote is needed.`); return; }
+  if (o.mayor && !(S.b.fcb && S.mode === 'real' && (o.fx.op || 0) > (cur.fx.op || 0))) { delete S.pending[lid]; S.pol[lid] = oid; changed(); lawRefresh(); toast(`Done by mayoral order: "${o.name}". No Council vote is needed.`); return; }
   if (S.b.fcb && S.mode === 'real' && ((o.fx.op || 0) > (cur.fx.op || 0) || o.fx.capex)) { toast('The Financial Control Board blocks new spending until the budget balances.'); return; }
-  if (o.fx.albany && S.mode === 'real') { S.pending[lid] = oid; changed(); lawRefresh(); toast(`Sent to Albany: "${o.name}". It takes effect if the Legislature passes it.`); return; }
+  if (o.fx.albany && S.mode === 'real') { S.pending[lid] = oid; changed(); lawRefresh(); toast(`Sent to Albany: "${o.name}". It takes effect if the Legislature passes it. The Legislature is ${albanyNow()}.`); return; }
   if (S.mode === 'real' && oid !== l.opts[0].id) { const v = councilVote(S, o); if (!v.pass) { const whip = v.by.map(b => `${BLOCS.find(x => x.id === b.id).name}: ${b.yes} of ${b.seats}`).join('; ');
       if (v.short <= DEAL_MAX && !S.lost) { const cost = v.short * dealPer(o); modal(`<h2 style="margin-top:0">${v.short} vote${v.short > 1 ? 's' : ''} short</h2><p>The whip count for "${esc(o.name)}" is ${v.yes} to ${v.no}; 26 are needed. ${esc(whip)}.</p><p>Undecided members would vote yes in return for projects in their districts: parks, school repairs, street safety. That costs about <b>$${Math.round(cost * 1000)}M a year</b> for as long as the law stands (model assumption: $${Math.round(dealPer(o) * 1000)}M per vote; bigger and more radical laws cost more).</p><p class="note">Every mayor makes deals like this. The alternative is a milder option, more public support, or a different Council after the 2029 election.</p><div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="mClose">No deal</button><button class="btn go" id="dealGo">Make the deal</button></div>`);
         $('#dealGo').onclick = () => { undoStack.push(JSON.stringify(S)); const q = makeDeal(S, lid, oid); closeModal(); if (!q) { toast('The deal fell through.'); return; } changed(); lawRefresh(); toast(`Deal done. The Council passes "${o.name}" with 26 votes, and $${Math.round(q.cost * 1000)}M a year goes to swing districts.`); };
@@ -866,19 +870,20 @@ const GUIDE_PAGES = {
   laws: 'Change the rules: rent, land, energy, food, safety and more. Some need the Council, some need Albany.',
   taxes: 'Draft a tax package and see who pays. Property tax is local; most other taxes need Albany.',
   plan: 'Invest and train, and check that homes, builders, power and money add up. Red rows are shortfalls.',
-  economy: 'What happens inside the plan: queues, hoarding, black markets and protest.',
+  economy: 'Offices, storefronts and displacement, plus what happens inside the plan: queues, hoarding, black markets and protest.',
   map: 'The 59 community districts. Compare neighbourhoods and set where new public homes go first.',
-  labor: 'Workers by sector, training pipelines, migration and an ageing population.',
+  labor: 'City hiring, workers by sector, training pipelines, migration and an ageing population.',
   services: 'Water, waste, subway, roads, schools and hospitals: the systems that must keep working.',
   justice: 'Crime, jails, overdoses and evictions, with the evidence behind each lever.',
   climate: 'Emissions against the 1.5 °C path, heat, floods and sea level rise.',
-  politics: 'Council blocs, Albany, unions and lenders, and the tools to shape the Council.',
-  budget: 'Where the money comes from and where it goes. Four deficit quarters hand the budget to the State.',
+  politics: 'Council blocs, Albany, Washington, unions and lenders, and the tools to shape the Council.',
+  budget: 'Where the money comes from and where it goes, and the yearly budget calendar. Four deficit quarters hand the budget to the State.',
   scenarios: 'Save versions of your plan and compare them across 40 possible futures.',
   viz: 'Build your own chart from any indicators.',
   trends: 'Your simulated history next to real historical data.',
   learn: 'Six short lessons on how planning works and where it breaks.',
   sources: 'Every figure and where it comes from, with checks on the model itself.',
+  updates: 'What changed in the game after real events in New York, newest first.',
 };
 function guideSteps() {
   const lawCh = LAWS.some(l => S.pol[l.id] !== l.opts[0].id) || Object.keys(S.pending || {}).length > 0, gv = S.gv || {};
@@ -926,7 +931,7 @@ function guideView() {
       <div class="garr" aria-hidden="true"></div>
       ${col('4 · Reaction', [node('overview', 'Public support', 'rises with results, falls with costs and shortages'), node('labor', 'People and firms move', 'top earners, commuters, landlords')])}
       <div class="garr" aria-hidden="true"></div>
-      ${col('5 · Who can stop you', [node('politics', 'Council', '26 of 51 votes'), node('politics', 'Albany', 'state law and most taxes'), node('budget', 'Lenders', 'rating and interest'), node('politics', 'Voters', 'November 2029')], 'gout')}
+      ${col('5 · Who can stop you', [node('politics', 'Council', '26 of 51 votes'), node('politics', 'Albany', 'state law and most taxes'), node('budget', 'Lenders', 'rating and interest'), node('politics', 'Voters', 'November 2029'), node('politics', 'Washington', 'federal grants and their conditions')], 'gout')}
     </div>
     <div class="gloopback"><span>Support and these gatekeepers decide which choices are open to you next quarter</span></div>
     <p class="note" style="margin-top:20px">From outside: storms, heat, recessions and Wall Street swings hit step 3 at random (<button class="lnk" data-go="climate">Climate</button>, <button class="lnk" data-go="economy">Economy</button>). Delays: a home takes about two years from start to keys, a trained nurse even longer, so today's choices show up in 2029.</p>
@@ -942,6 +947,16 @@ function guideView() {
   $('#gIntro').onclick = () => openIntro(0);
   const r = $('#gRun'); if (r) r.onclick = () => { const n = $('#next'); if (n) n.click(); };
   const a = v.querySelector('a[href="#g-first"]'); if (a) a.onclick = e => { e.preventDefault(); $('#g-first').scrollIntoView({ behavior: 'smooth' }); };
+}
+
+// ---------- real-world updates log ----------
+function updatesView() {
+  const U = (typeof UPDATES_DATA !== 'undefined' ? UPDATES_DATA : []).slice().sort((a, b) => b.added.localeCompare(a.added));
+  const fmtD = d => { const [y, m, dd] = d.split('-').map(Number); return `${dd} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`; };
+  const gen = typeof LIVE_DATA !== 'undefined' && LIVE_DATA.generated ? String(LIVE_DATA.generated).slice(0, 10) : '';
+  $('#v-updates').innerHTML = `<h1>Real-world updates</h1>
+    <p class="lead">The game follows New York as it changes. When something real happens that the model should know about, such as a vote, a budget deal or a new federal rule, we change the game and record it here. Separately, figures like unemployment, rents and shelter counts refresh automatically every month${gen ? ` (last refresh: ${esc(fmtD(gen))})` : ''}.</p>
+    <ol class="upd">${U.map((u, i) => `<li><time datetime="${esc(u.added)}">${i && U[i - 1].added === u.added ? '' : esc(fmtD(u.added))}</time><div><h3>What happened</h3><p>${esc(u.real)}</p></div><div class="chg"><h3>What changed in the game</h3><p>${esc(u.game)}</p>${(u.src || []).filter(k => SOURCES[k]).length ? `<p class="note">Sources: ${(u.src || []).filter(k => SOURCES[k]).map(k => `<a href="${esc(SOURCES[k][1])}" target="_blank" rel="noopener">${esc(SOURCES[k][0].split(':')[0])}</a>`).join(', ')}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
 function learnView() {
   $('#v-learn').innerHTML = `<div class="course">
@@ -1130,7 +1145,8 @@ const levLinks = arr => arr.map(([k, id]) => { const [a, n] = LEV[k](id); return
 function decAttention() {
   const it = [];
   if (S.lost) return [{ k: 'red', t: 'You are out of office', d: 'The new administration repealed your laws. Use Undo to go back, or keep running quarters to watch what follows.' }];
-  if (S.decision) it.push({ k: 'warn', t: S.decision.t, d: 'The unions are waiting for your offer. It shapes wages, morale and the budget for years.', btn: ['dDec', 'Decide the contract'] });
+  if (S.q === 2 && (S.pol.housing === 'h0' || S.pol.housing === 'h1')) { const g = rgbOf(S); it.push({ k: 'info', t: `Rent Guidelines Board votes this June`, d: `You are asking for ${g.want === 'h1' ? 'a rent freeze (about ' + Math.round(rgbChance(S) * 100) + ' in 100 chance it passes)' : 'increases in line with costs'}. Change the request on the housing law.` }); }
+  if (S.decision) it.push({ k: 'warn', t: S.decision.t, d: S.decision.why || 'The unions are waiting for your offer. It shapes wages, morale and the budget for years.', btn: ['dDec', S.decision.btn || 'Decide the contract'] });
   if (S.b.fcb && S.mode === 'real') it.push({ k: 'red', t: 'The State Financial Control Board is in charge', d: 'New spending and new costly laws are blocked until the budget balances. Fix: ' + levLinks(GOAL_FIX.deficit) + '.' });
   if (taxDraft && JSON.stringify(taxDraft) !== JSON.stringify(S.taxPending ? Object.assign(clone(S.taxPending.tx), { prop: S.tax.prop.slice() }) : S.tax)) it.push({ k: 'warn', t: 'Your tax draft has not been voted on', d: 'Drafts do nothing until the Council votes or Albany is asked. <a class="lk" href="#dx-tax">Go to taxes</a>.' });
   balances(S).forEach(r => { if (r.need > 0 && r.have / r.need < 0.98) { const f = BAL_FIX[r.id] || []; it.push({ k: 'red', t: `${r.name}: only ${pct(r.have / r.need * 100, 0)} of what the plan needs`, d: (f.length ? 'Fix with ' + levLinks(f) + '. ' : '') + `<a class="lk" data-go="plan">See the balance</a>` }); } });
@@ -1174,6 +1190,7 @@ function decideView() {
   const tot = S.bor.reduce((a, x) => a + x.w, 0);
   v.innerHTML = `<h1>This quarter's decisions</h1>
     <p class="lead">Everything you can change before you run the quarter, on one page. The same controls appear, with more detail, on the Laws, Taxes, Plan and Map pages. Nothing takes effect until you press Run quarter.</p>
+    <details class="calwrap"><summary>The year at City Hall: what happens this quarter</summary>${calHTML(true)}</details>
     <div class="dtop">
       <section class="datt"><h2>Needs your attention</h2>${att.length ? (() => { const li = a => `<li class="a-${a.k}"><b>${esc(a.t)}</b><span>${a.d}</span>${a.btn ? `<button class="btn go" id="${a.btn[0]}">${esc(a.btn[1])}</button>` : ''}</li>`; return `<ul class="att">${att.slice(0, 5).map(li).join('')}</ul>${att.length > 5 ? `<details class="more"><summary>${att.length - 5} more</summary><ul class="att">${att.slice(5).map(li).join('')}</ul></details>` : ''}`; })() : '<p class="note">Nothing urgent. Every balance holds and every target is on track.</p>'}</section>
       <section class="dside" id="dSide">${decSideHTML()}</section>
@@ -1346,7 +1363,7 @@ ${councilPowerHTML()}
       <div class="card"><h2>Union contracts</h2><p class="note">Public-sector strikes are illegal under the Taylor Law, but unions can work to rule and take uniformed disputes to arbitration. Personal services cost the city about $60B a year.</p>
         <div class="scroll"><table><thead><tr><th>Union</th><th>Due</th><th>Status</th></tr></thead><tbody>${CONTRACTS.map(c => `<tr><td>${esc(c.name)}</td><td>Q${c.at[1]} ${c.at[0]}</td><td>${S.un.done[c.id] != null ? `Settled at ${S.un.done[c.id]}% a year` : due(c) <= nowQ ? '<span class="tag warn">Talks open</span>' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
         <p style="margin-top:8px">Wage pattern now: <b>${(0.75 * S.un.civ + 0.25 * S.un.uni).toFixed(2)}% a year</b>. Workforce morale ${pct(S.lab.morale * 100, 0)}.${F.wtr > 0 ? ' <span class="tag red">Work-to-rule slows agencies</span>' : ''}</p>
-        ${S.decision ? '<button class="btn go" id="openDec">Decide the open contract</button>' : ''}</div>
+        ${S.decision ? `<button class="btn go" id="openDec">${esc(S.decision.btn || 'Decide the open contract')}</button>` : ''}</div>
       <div class="card"><h2>Bond markets</h2>
         <div class="grid kp2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
           <div class="kpi"><span class="l">GO rating</span><span class="v num">${esc(rating)}</span><span class="d mu">outlook ${F.outlook < 0 ? 'negative' : 'stable'}</span></div>
@@ -1398,12 +1415,13 @@ function councilPowerBind() {
 }
 function decisionHTML() {
   const d = S.decision; if (!d) return '';
-  return `<div class="card flat" id="decBox" style="margin:12px 0;border:2px solid var(--warn)"><h3>${esc(d.t)} ${qm('contract', 'contract talks')}</h3><p class="note">${esc(d.d)}</p><div class="opts">${d.opts.map(o => `<button class="opt" data-dec="${o.id}"><span class="n">${esc(o.label)}</span><span class="ds">${esc(o.d)}</span></button>`).join('')}</div><p class="note" style="margin-top:6px">If you do not decide, the city settles at 3% next quarter.</p></div>`;
+  const more = S.decQ && S.decQ.length ? `<p class="note">${S.decQ.length} more decision${S.decQ.length > 1 ? 's' : ''} after this one.</p>` : '';
+  return `<div class="card flat" id="decBox" style="margin:12px 0;border:2px solid var(--warn)"><h3>${esc(d.t)} ${d.kind ? '' : qm('contract', 'contract talks')}</h3><p class="note">${esc(d.d)}</p><div class="opts">${d.opts.map(o => `<button class="opt" data-dec="${o.id}"><span class="n">${esc(o.label)}</span><span class="ds">${esc(o.d)}</span></button>`).join('')}</div><p class="note" style="margin-top:6px">${esc(d.dflt || 'If you do not decide, the city settles at 3% next quarter.')}</p>${d.src && SOURCES[d.src] ? `<p class="note">Source: <a href="${esc(SOURCES[d.src][1])}" target="_blank" rel="noopener">${esc(SOURCES[d.src][0])}</a></p>` : ''}${more}</div>`;
 }
 function bindDecision(after) {
-  $$('[data-dec]').forEach(b => b.onclick = () => { const id = S.decision.id; const o = RAISE_OPTS.find(x => x.id === b.dataset.dec); applyDecision(S, id, o.id); changed(); const box = $('#decBox'); if (box) box.innerHTML = `<b>Settled at ${esc(o.label)}.</b>`; if (after) after(); });
+  $$('[data-dec]').forEach(b => b.onclick = () => { const d = S.decision; if (!d) return; const o = d.opts.find(x => x.id === b.dataset.dec) || d.opts[0]; undoStack.push(JSON.stringify(S)); applyDecision(S, d.id, o.id); changed(); const box = $('#decBox'); if (box) box.innerHTML = `<b>${d.kind ? 'Decided' : 'Settled at'}: ${esc(o.label)}.</b>`; if (after) after(); });
 }
-function decisionModal() { modal(`${decisionHTML()}<div class="row" style="justify-content:flex-end"><button class="btn" id="mClose">Later</button></div>`); bindDecision(() => { render(); }); }
+function decisionModal() { modal(`${decisionHTML()}<div class="row" style="justify-content:flex-end"><button class="btn" id="mClose">Later</button></div>`); bindDecision(() => { render(); if (S.decision) setTimeout(decisionModal, 350); }); }
 
 // ---------- visualize ----------
 let VZ = { src: 'time', ks: ['shortage', 'rent', ''], type: 'index', diff: false };
@@ -1922,6 +1940,10 @@ function economyBind() { $$('#v-economy .cmn').forEach(n => { const go = () => {
 
 // ---------- "?" help for every decision ----------
 const LAW_INFO = {
+  office: 'What happens to office towers as work patterns change. Offices pay about a fifth of the property tax; empty towers can also become homes.',
+  antidisp: 'Who gets to buy a building when it is sold. COPA, passed by the Council in October 2026, gives land trusts and nonprofits the first offer on distressed buildings.',
+  shops: 'Rules for the storefronts on commercial streets. About 1 in 9 stood empty in September 2026.',
+  hiring: 'How fast city agencies fill jobs. Every program needs people before it can deliver anything.',
   housing: 'Who owns rental homes and how rents are set. About 1 million NYC apartments are rent-stabilized today; the Rent Guidelines Board sets their yearly increases.',
   land: 'How land is taxed and who holds it. Land prices drive the cost of every home and building the plan wants.',
   energy: 'Who owns the power system. Con Edison is investor-owned; NYPA, a State authority, already supplies City buildings.',
@@ -2039,7 +2061,7 @@ function helpContent(key) {
     const l = LAWS.find(x => x.id === a), o = l.opts.find(x => x.id === b);
     const ul = (a === 'firms' ? regimeText(b) : []).concat(fxText(o.fx || {}));
     let vote = '';
-    if (o.id !== l.opts[0].id && S && S.mode === 'real') { if ((o.fx || {}).albany) vote = 'Needs Albany: it waits for the State Legislature.'; else { const v = councilVote(S, o); vote = `Council whip count today: ${v.yes} yes, ${v.no} no (26 needed).`; } }
+    if (o.rgb) vote = 'Set by the Rent Guidelines Board each June for leases from October; no Council vote.'; else if (o.mayor) vote = 'The mayor decides this alone; no Council vote.'; else if (o.id !== l.opts[0].id && S && S.mode === 'real') { if ((o.fx || {}).albany) vote = 'Needs Albany: it waits for the State Legislature.'; else { const v = councilVote(S, o); vote = `Council whip count today: ${v.yes} yes, ${v.no} no (26 needed).`; } }
     return { t: o.name, p: [o.desc], ul: ul.length ? ul : ['No change from today.'], ex: o.prec, foot: vote };
   }
   if (kind === 'cap') { const c = CAPITAL.find(x => x.id === a); return { t: c.name, p: [CAP_HELP[a] || '', c.note] }; }
@@ -2303,9 +2325,9 @@ function openTeach() {
     else note('Sending did not work. Please try again in a moment.'); };
 }
 // ---------- tabs ----------
-const TABS = [['submit', 'Submit your plan'], ['decide', 'Decisions'], ['overview', 'Control figures'], ['laws', 'Laws'], ['taxes', 'Taxes'], ['plan', 'Plan & balances'], ['economy', 'Economy'], ['map', 'Map'], ['labor', 'People'], ['services', 'Services'], ['justice', 'Safety & justice'], ['climate', 'Climate'], ['politics', 'Politics'], ['budget', 'Budget'], ['scenarios', 'Scenarios'], ['viz', 'Visualize'], ['trends', 'Trends'], ['guide', 'Guide'], ['learn', 'Learn'], ['sources', 'Sources']];
-const TAB_GROUPS = [['Start here', ['guide']], ['The plan', ['decide', 'overview', 'laws', 'taxes', 'plan', 'economy']], ['The city', ['map', 'labor', 'services', 'justice', 'climate']], ['Power and money', ['politics', 'budget']], ['Looking ahead', ['scenarios', 'viz', 'trends']], ['Reference', ['learn', 'sources']]];
-const VIEWS = { submit: submitView, decide: decideView, overview, map: mapView, laws: lawsView, taxes: taxesView, plan: planView, economy: economyView, politics: politicsView, scenarios: scenariosView, viz: vizView, labor: peopleView, services: servicesView, justice: justiceView, climate: climateView, budget: budgetView, trends: trendsView, learn: learnView, sources: sourcesView, guide: guideView };
+const TABS = [['submit', 'Submit your plan'], ['decide', 'Decisions'], ['overview', 'Control figures'], ['laws', 'Laws'], ['taxes', 'Taxes'], ['plan', 'Plan & balances'], ['economy', 'Economy'], ['map', 'Map'], ['labor', 'People'], ['services', 'Services'], ['justice', 'Safety & justice'], ['climate', 'Climate'], ['politics', 'Politics'], ['budget', 'Budget'], ['scenarios', 'Scenarios'], ['viz', 'Visualize'], ['trends', 'Trends'], ['guide', 'Guide'], ['learn', 'Learn'], ['sources', 'Sources'], ['updates', 'Real-world updates']];
+const TAB_GROUPS = [['Start here', ['guide']], ['The plan', ['decide', 'overview', 'laws', 'taxes', 'plan', 'economy']], ['The city', ['map', 'labor', 'services', 'justice', 'climate']], ['Power and money', ['politics', 'budget']], ['Looking ahead', ['scenarios', 'viz', 'trends']], ['Reference', ['learn', 'sources', 'updates']]];
+const VIEWS = { submit: submitView, decide: decideView, overview, map: mapView, laws: lawsView, taxes: taxesView, plan: planView, economy: economyView, politics: politicsView, scenarios: scenariosView, viz: vizView, labor: peopleView, services: servicesView, justice: justiceView, climate: climateView, budget: budgetView, trends: trendsView, learn: learnView, sources: sourcesView, guide: guideView, updates: updatesView };
 function tabs() {
   let n = 0;
   $('#tabs .wrap').innerHTML = `<button class="railsub" role="tab" aria-selected="${tab === 'submit'}" data-t="submit" type="button">Submit your plan</button>` + TAB_GROUPS.map(([gname, ids]) => `<div class="tg"><span class="tgl">${esc(gname)}</span>${ids.map(id => { const no = id === 'guide' ? '★' : '§' + (++n); return `<button role="tab" aria-selected="${id === tab}" data-t="${id}"><span class="no">${no}</span><span>${esc(TABS.find(t => t[0] === id)[1])}</span></button>`; }).join('')}</div>`).join('');
@@ -2475,13 +2497,83 @@ function auditPanel() {
   return xSec('Does the model count anything twice?', `<p class="note">Several parts of the model act on the same thing: top earners can report less income, avoid tax over time or move away; people move both because a policy pays them and because it is popular. Each check below switches channels off one at a time, then compares the combined effect with outside evidence. These numbers are computed live from the current model.</p>
     <div class="tblw"><table class="jlev audit"><thead><tr><th>Check</th><th>Model</th><th>Evidence</th><th>Result</th></tr></thead><tbody>${a.map(x => `<tr><td><b>${esc(x.t)}</b><br><span class="note">${esc(x.note)}</span></td><td>${esc(x.model)}</td><td>${esc(x.ev)}</td><td><span class="${x.ok === true ? 'tag good' : x.ok === false ? 'tag bad' : 'tag'}">${x.ok === true ? 'Within range' : x.ok === false ? 'Out of range' : 'No benchmark'}</span></td></tr>`).join('')}</tbody></table></div>`);
 }
+// ---------- the year at City Hall ----------
+const CAL = [
+  { q: 1, h: 'January to March', it: ['16 Jan: the mayor\'s preliminary budget', 'Albany in session; the Governor proposes the State budget', 'Council budget hearings'] },
+  { q: 2, h: 'April to June', it: ['1 Apr: State budget due (most Albany deals land here)', '26 Apr: the mayor\'s executive budget', 'June: Rent Guidelines Board vote', '30 Jun: Council adopts the city budget'] },
+  { q: 3, h: 'July to September', it: ['1 Jul: the fiscal year starts', 'Pension fund returns known', 'Albany out of session until January'] },
+  { q: 4, h: 'October to December', it: ['1 Oct: new stabilized leases at the Board\'s rate', 'November financial plan update', 'November: elections (Council and mayor in 2029)'] },
+];
+function calStatus() {
+  const g = rgbOf(S), out = [];
+  if (S.pol.housing === 'h0' || S.pol.housing === 'h1') out.push(`Rent Guidelines Board: ${S.pol.housing === 'h1' ? 'rents frozen' : 'rents rising with costs'} now; you ask for ${g.want === 'h1' ? 'a freeze' : 'increases with costs'}${g.want === 'h1' ? ` (passes about ${Math.round(rgbChance(S) * 100)} times in 100 this June)` : ''}.`);
+  const np = Object.keys(S.pending || {}).length + (S.taxPending ? 1 : 0);
+  if (np) out.push(`Albany: ${np} request${np > 1 ? 's' : ''} waiting; the Legislature is ${albanyNow()}.`);
+  if (S.bud && S.bud.fy) out.push(`City budget: ${S.bud.deal === 'full' ? 'the Council\'s list is funded' : S.bud.deal === 'none' ? 'you held the line against the Council' : 'a halfway deal with the Council'} for July ${S.bud.fy - 1} to June ${S.bud.fy}${S.bud.cost ? ` ($${S.bud.cost.toFixed(1)}B)` : ''}.`);
+  return out;
+}
+function calHTML(compact) {
+  return `<div class="cal${compact ? ' cal-c' : ''}" aria-label="The year at City Hall">${CAL.map(c => `<div class="calq${c.q === S.q ? ' now' : ''}"><b>Q${c.q} ${S.year}${c.q === S.q ? ' · now' : ''}</b><span class="note">${c.h}</span><ul>${c.it.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>${calStatus().length ? `<ul class="list calst">${calStatus().map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
+}
+function calPanel() { return xSec('The year at City Hall', `<p class="note">The city and the State each work to a fixed calendar. Money for new programs is settled in the June budget deal, Albany acts mostly from January to June, and the Rent Guidelines Board votes once a year. Sources: <a href="${esc(SOURCES.budgetCal[1])}" target="_blank" rel="noopener">City Council budget process</a>, NYC Charter §§236 and 249.</p>${calHTML(false)}`); }
+
+// ---------- Rent Guidelines Board ----------
+function rgbPanel() {
+  const g = rgbOf(S); if (!['h0', 'h1'].includes(S.pol.housing)) return '';
+  const hist = [{ y: 2025, r: '3% (1-year), 4.5% (2-year)', real: 1 }, { y: 2026, r: '0% (freeze)', real: 1 }].concat(g.log.map(x => ({ y: x.y, r: x.r === 0 ? '0% (freeze)' : x.r + '% (1-year)' })));
+  return xSec('Rent Guidelines Board', `<p class="note">The nine-member Board sets yearly increases for about 1 million rent-stabilized homes. It votes each June for leases starting 1 October. Six of today's members are your appointees, so a freeze usually passes, but owner members and rising building costs make each extra year harder. No Council vote is involved.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Rents now</span><b class="num">${S.pol.housing === 'h1' ? '0%' : '≈3%'}</b><span class="note">${S.pol.housing === 'h1' ? 'freeze in force' : 'rising with costs'}</span></div><div class="jt"><span class="note">You ask the Board for</span><b class="num">${g.want === 'h1' ? 'Freeze' : 'Increase'}</b><span class="note">change it on the housing law above</span></div><div class="jt"><span class="note">Chance a freeze would pass in June</span><b class="num">${Math.round(rgbChance(S) * 100)}%</b><span class="note">${g.frz} year${g.frz === 1 ? '' : 's'} of freeze so far</span></div></div>
+    <table class="jlev"><thead><tr><th>June vote</th><th class="r">Leases from October</th></tr></thead><tbody>${hist.map(h => `<tr><td>${h.y}${h.real ? ' (real)' : ''}</td><td class="r">${esc(h.r)}</td></tr>`).join('')}</tbody></table>`);
+}
+
+// ---------- offices ----------
+function officePanel() {
+  const O = S.of; if (!O) return '';
+  const ptax = S.b.revParts ? S.b.revParts['Property tax'] : 0, eff = (OF0.levy * (O.ass - 1)) * (ptax || 40);
+  return xSec('Offices and remote work', `<p class="note">Office buildings pay about a fifth of the city's property tax (20.6% of the levy in FY2025). Their taxable values follow last year's rents and phase in over five years, so a slump in offices reaches the budget slowly and lasts. In September 2026 Manhattan's office vacancy was 11.1%, the lowest since before 2020. Here vacancy follows office jobs, remote work (which drifts at random) and conversions to homes.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Office vacancy (Manhattan)</span><b class="num">${pct(O.vac)}</b><span class="note">11.1% in September 2026</span></div><div class="jt"><span class="note">Office values</span><b class="num">${pct(O.val * 100, 0)}</b><span class="note">of their 2027 level; taxed at ${pct(O.ass * 100, 0)}</span></div><div class="jt"><span class="note">Effect on property tax</span><b class="num">${eff >= -0.005 ? '+' : '−'}$${Math.abs(eff).toFixed(2)}B</b><span class="note">a year, from office values</span></div><div class="jt"><span class="note">Extra homes from conversions</span><b class="num">${n0(O.convDone)}</b><span class="note">tax given up ${bn(O.lost)}/yr</span></div></div>
+    <div class="fig" id="offFig" style="height:200px"></div>
+    <p class="note">Sources: ${['officeVac', 'officeLevy', 'phaseIn', 'conv467', 'convPipe'].map(k => `<a href="${esc(SOURCES[k][1])}" target="_blank" rel="noopener">${esc(SOURCES[k][0].split(':')[0])}</a>`).join(', ')}. How fast vacancy reacts to jobs and remote work is a model assumption.</p>`);
+}
+
+// ---------- storefronts and displacement ----------
+function shopsPanel() {
+  const B = S.sb; if (!B) return '';
+  const X = S.cx, disp = X ? X.dispYr || 0 : 0, names = { MN: 'Manhattan', BK: 'Brooklyn', QN: 'Queens', BX: 'Bronx', SI: 'Staten Island' };
+  const copa = S.pol.antidisp === 'ad1' || S.pol.antidisp === 'ad2';
+  return xSec('Storefronts and displacement', `<p class="note">About 1 in 9 storefronts stood empty in September 2026 (11.3%), with the highest rates in Manhattan and Brooklyn and pockets above 20%. Here empty shops rise with commercial rents, closures, office vacancy (in Manhattan) and unemployment. New transit, trees and shoreline protection make neighbourhoods better, which also raises nearby rents and pushes some long-time tenants out; COPA lets land trusts buy buildings before that happens.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Empty storefronts, citywide</span><b class="num">${pct(B.city)}</b><span class="note">11.3% in September 2026</span></div><div class="jt"><span class="note">Households displaced this year</span><b class="num">${n0(disp)}</b><span class="note">by rising rents and evictions</span></div><div class="jt"><span class="note">COPA</span><b class="num">${copa ? (S.t >= 3 ? 'In force' : 'From Q4 2027') : 'Repealed'}</b><span class="note">${S.pol.antidisp === 'ad2' ? 'with a land trust fund' : 'first offer to land trusts'}</span></div></div>
+    <table class="jlev"><thead><tr><th>Borough</th><th class="r">Empty storefronts, Sept 2026</th><th class="r">Now</th></tr></thead><tbody>${Object.keys(SB0).map(b => `<tr><td>${names[b]}</td><td class="r">${pct(SB0[b])}${b === 'SI' ? ' (approx.)' : ''}</td><td class="r">${pct(B.bor[b])}</td></tr>`).join('')}</tbody></table>
+    <p class="note">Sources: <a href="${esc(SOURCES.storefront[1])}" target="_blank" rel="noopener">NYC Comptroller storefront dashboard</a>, <a href="${esc(SOURCES.copa[1])}" target="_blank" rel="noopener">COPA vote (October 2026)</a>. The size of the "green gentrification" effect is a model assumption.</p>`);
+}
+
+// ---------- Washington ----------
+function fedPanel() {
+  const F = fedOf(S), aid = S.b.revParts ? S.b.revParts['Federal aid'] : FED0.aid;
+  const seen = Object.keys(F.seen).map(id => FED_THREATS.find(x => x.id === id)).filter(Boolean);
+  return xSec('Washington', `<p class="note">Federal grants pay about $7.4B of the city budget (FY2027), around 6%. Some programs lean on them heavily: the Administration for Children's Services gets almost 40% of its money from Washington, schools about $2B, and NYCHA's repairs depend on federal housing money. In 2026 the administration threatened to withhold grants from "sanctuary cities", proposed cutting transit grants to cities with free buses, and held back counterterrorism money. Here threats grow likelier when your laws touch those areas; you can fight in court, refuse and pay, or give in.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Federal aid this year</span><b class="num">${bn(aid)}</b><span class="note">$7.4B in the FY2027 budget</span></div><div class="jt"><span class="note">Frozen or withheld</span><b class="num">${bn(F.held)}</b><span class="note">a year</span></div><div class="jt"><span class="note">Court cases</span><b class="num">${F.cases.length} open</b><span class="note">${F.won} won so far</span></div></div>
+    ${seen.length ? `<ul class="list">${seen.map(x => `<li>${esc(x.t)} (${esc(qLabelT(F.seen[x.id]))})</li>`).join('')}</ul>` : '<p class="note">No federal threats yet in this game.</p>'}
+    <p class="note">${F.after28 ? 'The 2028 election has been decided in this game.' : 'The November 2028 election may change how Washington treats the city; the game treats either direction as equally likely.'} Sources: ${['fedAid', 'fedSanct', 'fedBus', 'fedCT', 'acsFed'].map(k => `<a href="${esc(SOURCES[k][1])}" target="_blank" rel="noopener">${esc(SOURCES[k][0].split(':')[0])}</a>`).join(', ')}.</p>`);
+}
+function qLabelT(t) { return `Q${(t % 4) + 1} ${2027 + Math.floor(t / 4)}`; }
+
+// ---------- city hiring ----------
+function hirePanel() {
+  const h = S.hr; if (!h) return '';
+  return xSec('Hiring the people to do it', `<p class="note">The city employs about 292,000 people full time against 307,000 authorized jobs; about 5% are always empty while people retire, exams run and approvals wait. Every new program needs staff first. Here about 3,000 city jobs come with each $1B of new program spending (an assumption: the rest goes to contractors), and agencies can add about 1,000 people a quarter beyond replacing those who leave. Empty jobs slow everything the plan does.</p>
+    <div class="jtiles"><div class="jt"><span class="note">City jobs filled</span><b class="num">${n0(h.filled)}</b><span class="note">of ${n0(h.auth)} authorized</span></div><div class="jt"><span class="note">Vacancy rate</span><b class="num">${pct((h.vac ?? 0.051) * 100)}</b><span class="note">5.1% in early 2026</span></div><div class="jt"><span class="note">Jobs your new programs need</span><b class="num">${n0(h.need || 0)}</b><span class="note">${(h.vac ?? 0) > 0.06 ? 'staffing is holding the plan back' : 'staffing keeps up'}</span></div>${h.save ? `<div class="jt"><span class="note">Hiring freeze saves</span><b class="num">${bn(h.save)}</b><span class="note">a year, for now</span></div>` : ''}</div>
+    <p class="note">Source: <a href="${esc(SOURCES.cityVac[1])}" target="_blank" rel="noopener">${esc(SOURCES.cityVac[0])}</a>.</p>`);
+}
 const EXTRAS = {
   services: () => gridPanel() + subwayPanel() + roadPanel() + schoolPanel() + hospPanel(),
-  economy: () => bizPanel() + projPanel(),
+  economy: () => officePanel() + shopsPanel() + bizPanel() + projPanel(),
+  budget: () => calPanel() + fedPanel(),
+  politics: () => fedPanel(),
   plan: () => sitesPanel() + deliverPanel(),
-  laws: () => landlordPanel(),
+  laws: () => rgbPanel() + landlordPanel(),
   taxes: () => avoidPanel(),
-  labor: () => migPanel() + hhPanel(),
+  labor: () => hirePanel() + migPanel() + hhPanel(),
   climate: () => hazardPanel() + seaPanel(),
   sources: () => backtestPanel() + auditPanel(),
 };
@@ -2490,6 +2582,7 @@ function addExtras() {
   const html = f(); if (!html) return; v.insertAdjacentHTML('beforeend', html);
   const G = S.cx && S.cx.gr;
   if ($('#gridFig') && G) { const hrs = G.sum.map((_, h) => h); lineChart($('#gridFig'), [{ name: 'Summer day', color: 'var(--red)', pts: hrs.map(h => [h, G.sum[h]]), dot: false, w: 2.5 }, { name: 'Winter day', color: 'var(--s1)', pts: hrs.map(h => [h, G.win[h]]), dot: false, w: 2.5 }, { name: 'Firm supply', color: 'var(--ink)', pts: [[0, G.firmS], [23, G.firmS]], dash: true, dot: false, w: 1.5 }], { xf: h => h + ':00', yf: v => n0(v) + ' MW', rlab: true }); }
+  if ($('#offFig')) { const h = S.hist; lineChart($('#offFig'), [{ name: 'Office vacancy', color: 'var(--ink)', pts: h.map(x => [x.t, x.offVac ?? 11.1]), w: 2.5 }, { name: 'Empty storefronts', color: 'var(--red)', pts: h.map(x => [x.t, x.shopVac ?? 11.32]), w: 2 }], { xf: t => qLabelT(t), yf: v => v.toFixed(1) + '%', rlab: true }); }
   if ($('#bizFig')) { const h = S.hist; lineChart($('#bizFig'), [{ name: 'Opened', color: 'var(--good)', pts: h.map(x => [x.t, x.bizOpen || 0]), w: 2 }, { name: 'Closed', color: 'var(--red)', pts: h.map(x => [x.t, x.bizClose || 0]), w: 2 }, { name: 'Moved away', color: 'var(--ink2)', pts: h.map(x => [x.t, x.bizMoved || 0]), w: 2, dash: true }], { yf: v => n0(v), zero: true, rlab: true }); }
   if ($('#rpRent')) { const r = replayRent(); lineChart($('#rpRent'), [{ name: 'Recorded', color: 'var(--ink)', pts: r.years.map((y, i) => [y, r.obs[i]]).filter(p => p[1] != null), w: 2.5 }, { name: 'Model', color: 'var(--red)', pts: r.years.map((y, i) => [y, r.model[i]]), dash: true, w: 2 }], { xf: x => String(x), yf: v => v.toFixed(0) + '%', zero: true, rlab: true }); }
   if ($('#rpPermits')) { const r = replayPermits(); lineChart($('#rpPermits'), [{ name: 'Permits issued', color: 'var(--ink)', pts: r.years.map((y, i) => [y, r.obs[i]]).filter(p => p[1] != null), w: 2.5 }, { name: 'Model', color: 'var(--red)', pts: r.years.map((y, i) => [y, r.model[i]]), dash: true, w: 2 }, { name: 'Without expectations', color: 'var(--ink2)', pts: r.years.map((y, i) => [y, r.noExp[i]]), dash: true, dot: false, w: 1.5 }], { xf: x => String(x), yf: v => n0(v), zero: true, rlab: true }); }

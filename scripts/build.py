@@ -11,11 +11,12 @@ def main():
     live = json.loads((data / "live.json").read_text())
     manual = json.loads((data / "manual.json").read_text())
     site = json.loads((data / "site.json").read_text()) if (data / "site.json").exists() else {}
+    updates = json.loads((data / "updates.json").read_text()) if (data / "updates.json").exists() else []
     shell = (src / "shell.html").read_text()
     model = (src / "model_head.js").read_text() + (src / "model_body.js").read_text()
     cd_fallback = json.dumps(live.get("cd") or {}, separators=(",", ":"))
     ui = (src / "ui.js").read_text().replace("/*CDGEO*/", (geo / "cd_simpl.json").read_text().strip()).replace("/*CDDATA*/", cd_fallback)
-    inject = "const LIVE_DATA = " + json.dumps(live, separators=(",", ":"), ensure_ascii=False) + ";\nconst MANUAL_DATA = " + json.dumps(manual, separators=(",", ":"), ensure_ascii=False) + ";\nconst SITE_CONFIG = " + json.dumps(site) + ";\n"
+    inject = "const LIVE_DATA = " + json.dumps(live, separators=(",", ":"), ensure_ascii=False) + ";\nconst MANUAL_DATA = " + json.dumps(manual, separators=(",", ":"), ensure_ascii=False) + ";\nconst SITE_CONFIG = " + json.dumps(site) + ";\nconst UPDATES_DATA = " + json.dumps(updates, ensure_ascii=False) + ";\n"
     html = shell.replace("/*MODEL*/", inject + model).replace("/*UI*/", ui)
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "index.html").write_text(html)

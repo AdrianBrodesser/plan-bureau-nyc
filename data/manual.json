@@ -815,5 +815,131 @@
   "url": "https://www.nyc.gov/site/charter/news/2025-nyc-charter-revision-commission-adopts-five-ballot-proposals.page",
   "verified": "2026-11-27",
   "reviewMonths": 24
+ },
+ "rgb2026": {
+  "label": "NY1 (25 Jun 2026): Rent Guidelines Board approves a rent freeze for about 1 million stabilized apartments; 3% and 4.5% the year before",
+  "url": "https://ny1.com/nyc/all-boroughs/news/2026/06/25/nyc-rent-guidelines-board-final-vote",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "rgbAppt": {
+  "label": "Bisnow (Jun 2026): six of the Board's members were appointed by Mayor Mamdani",
+  "url": "https://www.bisnow.com/news/new-york/multifamily/rent-guidelines-board-rent-freeze-mamdani-135196",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "fy27budget": {
+  "label": "NYC Comptroller (Aug 2026): FY2027 Adopted Budget totals $125.84B",
+  "url": "https://comptroller.nyc.gov/reports/comments-on-new-york-citys-fiscal-year-2027-adopted-budget/",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "outGap": {
+  "label": "NYS Comptroller (Aug 2026): out-year gaps total $23.4B for FY2028–FY2030",
+  "url": "https://www.osc.ny.gov/press/releases/2026/08/dinapoli-nyc-budget-better-reflects-actual-costs-shows-future-gaps-could-worsen-without-sustainable",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "budgetCal": {
+  "label": "NYC Council: the budget process (preliminary budget in January, executive budget in April, adoption in June)",
+  "url": "https://council.nyc.gov/budget/process",
+  "verified": "2026-12-13",
+  "reviewMonths": 24
+ },
+ "fedAid": {
+  "label": "NYC OMB: FY2027 adopted budget, federal categorical grants $7.37B",
+  "url": "https://www.nyc.gov/assets/omb/downloads/pdf/adopt26/adopt26-expreso.pdf",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "fedSanct": {
+  "label": "ABC7 (14 Jan 2026): President says federal funding for sanctuary cities stops 1 February; the mayor vows to fight",
+  "url": "https://abc7ny.com/post/president-trump-says-federal-government-will-no-longer-fund-sanctuary-cities-beginning-feb-1-mamdani-vows-defend-new-york/18397796",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "fedBus": {
+  "label": "Planetizen/Politico (Feb 2026): US DOT proposal would withhold transit funds from cities with free buses",
+  "url": "https://www.planetizen.com/news/2026/02/136897-trump-dot-wants-ban-free-buses",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "fedCT": {
+  "label": "NYC Mayor's Office (1 Sep 2026): Mayor and Governor demand release of federal counterterrorism funding",
+  "url": "https://www.nyc.gov/mayors-office/news/2026/09/transcript--mayor-mamdani-joins-governor-hochul-to-demand-releas",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "fedHUD": {
+  "label": "NOTUS: what federal cuts would mean for New York City, including NYCHA and ACS",
+  "url": "https://www.notus.org/new-york/new-york-city-trump-federal-funds",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "acsFed": {
+  "label": "NOTUS: ACS gets almost 40% of its money from federal funds",
+  "url": "https://www.notus.org/new-york/new-york-city-trump-federal-funds",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "officeVac": {
+  "label": "CBRE (Sep 2026): Manhattan office vacancy 11.1%",
+  "url": "https://mktgdocs.cbre.com/2299/702649a9-803d-41f8-a64d-f74b2ab5bb80-92949269/NY_Manhattan_September-FINAL.pdf",
+  "verified": "2026-12-13",
+  "reviewMonths": 6
+ },
+ "officeLevy": {
+  "label": "NYS Comptroller report 11-2025: office properties are 20.6% of the FY2025 property tax levy",
+  "url": "https://www.osc.ny.gov/files/reports/osdc/pdf/report-11-2025.pdf",
+  "verified": "2026-12-13",
+  "reviewMonths": 24
+ },
+ "phaseIn": {
+  "label": "Bloomberg (Jun 2023): office values use lagging income data and changes phase in over five years",
+  "url": "https://www.bloomberg.com/news/articles/2023-06-29/nyc-property-tax-system-cushions-near-term-blow-to-revenue",
+  "verified": "2026-12-13",
+  "reviewMonths": 36
+ },
+ "conv467": {
+  "label": "NYC Comptroller: office-to-residential conversions and the 467-m exemption ($5.1B lost tax, present value)",
+  "url": "https://comptroller.nyc.gov/reports/office-to-residential-conversions/",
+  "verified": "2026-12-13",
+  "reviewMonths": 24
+ },
+ "convPipe": {
+  "label": "HousingWire (2026): Mamdani inherited a conversion pipeline of about 12,000 homes; a 30 June 2026 deadline locked in the tax break",
+  "url": "https://www.housingwire.com/articles/nyc-office-apartment-conversion-pipeline/",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "storefront": {
+  "label": "NYC Comptroller storefront vacancy dashboard: 11.32% citywide in September 2026",
+  "url": "https://comptroller.nyc.gov/services/for-the-public/storefront-vacancy/",
+  "verified": "2026-12-13",
+  "reviewMonths": 6
+ },
+ "commRent": {
+  "label": "New York City Bar: the city lacks power to enact commercial rent control by local law",
+  "url": "https://www.nycbar.org/reports/small-business-jobs-survival-act-testimony/",
+  "verified": "2026-12-13",
+  "reviewMonths": 36
+ },
+ "copa": {
+  "label": "Brick Underground (22 Oct 2026): Council passes COPA 38–9; takes effect one year after passage",
+  "url": "https://www.brickunderground.com/buy/community-opportunity-purchase-act-copa-passes-nyc-city-council",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "cityVac": {
+  "label": "NYC Comptroller (2026): 15,530 vacancies against 307,247 authorized full-time positions (5.1%)",
+  "url": "https://comptroller.nyc.gov/reports/the-phantom-of-the-opera-ting-budget/",
+  "verified": "2026-12-13",
+  "reviewMonths": 12
+ },
+ "titleVacant": {
+  "label": "NYC Comptroller, Title Vacant (2022): critical vacancies and recommendations to speed up hiring",
+  "url": "https://comptroller.nyc.gov/reports/title-vacant",
+  "verified": "2026-12-13",
+  "reviewMonths": 36
  }
 }

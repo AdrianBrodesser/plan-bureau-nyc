@@ -43,8 +43,8 @@ const A0 = () => Object.fromEntries(Object.entries(ASSUME).map(([k, o]) => [k, o
 // info (planning information quality), op ($B/yr operating cost), capex ($B one-off), legal (risk points/qtr), albany (needs State approval)
 const LAWS = [
   { id: 'housing', name: 'Housing tenure', opts: [
-    { id: 'h0', name: 'Rent stabilization as is', desc: 'About 1 million stabilized units; the Rent Guidelines Board sets yearly increases.', prec: 'NYC rent stabilization since 1969.', fx: {} },
-    { id: 'h1', name: 'Rent freeze on stabilized units', desc: '0% increases for stabilized leases. Cheap for the city, but older buildings lose maintenance money.', prec: 'Real: RGB froze 1- and 2-year leases in June 2026 (7–1 vote).', src: 'rentFreeze', fx: { rentG: -1.2, climate: -0.3, support: 2, maint: -0.15, privBuild: 0.97 } },
+    { id: 'h0', name: 'Board raises rents with costs', desc: 'The Rent Guidelines Board approves yearly increases for about 1 million stabilized homes, close to rising building costs. It votes every June for leases starting in October; no Council vote.', prec: 'Real: 3% on 1-year and 4.5% on 2-year leases in June 2025.', src: 'rgb2026', rgb: true, fx: {} },
+    { id: 'h1', name: 'Rent freeze on stabilized units', desc: 'Ask the Rent Guidelines Board to keep increases at 0%. It votes every June for leases starting in October, and the freeze has to be won again each year. You appointed six of its nine members. Cheap for the city, but older buildings lose maintenance money.', prec: 'Real: the Board froze 1- and 2-year leases in June 2026 (7–1). In force at the start of the game.', src: 'rentFreeze', rgb: true, fx: { rentG: -1.2, climate: -0.3, support: 2, maint: -0.15, privBuild: 0.97 } },
     { id: 'h2', name: 'Universal rent control', desc: 'All rentals capped at inflation. Rent laws are State law, so Albany must agree.', prec: 'Berlin\'s Mietendeckel (2020) was struck down by Germany\'s Constitutional Court in 2021.', fx: { rentG: -3, climate: -1.2, support: 5, maint: -0.35, privBuild: 0.6, legal: 1, albany: true } },
     { id: 'h3', name: 'Municipalize with compensation', desc: 'City buys large rental portfolios at market value and runs them as social housing (rent ≈ 25% of income). Unlocks the acquisition budget.', prec: 'Red Vienna built ~64,000 municipal flats 1923–34; Vienna\'s city landlord still runs about 220,000.', fx: { rentG: -1.5, climate: -0.5, support: 3, privBuild: 0.85, legal: 0.6, acquire: true } },
     { id: 'h4', name: 'Expropriate without compensation', desc: 'Seize large landlords\' buildings. Violates the Fifth Amendment Takings Clause; courts and capital react hard.', prec: 'Berlin\'s 2021 "Deutsche Wohnen enteignen" referendum won 59.1% but even it assumed compensation; never implemented.', fx: { rentG: -3, climate: -9, support: 1, privBuild: 0.15, flight: -2.5, legal: 9, seize: true } },
@@ -148,6 +148,26 @@ const LAWS = [
     { id: 'k3', name: 'Worker self-management', desc: 'Elected workers\' councils run each enterprise and share its income. Quality and morale rise; councils push wages up and hire cautiously.', prec: 'Yugoslavia 1950–89; Ward (1958) "The firm in Illyria".', fx: { morale: 0.004, support: 2 } },
     { id: 'k4', name: 'Negotiated coordination', desc: 'Enterprises, workers, users and the bureau negotiate plans together. Better information and trust, more meetings.', prec: 'Devine (1988) "Democracy and Economic Planning"; Kerala\'s People\'s Plan.', fx: { op: 0.15, support: 1.5, lag: 0.5 } },
   ]},
+  { id: 'office', name: 'Offices and remote work', opts: [
+    { id: 'of0', name: 'Let the market adjust', desc: 'Conversions already locked into the 467-m tax break (about 12,000 homes) go ahead. New conversion projects get no tax break after the June 2026 deadline.', prec: 'Manhattan office vacancy fell to 11.1% in September 2026, the lowest since before 2020.', src: 'officeVac', fx: {} },
+    { id: 'of1', name: 'Renew the conversion tax break', desc: 'Ask Albany to reopen 467-m: offices converted to rentals with 25% income-restricted homes pay little property tax for up to 35 years. About 3,000 extra homes a year after a two-year lag; the city gives up about $15,000 of tax per home per year.', prec: '467-m (2024) built a pipeline of about 12,000 homes; the Comptroller put the lost tax at $5.1B over the life of the exemptions.', src: 'conv467', fx: { albany: true, support: 0.5 } },
+    { id: 'of2', name: 'Back-to-office push', desc: 'City staff back four days a week, plus street, safety and events programs in Midtown and Downtown. Fills offices and lunch counters a little; city unions object.', prec: 'Model assumption: about 2% more office days after two years.', fx: { op: 0.1, morale: -0.004 }, mayor: true },
+  ]},
+  { id: 'antidisp', name: 'Displacement protection', opts: [
+    { id: 'ad0', name: 'No first right to buy', desc: 'Buildings sell on the open market. Rents near new transit, parks and public homes rise and long-time tenants move out.', prec: 'Mayor Adams vetoed an earlier COPA bill in 2025.', src: 'copa', fx: {} },
+    { id: 'ad1', name: 'Community Opportunity to Purchase Act', desc: 'Land trusts and vetted nonprofits get the first offer on distressed buildings when they sell. Passed by the Council in October 2026 and in force from late 2027. Cuts displacement in the buildings it covers.', prec: 'Real: Council vote 38–9 on 22 October 2026; HPD writes the rules within a year. In force at the start of the game.', src: 'copa', fx: { climate: -0.1, legal: 0.4, support: 0.5 } },
+    { id: 'ad2', name: 'COPA plus a land trust fund', desc: 'COPA, and $300M a year so land trusts can actually buy: about 2,000 homes a year move into permanent community ownership.', prec: 'Model assumption: $150,000 of city money per home, with nonprofit loans for the rest.', src: 'copa', fx: { op: 0.3, climate: -0.15, legal: 0.4, support: 1 } },
+  ]},
+  { id: 'shops', name: 'Small shops', opts: [
+    { id: 'sh0', name: 'Grants and advice', desc: 'Small Business Services programs: loans, lease help and business improvement districts.', prec: 'About 1 in 9 storefronts stood empty in September 2026 (11.3%).', src: 'storefront', fx: {} },
+    { id: 'sh1', name: 'Commercial rent stabilization', desc: 'Small shops get a right to renew their lease with capped increases. The City Bar says the city cannot do this without State law, so it needs Albany.', prec: 'New York had commercial rent control under State law from 1945 to 1963; the Small Business Jobs Survival Act has been proposed in the Council since the 1980s.', src: 'commRent', fx: { albany: true, climate: -0.3, legal: 0.6, support: 1 } },
+    { id: 'sh2', name: 'Tax on long-empty storefronts', desc: 'Owners who keep a shop empty for more than a year pay a surcharge, which pushes asking rents down. A new tax, so Albany must agree.', prec: 'San Francisco voters passed an empty-storefront tax in 2020.', fx: { albany: true, climate: -0.1, support: 0.5 } },
+  ]},
+  { id: 'hiring', name: 'City hiring', opts: [
+    { id: 'hr0', name: 'Normal hiring', desc: 'Agencies fill jobs through civil service exams and budget office approval. About 5% of authorized jobs are empty.', prec: '15,530 of 307,247 authorized city jobs were vacant in early 2026 (5.1%).', src: 'cityVac', fx: {}, mayor: true },
+    { id: 'hr1', name: 'Hiring push', desc: 'Exams all year, faster background checks, recruiting at CUNY and signing bonuses for hard-to-fill jobs. New programs get their staff about twice as fast.', prec: 'The Comptroller has urged a Chief Talent Officer and faster hiring since 2022.', src: 'titleVacant', fx: { op: 0.25, morale: 0.002 }, mayor: true },
+    { id: 'hr2', name: 'Hiring freeze', desc: 'Replace only one of every two people who leave. Saves money quickly; services and new programs fall behind.', prec: 'Mayors de Blasio and Adams both restricted hiring to close budget gaps.', src: 'titleVacant', fx: { morale: -0.004, support: -0.5 }, mayor: true },
+  ]},
 ];
 
 const TRAIN = [
@@ -213,7 +233,7 @@ function newGame(opts = {}) {
     sf: { shoot: LV('city.shoot', 688), officers: 34700 },
     js: jsInit(),
     cx: null,
-    el2029: null, lost: false, cn: null,
+    el2029: null, lost: false, cn: null, decQ: [], rgb: null, bud: null, of: null, sb: null, fed: null, hr: null,
     ec: { top: 100, climate: 100, gcp: 1400, exportsB: 0, importsB: 0 },
     b: { rev: 125.8, exp: 125.8, newDebt: 0, debtService: 0, deficit: 0, streak: 0, fcb: false, headroom: 40, payGo: 0, savings: 0, reserves: 7.2, draw: 0 },
     support: 50, legal: 0, info: 0.55, methodQ: 0,
@@ -232,6 +252,7 @@ function newGame(opts = {}) {
     oc: ocInit(), ex: { pend: {}, opt: {}, repay: 0, rushQ: 0, rushTot: 0, repaid: 0 },
     ld: ldInit(), rd: null, sc: scInit(), hp: null, fl: flInit(),
   };
+  s.pol.housing = 'h1'; s.pol.antidisp = 'ad1'; rgbOf(s); ofOf(s); sbOf(s); fedOf(s); hrOf(s); budOf(s);
   s.k.pov0 = cityPov(s);
   s.k.pit0 = GROUPS.reduce((a, g) => a + g.units * pitUnit(g.share * AGI0 / g.units, TAX0), 0);
   s.h.pipeAppr = []; s.h.rentPolicy = 0; s.h.propPass = 0;
@@ -271,12 +292,169 @@ function voteShare(s) { return 50.4 + (s.support - 50) * 0.9; }
 const RATINGS = ['AAA', 'AA+', 'AA', 'AA−', 'A+', 'A', 'A−', 'BBB+', 'BBB', 'BBB−', 'BB+'];
 function ratingName(n) { return RATINGS[Math.max(0, Math.min(RATINGS.length - 1, 2 + n))] + ' (S&P scale)'; }
 function applyDecision(s, id, optId) {
+  const D = s.decision;
+  if (D && D.kind) { if (D.kind === 'budget') budDecide(s, optId); else if (D.kind === 'fed') fedDecide(s, D.id, optId); nextDecision(s); return; }
   const c = CONTRACTS.find(x => x.id === id), o = RAISE_OPTS.find(x => x.id === optId) || RAISE_OPTS[1];
   s.un.done[id] = o.r;
   if (c.uniformed) s.un.uni = o.r; else if (id === 'dc37') s.un.civ = o.r; else s.un.civ = (s.un.civ * 0.6 + o.r * 0.4) / 1;
   if (o.r < 3) { s.lab.morale -= 0.01; s.fin.wtr = 4; s.support -= 1.5; }
   if (o.r > 3) { s.lab.morale += 0.006; s.support += 1; }
-  s.decision = null;
+  nextDecision(s);
+}
+
+// ===== REAL-WORLD MACHINERY ADDED DECEMBER 2026 (see data/updates.json) =====
+// ---- decisions that wait for the player: union contracts, Council budget talks, federal threats ----
+function pushDecision(s, d) { if (!s.decision) s.decision = d; else (s.decQ || (s.decQ = [])).push(d); }
+function nextDecision(s) { s.decision = (s.decQ && s.decQ.length) ? s.decQ.shift() : null; }
+
+// ---- Rent Guidelines Board: votes every June, new rates for leases from October ----
+function rgbOf(s) { if (!s.rgb) { const f = s.pol.housing === 'h1'; s.rgb = { want: f ? 'h1' : 'h0', next: null, frz: f ? 1 : 0, log: [] }; } return s.rgb; }
+function rgbChance(s) { const g = rgbOf(s); return Math.max(0.3, Math.min(0.95, 0.94 - Math.max(0, g.frz - 1) * 0.12 - Math.max(0, 50 - s.support) * 0.01)); }
+function rgbVote(s, rep, ev, R, sandbox) {
+  const g = rgbOf(s); if (s.pol.housing !== 'h0' && s.pol.housing !== 'h1') return;
+  if (g.want === 'h1') {
+    const p = sandbox ? 1 : rgbChance(s), pass = ev ? R() < p : p >= 0.5;
+    g.next = pass ? 'h1' : 'h0'; g.log.push({ y: s.year, r: pass ? 0 : 2.5 });
+    rep.events.push(pass ? { k: 'good', t: 'Rent Guidelines Board freezes rents again', d: `The Board voted 0% for 1- and 2-year leases starting in October ${s.year}. Owner members warn that building costs keep rising; each extra year makes the next vote harder.` }
+      : { k: 'bad', t: 'Rent Guidelines Board ends the freeze', d: `With building costs up again, two of your appointees joined the owner members: 2.5% on 1-year leases from October ${s.year}. You can ask again next June.` });
+  } else {
+    g.next = 'h0'; g.log.push({ y: s.year, r: 3 });
+    if (s.pol.housing === 'h1') rep.events.push({ k: 'warn', t: 'Rent Guidelines Board raises rents', d: `3% on 1-year and 4.5% on 2-year leases starting in October ${s.year}, in line with building costs.` });
+  }
+}
+function rgbLeases(s) { const g = rgbOf(s); if (g.next && (s.pol.housing === 'h0' || s.pol.housing === 'h1')) { s.pol.housing = g.next; g.frz = g.next === 'h1' ? g.frz + 1 : 0; } g.next = null; }
+
+// ---- the city budget year: preliminary budget in January, Council deal by 30 June, fiscal year from 1 July ----
+const BUD_OPTS = [
+  { id: 'full', label: 'Fund the Council\'s list', d: 'Libraries, parks, Fair Fares, legal services and member priorities. Costs the full amount for one year; members remember it.' },
+  { id: 'half', label: 'Meet them halfway', d: 'The usual outcome: about half the list, a handshake on 30 June.' },
+  { id: 'none', label: 'Hold the line', d: 'No additions. Saves the money; members dig in and may trim your capital plan.' },
+];
+function budOf(s) { if (!s.bud) s.bud = { ask: 0, deal: null, fy: 0, cost: 0 }; return s.bud; }
+function budCost(s) { const b = s.bud; if (!b || !b.fy) return 0; const on = (s.year === b.fy - 1 && s.q >= 3) || (s.year === b.fy && s.q <= 2); return on ? b.cost : 0; }
+function budAsk(s) { return Math.round((0.6 + Math.max(0, 50 - s.support) * 0.02 + grudgeOf(s) * 4) * 10) / 10; }
+function budDecide(s, oid) {
+  const b = budOf(s), ask = b.ask || budAsk(s);
+  b.deal = oid; b.fy = s.year + 1; b.cost = oid === 'full' ? ask : oid === 'half' ? ask / 2 : 0;
+  const c = cnOf(s);
+  if (oid === 'full') { s.support += 0.5; c.grudge = Math.max(0, c.grudge - 0.03); }
+  if (oid === 'none') { s.support -= 0.5; c.grudge += 0.05; }
+}
+
+// ---- offices: vacancy, values and the property tax ----
+const OF0 = { vac: 11.1, levy: 0.206, inv: 430e6, perHome: 15000 };
+function ofOf(s) { if (!s.of) { const L = s.lab.sectors; s.of = { vac: OF0.vac, val: 1, ass: 1, rw: 0, jobs0: L.fin + L.info + L.prof, conv: [], convDone: 0, lost: 0 }; } return s.of; }
+function ofStep(s, rep, ev, R, sandbox) {
+  const O = ofOf(s), L = s.lab.sectors, jobs = L.fin + L.info + L.prof;
+  if (ev && !sandbox) O.rw = Math.max(-0.04, Math.min(0.08, O.rw * 0.97 + (R() * 2 - 1) * 0.005));
+  const push = s.pol.office === 'of2' ? Math.min(1, (s.active.of2 || 0) / 8) * 0.02 : 0;
+  const dem = jobs / O.jobs0 * (1 - O.rw + push);
+  if (s.pol.office === 'of1') { O.conv.push({ q: s.t + 8, n: 750 }); s.h.pipePriv.push({ q: s.t + 8, n: 750 }); }
+  O.conv = O.conv.filter(x => { if (x.q <= s.t) { O.convDone += x.n; return false; } return true; });
+  O.lost = O.convDone * OF0.perHome / 1e9;
+  const vacT = Math.max(4, Math.min(30, OF0.vac + (1 - dem) * 100 * 0.6 - O.convDone * 1000 / OF0.inv * 100));
+  O.vac += (vacT - O.vac) * 0.25;
+  const valT = Math.max(0.5, 1 - (O.vac - OF0.vac) * 0.03 - (s.fin.macro || 0) * 4);
+  O.val += (valT - O.val) * 0.2;
+  O.ass += (O.val - O.ass) / 20;
+  if (ev && !sandbox && O.vac > OF0.vac + 3 && !O.warned) { O.warned = true; rep.events.push({ k: 'bad', t: 'Offices empty out again', d: `Manhattan office vacancy is back at ${O.vac.toFixed(1)}%. Office values fall, and because assessments phase in over five years, the property tax will follow for years.` }); }
+  return 1 + OF0.levy * (O.ass - 1);
+}
+
+// ---- storefronts by borough; displacement tools ----
+const SB0 = { MN: 13.12, BK: 12.68, QN: 9.8, BX: 8.23, SI: 7.9 };
+const SB_W = { MN: 0.3, BK: 0.28, QN: 0.24, BX: 0.12, SI: 0.06 };
+function sbOf(s) { if (!s.sb) s.sb = { bor: { ...SB0 }, city: 11.32 }; return s.sb; }
+function sbStep(s, ur) {
+  const S0 = sbOf(s), X = s.cx, Bz = X && X.biz, O = s.of;
+  const comP = Bz ? (Bz.com / (100 * Math.pow(1.025, s.t / 4)) - 1) * 20 : 0;
+  const churn = Bz ? (Bz.close - Bz.open) / 4950 * 4 : 0;
+  const pol = (s.pol.shops === 'sh1' ? -1.5 : s.pol.shops === 'sh2' ? -1.0 : 0) * Math.min(1, (s.active[s.pol.shops] || 0) / 6);
+  let tot = 0;
+  Object.keys(SB0).forEach(b => {
+    const cds = X && X.cd ? Object.values(X.cd).filter(d => d.b === b) : [];
+    const rg = cds.length ? cds.reduce((a, d) => a + d.rentG, 0) / cds.length : 3.5;
+    const t = SB0[b] + comP + churn + Math.max(0, rg - 3.5) * 0.15 + (b === 'MN' && O ? (O.vac - OF0.vac) * 0.25 : 0) + (ur - U0()) * 50 + pol;
+    S0.bor[b] += (Math.max(3, Math.min(30, t)) - S0.bor[b]) * 0.2; tot += S0.bor[b] * SB_W[b];
+  });
+  S0.city = tot;
+}
+function copaOn(s) { return (s.pol.antidisp === 'ad1' || s.pol.antidisp === 'ad2') && s.t >= 3; }
+
+// ---- Washington: grants with conditions, threats, lawsuits ----
+const FED0 = { aid: 7.37 };
+const FED_THREATS = [
+  { id: 'sanct', src: 'fedSanct', amt: 1.2, when: s => true, t: 'Washington withholds grants from "sanctuary cities"',
+    d: 'The administration says it will hold back federal grants until the city helps immigration agents more. About $1.2B a year is at stake, mostly social services and public health.',
+    comply: 'Honor more immigration detainers', complyD: 'NYPD and city jails hand more people to federal agents. Immigrant New Yorkers stop calling police and clinics; your base is furious.',
+    complyFx: s => { s.support -= 3; if (s.js) s.js.trust = (s.js.trust || 0) - 0.05; } },
+  { id: 'bus', src: 'fedBus', amt: 0.8, when: s => s.pol.transit !== 't0' || !!s.pending.transit, t: 'Washington targets free buses',
+    d: 'A federal rule would cut transit grants to cities that do not charge bus fares. The MTA warns that about $0.8B a year of capital money is at risk unless the city covers it.',
+    comply: 'Bring back bus fares', complyD: 'Fares return and the federal money flows again. Riders and transit advocates are angry.',
+    complyFx: s => { s.pol.transit = 't0'; delete s.pending.transit; s.support -= 2; } },
+  { id: 'ct', src: 'fedCT', amt: 0.3, when: s => s.pol.safety === 'z1' || s.pol.safety === 'z3', t: 'Counterterrorism and police grants frozen',
+    d: 'Washington freezes security grants, saying the city\'s new public safety model leaves the city exposed. About $0.3B a year is at stake.',
+    comply: 'Return to the old NYPD model', complyD: 'The new safety department is shelved and the grants are released.',
+    complyFx: s => { s.pol.safety = 'z0'; s.support -= 1; } },
+  { id: 'hud', src: 'fedHUD', amt: 0.6, when: s => s.pol.housing === 'h3' || s.pol.housing === 'h4' || s.pol.antidisp === 'ad2', t: 'HUD threatens public housing money',
+    d: 'Federal housing officials say they will slow NYCHA repair money while the city takes private buildings into public or nonprofit hands. About $0.6B a year is at stake.',
+    comply: 'Pause the takeovers', complyD: 'Acquisitions stop; HUD releases the money.',
+    complyFx: s => { if (s.pol.housing === 'h3' || s.pol.housing === 'h4') s.pol.housing = 'h1'; if (s.pol.antidisp === 'ad2') s.pol.antidisp = 'ad1'; s.support -= 1; } },
+];
+const FED_OPTS = [
+  { id: 'sue', label: 'Fight it in court', d: 'The money is frozen while the case runs (about a year). Courts have split on grant conditions; if the city wins, the money comes back.' },
+  { id: 'pay', label: 'Refuse and cover the gap', d: 'Keep the policy and pay from the city budget. No court risk, no political cost, but the money is gone.' },
+  { id: 'comply', label: 'Give in', d: '' },
+];
+function fedOf(s) { if (!s.fed) s.fed = { host: 0.6, held: 0, cases: [], seen: {}, won: 0, lostB: 0, after28: false }; return s.fed; }
+function fedHeld(s) { return s.fed ? s.fed.held : 0; }
+function fedStep(s, rep, ev, R, sandbox) {
+  const F = fedOf(s);
+  // the November 2028 election may change who runs Washington; nobody can know which way
+  if (s.year === 2029 && s.q === 1 && !F.after28) { F.after28 = true; if (ev && !sandbox) { const calm = R() < 0.5; F.host = calm ? 0.2 : Math.min(1, F.host + 0.1); rep.events.push({ k: calm ? 'good' : 'warn', t: calm ? 'A friendlier Washington' : 'Washington stays hostile', d: calm ? 'After the 2028 election the new administration drops most grant conditions aimed at the city. Pending threats ease.' : 'After the 2028 election the federal stance toward the city hardens.' }); } }
+  F.cases = F.cases.filter(c => {
+    if (c.q > s.t) return true;
+    const win = ev ? R() < c.p : c.p >= 0.5;
+    if (win) { F.held = Math.max(0, F.held - c.amt); F.won++; F.host = Math.min(1, F.host + 0.05); rep.events.push({ k: 'good', t: 'Court restores federal money', d: `A federal judge blocked the conditions on "${c.name}". About $${c.amt.toFixed(1)}B a year flows again.` }); }
+    else { F.lostB += c.amt; rep.events.push({ k: 'bad', t: 'City loses in federal court', d: `The appeals court upheld the conditions on "${c.name}". The money stays frozen; the city now covers about $${c.amt.toFixed(1)}B a year itself.` }); }
+    return false;
+  });
+  if (F.host < 0.35) F.held = Math.max(0, F.held - 0.1);
+  if (!ev || sandbox || s.lost || s.decision && s.decision.kind === 'fed') return;
+  const pool = FED_THREATS.filter(x => !F.seen[x.id] && x.when(s));
+  const trig = pool.filter(x => x.id !== 'sanct').length;
+  if (!pool.length || R() > 0.03 + F.host * 0.07 + trig * 0.05) return;
+  const x = pool[Math.floor(R() * pool.length)]; F.seen[x.id] = s.t;
+  pushDecision(s, { kind: 'fed', id: x.id, def: 'pay', t: x.t, d: x.d, chip: 'Washington', why: 'Federal money is at stake. Decide how the city answers.', btn: 'Answer Washington', dflt: 'If you do not decide, the city refuses and covers the gap.',
+    opts: FED_OPTS.map(o => o.id === 'comply' ? { id: 'comply', label: x.comply, d: x.complyD } : o), src: x.src });
+}
+function fedDecide(s, id, oid) {
+  const F = fedOf(s), x = FED_THREATS.find(q => q.id === id); if (!x) return;
+  if (oid === 'comply') { x.complyFx(s); F.host = Math.max(0, F.host - 0.1); return; }
+  F.held += x.amt;
+  if (oid === 'sue') { s.legal += 3; F.cases.push({ id, name: x.t, amt: x.amt, q: s.t + 4, p: x.id === 'bus' ? 0.6 : 0.5 }); }
+}
+
+// ---- city hiring: vacancies, attrition and new programs' staff ----
+// perB: city jobs per $1B of new program spending (model assumption: about half the money pays city staff at ~$165k with benefits; the rest goes to contractors)
+const HR0 = { auth: 307247, filled: 291717, perB: 3000, pay: 130000 };
+function hrOf(s) { if (!s.hr) s.hr = { auth: HR0.auth, filled: HR0.filled, bf: HR0.filled, need: 0 }; return s.hr; }
+function hrStep(s, fx) {
+  const h = hrOf(s), L = s.lab, ur = L.unemployed / L.lf;
+  const pol = s.pol.hiring || 'hr0';
+  const progB = s.b.expParts ? (s.b.expParts['New programs (laws, care, training)'] || 0) : fx.op;
+  h.need = Math.max(0, progB - (pol === 'hr1' ? 0.25 : 0)) * HR0.perB;
+  h.auth = HR0.auth + h.need;
+  const att = h.filled * 0.07 / 4, attB = h.bf * 0.07 / 4;
+  const capBase = 1000 * (1 + (s.un.civ - 3) * 0.05 + (ur - U0()) * 2);
+  // about 5% of authorized jobs are always in the hiring pipeline (turnover, exams, approvals)
+  const gap = h.auth * 0.951 - h.filled, gapB = h.auth * 0.951 - h.bf;
+  const hires = pol === 'hr2' ? att * 0.5 : Math.min(Math.max(0, gap) + att, att + capBase * (pol === 'hr1' ? 1.8 : 1));
+  const hiresB = Math.min(Math.max(0, gapB) + attB, attB + capBase);
+  h.filled += hires - att; h.bf += hiresB - attB;
+  h.vac = 1 - h.filled / h.auth;
+  h.save = pol === 'hr2' ? Math.max(0, h.bf - h.filled) * HR0.pay / 1e9 : 0;
+  return Math.max(0.7, 1 - Math.max(0, h.vac - 0.051) * 2);
 }
 
 // ===== TAXES, WHO PAYS, POLITICS, FINANCE =====
@@ -405,7 +583,7 @@ const BLOCS = [
   { id: 'cs', name: 'Common Sense Caucus (moderate Dems + 5 Republicans)', seats: 13, color: 'var(--s2)' },
 ];
 // Council whip assumptions per law option (share of each bloc voting yes at 50% public support). Model judgment, not polling.
-const COUNCIL_TILT = { h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
+const COUNCIL_TILT = { ad0: [0.05, 0.35, 0.9], ad2: [1, 0.55, 0.1], h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
 LAWS.forEach(l => l.opts.forEach(o => { const t = COUNCIL_TILT[o.id]; if (t) o.council = { prog: t[0], main: t[1], cs: t[2] }; }));
 function lawRadical(o) {
   const e = o.fx || {};
@@ -834,16 +1012,20 @@ function cityStep(s, ctx) {
     const cds = Object.entries(X.cd); const stabProt = s.pol.housing === 'h0' ? 0.44 : 0.6; const evictCut = fx.evict || 0;
     const need = {}; s.bor.forEach(b => need[b.id] = cds.filter(([, d]) => d.b === b.id).reduce((a, [, d]) => a + d.pop * d.burd, 0));
     const evW = cds.reduce((a, [, d]) => a + d.pop * d.pov, 0);
+    // public investment in transit, trees and shorelines raises nearby rents ("green gentrification"); COPA blunts it
+    const amenQ = ((C.transit || 0) + (C.cool || 0) + (C.coast || 0)) / 4, copa = copaOn(s);
+    if (copa && s.pol.antidisp === 'ad2') H.social += 500;
     cds.forEach(([id, d]) => {
       const bo = s.bor.find(b => b.id === d.b), B0 = BOROUGHS.find(b => b.id === d.b);
       const prevPub = X.pubPrev ? X.pubPrev[d.b] : bo.pubUnits; const add = Math.max(0, bo.pubUnits - prevPub) * d.pop * d.burd / (need[d.b] || 1);
       d.pub += add; d.pubRecent = d.pubRecent * 0.85 + add;
-      d.rentG = H.rentG * (0.8 + 0.5 * d.gp) - 50 * d.pubRecent / d.units;
+      d.amen = (d.amen || 0) * 0.9 + amenQ * d.pop * d.pov / evW;
+      d.rentG = H.rentG * (0.8 + 0.5 * d.gp) - 50 * d.pubRecent / d.units + Math.min(1.5, d.amen * 10) * (copa ? 0.6 : 1);
       d.rent *= 1 + d.rentG / 400;
       const renters = d.units * 0.66;
       const pressure = Math.max(0, d.rentG - 3) / 100;
       const evQ = (s.js ? s.js.evict : 18000) / 4 * d.pop * d.pov / evW;
-      const disp = renters * pressure * 0.25 / 4 * (1 - stabProt) * (0.5 + d.gp) + evQ;
+      const disp = (renters * pressure * 0.25 / 4 * (1 - stabProt) * (0.5 + d.gp) + evQ) * (copa ? (s.pol.antidisp === 'ad2' ? 0.7 : 0.85) : 1);
       d.disp += disp; d.dispYr += disp;
       d.pov = d.pov0 * bo.pov / B0.pov - Math.min(4, d.disp / d.pop * 100 * 0.3);
       d.crime = d.crime0 * (s.js ? 0.55 * s.js.viol + 0.45 * s.js.prop : 1) * Math.sqrt(Math.max(0.3, d.pov / d.pov0));
@@ -1207,8 +1389,9 @@ function step(s, o = {}) {
   const ev = o.events !== false;
   for (const k in ASSUME) if (s.A[k] == null) s.A[k] = ASSUME[k].v;
   const A = s.A;
-  if (s.decision) applyDecision(s, s.decision.id, 'r3');
+  for (let g = 0; s.decision && g < 8; g++) applyDecision(s, s.decision.id, s.decision.def || 'r3');
   const rep = { t: s.t, label: qLabel(s), events: [], notes: [] };
+  if (s.q === 4) rgbLeases(s);
   const { fx, flags } = fxAll(s);
   const P = s.plan;
   const sandbox = s.mode === 'sandbox';
@@ -1268,9 +1451,10 @@ function step(s, o = {}) {
   const capF = load > s.adminCap ? Math.pow(s.adminCap / load, 0.35) : 1;
   s.capUse = load / s.adminCap * 100;
   if (capF < 0.97) rep.notes.push(`Agencies are overloaded: the plan asks them to run $${load.toFixed(1)}B/yr of new work, about ${Math.round(s.capUse)}% of what they can absorb. Projects slip and waste rises. Train planners or phase the plan in.`);
+  const hrF = hrStep(s, fx);
   const DP = deepPre(s, fx, P, rep, ev, R);
   fx.costMult *= DP.costMul;
-  const eff = DP.effMul * (0.72 + 0.28 * s.info) * capF * (F0.wtr > 0 ? 0.95 : 1) / Math.pow(s.cx && s.cx.pr ? s.cx.pr.ovr / 1.06 : (A.overrun > 0 ? A.overrun : 1), 0.5);
+  const eff = hrF * DP.effMul * (0.72 + 0.28 * s.info) * capF * (F0.wtr > 0 ? 0.95 : 1) / Math.pow(s.cx && s.cx.pr ? s.cx.pr.ovr / 1.06 : (A.overrun > 0 ? A.overrun : 1), 0.5);
   const effK = eff / OC.mat;
   if (F0.wtr > 0) F0.wtr--;
 
@@ -1494,9 +1678,14 @@ function step(s, o = {}) {
   // --- budget ($B/yr) ---
   const B = s.b;
   const TC = taxCalc(s, s.tax); s.taxNow = TC;
-  const aid = (21.2 + 10.6 * (1 - (s.fedCut || 0))) * Math.pow(1.02, s.t / 4);
+  // State aid ($21.45B incl. unrestricted) and other categorical grants ($3.0B) vs federal categorical grants ($7.37B), FY2027 adopted
+  const aid = (21.45 + 3.0) * Math.pow(1.02, s.t / 4);
+  const fedA = Math.max(0, FED0.aid * (1 - (s.fedCut || 0)) * Math.pow(1.02, s.t / 4) - fedHeld(s));
+  const ofF = ofStep(s, rep, ev, R, sandbox);
   const enterprise = E.conEdOwned ? 1.2 : 0;
-  B.revParts = Object.assign({}, TC.parts, { 'State & federal aid': aid, 'Other non-tax revenue': 4.1 * Math.pow(1.02, s.t / 4), 'Public enterprises': enterprise });
+  B.revParts = Object.assign({}, TC.parts, { 'State aid and other grants': aid, 'Federal aid': fedA, 'Other non-tax revenue': 4.1 * Math.pow(1.02, s.t / 4), 'Public enterprises': enterprise });
+  B.revParts['Property tax'] = B.revParts['Property tax'] * ofF - s.of.lost;
+  if (s.pol.shops === 'sh2') B.revParts['Other taxes'] += 0.05;
   { const infl = Math.max(0, (s.d.informal - 8) / 100); B.revParts['Sales tax'] *= 1 - infl * 0.8; B.revParts['Unincorporated business tax'] *= 1 - infl; B.revParts['Income tax (incl. PTET)'] *= 1 - infl * 0.3; }
   if (flags.nationalize) { B.revParts['Business corporation tax'] *= 0.5; B.revParts['Unincorporated business tax'] *= 0.5; }
   if (F0.recession > 0) { B.revParts['Income tax (incl. PTET)'] *= 0.9; B.revParts['Sales tax'] *= 0.95; B.revParts['Transfer tax'] *= 0.7; }
@@ -1506,7 +1695,7 @@ function step(s, o = {}) {
   B.baseExp *= Math.pow(1 + A.expGrowth + 0.48 * (wage - 3) / 100 + (F0.inflation || 0), 0.25);
   const shelterCost = (H.shelter - 85600) * 70000 / 1e9;
   const careOps = CC.newSeats * A.seatOp / 1e9 * (staffed);
-  const prog = fx.op + jgCost + trainCost * 4 + storeOps + careOps - wasteSave + dealCost(s);
+  const prog = fx.op + jgCost + trainCost * 4 + storeOps + careOps - wasteSave + dealCost(s) + budCost(s) - (s.hr ? s.hr.save || 0 : 0);
   const capTotal = Object.keys(C).reduce((a, k) => a + (k === 'water' ? 0 : k === 'stores' ? 0 : k === 'acq' && !flags.acquire ? 0 : k === 'build' ? C[k] * buildUse : C[k]), 0) / 4 + (s.ld.investDue > 0 ? Math.min(s.ld.investDue, 0.25) : 0) + storeCost + (s.pol.energy === 'e2' && E.conEdQ === 1 ? 60 : 0) + (s.pol.method === 'p2' && s.methodQ === 1 ? 1.5 : 0);
   let bonds = capTotal * P.bond / 100; let payGo = capTotal - bonds;
   if (s.b.fcb && !sandbox && P.cap && Object.values(P.cap).some(v => v > 0)) rep.notes.push('Financial Control Board: new capital spending is frozen until the budget balances.');
@@ -1551,14 +1740,25 @@ function step(s, o = {}) {
   // --- union contracts ---
   CONTRACTS.forEach(c => {
     if (s.un.done[c.id] || s.year !== c.at[0] || s.q !== c.at[1]) return;
-    if (ev && !o.auto && !sandbox) { s.decision = { id: c.id, t: `Contract talks: ${c.name}`, d: c.desc, opts: RAISE_OPTS }; }
+    if (ev && !o.auto && !sandbox) { pushDecision(s, { id: c.id, t: `Contract talks: ${c.name}`, d: c.desc, opts: RAISE_OPTS }); }
     else applyDecision(s, c.id, 'r3');
   });
-  // --- Council adopts the budget each June ---
-  if (s.q === 2 && !sandbox) {
-    if (B.deficit < -0.5 && s.support < 45) { Object.keys(P.cap).forEach(k => P.cap[k] *= 0.8); rep.events.push({ k: 'warn', t: 'Council trims your budget', d: `The City Council adopted the budget only after cutting plan capital by 20% (support ${Math.round(s.support)}%, deficit $${(-B.deficit).toFixed(1)}B).` }); }
-    else if (ev) rep.events.push({ k: 'good', t: 'Budget adopted', d: 'The Council adopted the city budget by the July 1 deadline.' });
+  // --- the budget year: preliminary budget (January), Council talks, adoption by 30 June ---
+  if (s.q === 1 && !sandbox && !s.lost) {
+    const gapNow = Math.max(0, (B.savings || 0) + Math.max(0, B.draw || 0)), bu = budOf(s); bu.ask = budAsk(s);
+    if (gapNow > 0.3) rep.notes.push(`Preliminary budget: to balance July ${s.year} to June ${s.year + 1}, agencies are cutting $${gapNow.toFixed(1)}B a year${B.draw > 0 ? ' and reserves are being drawn' : ''}. The Council now holds hearings; the deal is due by 30 June.`);
+    if (ev && !o.auto) pushDecision(s, { kind: 'budget', id: 'bud' + s.year, def: 'half', t: `Budget talks with the Council (fiscal year ${s.year}–${String(s.year + 1).slice(2)})`, d: `The Council will only adopt your budget by 30 June if it gets some of its own priorities: about $${bu.ask.toFixed(1)}B for libraries, parks, Fair Fares, legal services and members\' districts. The cost runs July to June.`, chip: 'Budget talks', why: 'The Council is waiting for your answer before it adopts the budget in June.', btn: 'Answer the Council', dflt: 'If you do not decide, negotiators settle halfway.', opts: BUD_OPTS });
+    else budDecide(s, 'half');
   }
+  if (s.q === 2 && !sandbox) {
+    const held = s.bud && s.bud.deal === 'none';
+    if ((B.deficit < -0.5 && s.support < 45) || (held && B.deficit < 0 && s.support < 52)) { Object.keys(P.cap).forEach(k => P.cap[k] *= 0.8); rep.events.push({ k: 'warn', t: 'Council trims your budget', d: `The City Council adopted the budget only after cutting plan capital by 20% (support ${Math.round(s.support)}%, deficit $${(-B.deficit).toFixed(1)}B).` }); }
+    else if (ev) rep.events.push({ k: 'good', t: 'Budget adopted', d: `The Council adopted the city budget by the 30 June deadline${s.bud && s.bud.cost > 0 ? `, with $${s.bud.cost.toFixed(1)}B of Council priorities for the year starting 1 July` : ''}.` });
+  }
+  if (s.q === 2) rgbVote(s, rep, ev, R, sandbox);
+  if (s.q === 4 && !sandbox && B.savings + Math.max(0, B.draw) > 0.3) rep.notes.push(`November financial plan: the city is still closing a gap of $${(B.savings + Math.max(0, B.draw)).toFixed(1)}B a year with cuts${B.draw > 0 ? ' and reserves' : ''}.`);
+  fedStep(s, rep, ev, R, sandbox);
+  sbStep(s, L.unemployed / L.lf);
   // --- climate: heat and floods ---
   const CL = s.clim;
   CL.protect = Math.min(1, CL.protect + C.coast / 4 * effK / 15);
@@ -1641,7 +1841,7 @@ function qLabel(s) { return `Q${s.q} ${s.year}`; }
 
 function snapshotKPIs(s) {
   return {
-    t: s.t, label: qLabel(s), pop: s.pop, shortage: s.h.shortage, vacancy: s.h.vacancy, rent: s.h.rentIdx, shelter: s.h.shelter, street: s.h.street,
+    t: s.t, label: qLabel(s), pop: s.pop, offVac: s.of ? s.of.vac : 11.1, offVal: s.of ? s.of.val * 100 : 100, shopVac: s.sb ? s.sb.city : 11.32, fedHeld: s.fed ? s.fed.held : 0, cityVac: s.hr ? (s.hr.vac ?? 0.051) * 100 : 5.1, filled: s.hr ? s.hr.filled : 291717, shortage: s.h.shortage, vacancy: s.h.vacancy, rent: s.h.rentIdx, shelter: s.h.shelter, street: s.h.street,
     done: s.h.done * 4, pubDone: s.h.pubDone * 4, nycha: s.h.nychaCond, social: s.h.social,
     insec: s.f.insec * 100, stores: s.f.stores, foodShort: s.f.shortage * 100, black: s.f.black,
     margin: s.e.margin ?? (s.e.firm - s.e.peak), peak: s.e.peak, firm: s.e.firm, ghg: s.e.ghg, clean: (s.e.cleanShare || 0) * 100, price: s.e.price,
@@ -1779,4 +1979,4 @@ function balances(s) {
 
 function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US'); }
 
-if (typeof module !== 'undefined') module.exports = { dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };
+if (typeof module !== 'undefined') module.exports = { pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };

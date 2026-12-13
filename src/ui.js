@@ -1356,7 +1356,7 @@ function politicsView() {
         <p class="note" style="margin-top:8px">Democrats hold 46 seats and Republicans 5. The Progressive Caucus has 24 members, two short of a majority on its own; Speaker Julie Menin is a moderate. Bloc sizes for the moderate wing are a model simplification. Each law option shows its whip count on the Laws tab; votes shift with public support. ${S.cn && S.cn.el ? 'Seats shown are the Council elected in November 2029.' : 'All 51 seats are up in November 2029.'}</p></div>
       <div class="card"><h2>Albany</h2><p>The Legislature is <b>${esc(albanyNow())}</b>.</p>
         <ul class="list">${pend.join('') || '<li class="note">Nothing pending.</li>'}</ul>
-        <p class="note">Chance of passage each quarter: ${pct(Math.max(0, (S.q === 1 ? 0.6 : S.q === 2 ? 1.5 : 0) * (S.A.albany + (S.support - 50) / 200)) * 100, 0)} for laws (Q1 0.6×, Q2 1.5×, rest of year 0, scaled by support).</p></div>
+        <p class="note">A request needs both the Legislature and the Governor. Most deals land with the State budget in spring; nothing passes from July to December. Odds for each request are in "Albany: the Governor and the Legislature" below.</p></div>
     </div>
 ${councilPowerHTML()}
     <div class="grid g2" style="margin-top:14px">
@@ -1940,6 +1940,9 @@ function economyBind() { $$('#v-economy .cmn').forEach(n => { const go = () => {
 
 // ---------- "?" help for every decision ----------
 const LAW_INFO = {
+  mta: 'What the city pays the MTA beyond what the law requires. The MTA is a State authority; its board sets fares and service.',
+  immig: 'How city agencies respond to federal immigration enforcement. Nearly half of the city\'s workers are immigrants.',
+  landuse: 'How hard the city pushes rezonings for housing, given that the Council usually follows the local member.',
   office: 'What happens to office towers as work patterns change. Offices pay about a fifth of the property tax; empty towers can also become homes.',
   antidisp: 'Who gets to buy a building when it is sold. COPA, passed by the Council in October 2026, gives land trusts and nonprofits the first offer on distressed buildings.',
   shops: 'Rules for the storefronts on commercial streets. About 1 in 9 stood empty in September 2026.',
@@ -2523,7 +2526,7 @@ function rgbPanel() {
   const hist = [{ y: 2025, r: '3% (1-year), 4.5% (2-year)', real: 1 }, { y: 2026, r: '0% (freeze)', real: 1 }].concat(g.log.map(x => ({ y: x.y, r: x.r === 0 ? '0% (freeze)' : x.r + '% (1-year)' })));
   return xSec('Rent Guidelines Board', `<p class="note">The nine-member Board sets yearly increases for about 1 million rent-stabilized homes. It votes each June for leases starting 1 October. Six of today's members are your appointees, so a freeze usually passes, but owner members and rising building costs make each extra year harder. No Council vote is involved.</p>
     <div class="jtiles"><div class="jt"><span class="note">Rents now</span><b class="num">${S.pol.housing === 'h1' ? '0%' : '≈3%'}</b><span class="note">${S.pol.housing === 'h1' ? 'freeze in force' : 'rising with costs'}</span></div><div class="jt"><span class="note">You ask the Board for</span><b class="num">${g.want === 'h1' ? 'Freeze' : 'Increase'}</b><span class="note">change it on the housing law above</span></div><div class="jt"><span class="note">Chance a freeze would pass in June</span><b class="num">${Math.round(rgbChance(S) * 100)}%</b><span class="note">${g.frz} year${g.frz === 1 ? '' : 's'} of freeze so far</span></div></div>
-    <table class="jlev"><thead><tr><th>June vote</th><th class="r">Leases from October</th></tr></thead><tbody>${hist.map(h => `<tr><td>${h.y}${h.real ? ' (real)' : ''}</td><td class="r">${esc(h.r)}</td></tr>`).join('')}</tbody></table>`);
+    <div class="tblw"><table class="jlev"><thead><tr><th>June vote</th><th class="r">Leases from October</th></tr></thead><tbody>${hist.map(h => `<tr><td>${h.y}${h.real ? ' (real)' : ''}</td><td class="r">${esc(h.r)}</td></tr>`).join('')}</tbody></table></div>`);
 }
 
 // ---------- offices ----------
@@ -2543,7 +2546,7 @@ function shopsPanel() {
   const copa = S.pol.antidisp === 'ad1' || S.pol.antidisp === 'ad2';
   return xSec('Storefronts and displacement', `<p class="note">About 1 in 9 storefronts stood empty in September 2026 (11.3%), with the highest rates in Manhattan and Brooklyn and pockets above 20%. Here empty shops rise with commercial rents, closures, office vacancy (in Manhattan) and unemployment. New transit, trees and shoreline protection make neighbourhoods better, which also raises nearby rents and pushes some long-time tenants out; COPA lets land trusts buy buildings before that happens.</p>
     <div class="jtiles"><div class="jt"><span class="note">Empty storefronts, citywide</span><b class="num">${pct(B.city)}</b><span class="note">11.3% in September 2026</span></div><div class="jt"><span class="note">Households displaced this year</span><b class="num">${n0(disp)}</b><span class="note">by rising rents and evictions</span></div><div class="jt"><span class="note">COPA</span><b class="num">${copa ? (S.t >= 3 ? 'In force' : 'From Q4 2027') : 'Repealed'}</b><span class="note">${S.pol.antidisp === 'ad2' ? 'with a land trust fund' : 'first offer to land trusts'}</span></div></div>
-    <table class="jlev"><thead><tr><th>Borough</th><th class="r">Empty storefronts, Sept 2026</th><th class="r">Now</th></tr></thead><tbody>${Object.keys(SB0).map(b => `<tr><td>${names[b]}</td><td class="r">${pct(SB0[b])}${b === 'SI' ? ' (approx.)' : ''}</td><td class="r">${pct(B.bor[b])}</td></tr>`).join('')}</tbody></table>
+    <div class="tblw"><table class="jlev"><thead><tr><th>Borough</th><th class="r">Empty storefronts, Sept 2026</th><th class="r">Now</th></tr></thead><tbody>${Object.keys(SB0).map(b => `<tr><td>${names[b]}</td><td class="r">${pct(SB0[b])}${b === 'SI' ? ' (approx.)' : ''}</td><td class="r">${pct(B.bor[b])}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">Sources: <a href="${esc(SOURCES.storefront[1])}" target="_blank" rel="noopener">NYC Comptroller storefront dashboard</a>, <a href="${esc(SOURCES.copa[1])}" target="_blank" rel="noopener">COPA vote (October 2026)</a>. The size of the "green gentrification" effect is a model assumption.</p>`);
 }
 
@@ -2565,15 +2568,66 @@ function hirePanel() {
     <div class="jtiles"><div class="jt"><span class="note">City jobs filled</span><b class="num">${n0(h.filled)}</b><span class="note">of ${n0(h.auth)} authorized</span></div><div class="jt"><span class="note">Vacancy rate</span><b class="num">${pct((h.vac ?? 0.051) * 100)}</b><span class="note">5.1% in early 2026</span></div><div class="jt"><span class="note">Jobs your new programs need</span><b class="num">${n0(h.need || 0)}</b><span class="note">${(h.vac ?? 0) > 0.06 ? 'staffing is holding the plan back' : 'staffing keeps up'}</span></div>${h.save ? `<div class="jt"><span class="note">Hiring freeze saves</span><b class="num">${bn(h.save)}</b><span class="note">a year, for now</span></div>` : ''}</div>
     <p class="note">Source: <a href="${esc(SOURCES.cityVac[1])}" target="_blank" rel="noopener">${esc(SOURCES.cityVac[0])}</a>.</p>`);
 }
+// ---------- who supports you ----------
+function opinionPanel() {
+  if (!S.op) return '';
+  const names = { MN: 'Manhattan', BK: 'Brooklyn', QN: 'Queens', BX: 'Bronx', SI: 'Staten Island' };
+  const cell = (b, t) => { const g = OPGf().find(x => x.id === b + t); const now = groupShare(S, g), st = g.base; const d = now - st; return `<td class="r">${pct(now, 0)} <span class="note ${d < -0.5 ? 'neg' : d > 0.5 ? 'pos' : ''}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)}</span></td>`; };
+  return xSec('Who supports you', `<p class="note">Citywide support hides big differences. In 2025 the mayor won Brooklyn and Manhattan comfortably, the Bronx and Queens narrowly, and lost Staten Island. Renters lean toward you more than homeowners. Here each group reacts to what touches it: renters to rents, owners to property taxes, every borough to its own crime, shops and new homes, and immigrant neighbourhoods to enforcement. Council members watch their own districts, so these numbers move Council votes too.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Projected vote, November 2029</span><b class="num">${pct(voteShare(S))}</b><span class="note">50.4% in 2025</span></div></div>
+    <div class="tblw"><table class="jlev"><thead><tr><th>Borough</th><th class="r">Renters</th><th class="r">Homeowners</th><th class="r">Whole borough</th></tr></thead><tbody>${OP_BOR.map(b => `<tr><td>${names[b]}</td>${cell(b, 'r')}${cell(b, 'o')}<td class="r"><b>${pct(borSupport(S, b), 0)}</b></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Small numbers show the change since the start of the game. Starting points: the 2025 result by borough (Manhattan 53%, Bronx 51%; Brooklyn, Queens and Staten Island estimated from reported margins). The renter–owner gap is a model assumption. Sources: <a href="${esc(SOURCES.vote2025[1])}" target="_blank" rel="noopener">${esc(SOURCES.vote2025[0].split(':')[0])}</a>, <a href="${esc(SOURCES.margins2025[1])}" target="_blank" rel="noopener">${esc(SOURCES.margins2025[0].split(':')[0])}</a>.</p>`);
+}
+
+// ---------- Albany: two actors ----------
+function albanyPanel() {
+  const A = alOf(S), items = Object.keys(S.pending).map(l => ({ k: S.pending[l], n: optName2(l, S.pending[l]) })).concat(S.taxPending ? [{ k: S.taxPending.tx.commuter > S.tax.commuter ? 'commuter' : 'tax', n: 'Your tax package' }] : []);
+  const word = v => v > 0.7 ? 'likely' : v > 0.45 ? 'possible' : v > 0.25 ? 'doubtful' : 'unlikely';
+  return xSec('Albany: the Governor and the Legislature', `<p class="note">"Albany" is two players. The Legislature, with large Democratic majorities, is usually readier to give the city new powers; Governor ${esc(A.govName === 'Hochul' ? 'Kathy Hochul' : A.govName)} guards the State budget and the MTA and is more cautious on taxes. A request becomes law only if both agree. If the Governor puts it in her January budget, it usually passes by April. If she won't sign, she may offer a trade. The whole Legislature is elected in November 2028, the Governor in November 2030.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Governor</span><b class="num">${A.gov > 0.7 ? 'Warm' : A.gov > 0.5 ? 'Workable' : 'Cool'}</b><span class="note">${esc(A.govName === 'Hochul' ? 'Kathy Hochul, re-elected Nov 2026' : A.govName)}</span></div><div class="jt"><span class="note">Legislature</span><b class="num">${A.leg > 0.75 ? 'Friendly' : A.leg > 0.55 ? 'Open' : 'Wary'}</b><span class="note">Speaker Carl Heastie; Senate leader Shelley Mayer</span></div><div class="jt"><span class="note">Deals made with the Governor</span><b class="num">${A.deals}</b><span class="note">each costs you some support</span></div></div>
+    ${items.length ? `<div class="tblw"><table class="jlev"><thead><tr><th>Waiting in Albany</th><th class="r">Legislature</th><th class="r">Governor</th></tr></thead><tbody>${items.map(x => { const p = alParts(S, x.k); return `<tr><td>${esc(x.n)}${A.inBud[x.k] ? ' <span class="tag good">in the Governor\'s budget</span>' : ''}</td><td class="r">${word(p.L)}</td><td class="r">${word(p.G)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="note">Nothing is waiting in Albany. Laws and taxes marked "Needs Albany" go here.</p>'}
+    <p class="note">How each side leans on each kind of request is a model assumption. Sources: <a href="${esc(SOURCES.hochul2026[1])}" target="_blank" rel="noopener">${esc(SOURCES.hochul2026[0].split(':')[0])}</a>, <a href="${esc(SOURCES.mayerLeader[1])}" target="_blank" rel="noopener">${esc(SOURCES.mayerLeader[0].split(':')[0])}</a>, <a href="${esc(SOURCES.supermaj[1])}" target="_blank" rel="noopener">${esc(SOURCES.supermaj[0].split(':')[0])}</a>.</p>`);
+}
+
+// ---------- the news ----------
+function newsPanel() {
+  const N = S.news; if (!N) return '';
+  return xSec('In the news', `<p class="note">Bad news travels faster than good. A messy launch or one viral video can cost more support than a year of steady progress earns, which is why rushing many programs at once with too few staff is risky. Here a bad story costs about three times what a good one earns (a model assumption).</p>
+    ${N.feed.length ? `<ul class="list">${N.feed.map(x => `<li><span class="${x.k === 'good' ? 'pos' : 'neg'}">${x.k === 'good' ? '▲' : '▼'}</span> ${esc(x.h)} <span class="note">(${esc(qLabelT(x.t))})</span></li>`).join('')}</ul>` : '<p class="note">No big stories yet.</p>'}`);
+}
+
+// ---------- the MTA ----------
+function mtaPanel() {
+  const M = S.mta; if (!M) return '';
+  return xSec('The MTA', `<p class="note">Subways and buses are run by the MTA, a State authority with its own $21B budget and board. The city pays a share and lobbies, but the board sets fares and service. About 45% of the MTA's operating money comes from taxes that fall in a recession, and the MTA plans 4% fare increases in March 2027 and March 2029. City levers: the "City money for the MTA" law, transit investment in the Plan, and asking Albany for free buses.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Base fare</span><b class="num">$${M.fare.toFixed(2)}</b><span class="note">${S.pol.transit === 't2' ? 'free for riders' : S.pol.transit === 't1' ? 'buses free' : '$3.00 in 2026'}</span></div><div class="jt"><span class="note">MTA budget gap this year</span><b class="num">${M.gap < 0 ? '−' : ''}$${Math.abs(M.gap).toFixed(2)}B</b><span class="note">${S.fin && S.fin.recession > 0 ? 'recession hits its taxes' : 'after planned fare increases'}</span></div><div class="jt"><span class="note">Service lost to cuts</span><b class="num">${pct(M.cut * 100, 1)}</b><span class="note">of riders</span></div></div>
+    <p class="note">Sources: <a href="${esc(SOURCES.mtaBudget[1])}" target="_blank" rel="noopener">${esc(SOURCES.mtaBudget[0].split(':')[0])}</a>, <a href="${esc(SOURCES.mtaTax[1])}" target="_blank" rel="noopener">${esc(SOURCES.mtaTax[0].split(':')[0])}</a>.</p>`);
+}
+
+// ---------- immigration enforcement ----------
+function icePanel() {
+  const I = S.ice; if (!I) return '';
+  const names = { constr: 'Construction', leis: 'Restaurants, hotels, leisure', other: 'Personal services', health: 'Health and social care', retail: 'Retail', trans: 'Transport' };
+  return xSec('Immigration enforcement', `<p class="note">Immigrants are close to half of the city's workers, and most of the workers in construction, restaurants, personal services and home care. When federal enforcement surges, many workers stay home and customers stay away, so jobs fall for immigrants and US-born workers alike; parents keep children home and people skip clinics. The game starts with the level of enforcement of late 2026; only changes from it move the economy.</p>
+    <div class="jtiles"><div class="jt"><span class="note">Fear of enforcement</span><b class="num">${I.fear > 0.75 ? 'High' : I.fear > 0.45 ? 'Elevated' : 'Lower'}</b><span class="note">${I.surge ? 'a federal surge is under way' : 'no surge right now'}</span></div></div>
+    <div class="tblw"><table class="jlev"><thead><tr><th>Sector</th><th class="r">Immigrant share of workers</th><th class="r">Jobs vs. late 2026</th></tr></thead><tbody>${Object.keys(ICE_SH).map(k => `<tr><td>${names[k]}</td><td class="r">${pct(ICE_SH[k] * 100, 0)}</td><td class="r ${(I.m[k] || 1) < 1 ? 'neg' : 'pos'}">${(((I.m[k] || 1) - 1) * 100 >= 0 ? '+' : '−') + Math.abs(((I.m[k] || 1) - 1) * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">How strongly jobs react is a model assumption, guided by studies of 2025 enforcement surges. Sources: <a href="${esc(SOURCES.immWork[1])}" target="_blank" rel="noopener">${esc(SOURCES.immWork[0].split(':')[0])}</a>, <a href="${esc(SOURCES.iceJobs[1])}" target="_blank" rel="noopener">${esc(SOURCES.iceJobs[0].split(':')[0])}</a>, <a href="${esc(SOURCES.iceNY[1])}" target="_blank" rel="noopener">${esc(SOURCES.iceNY[0].split(':')[0])}</a>.</p>`);
+}
+
+// ---------- land use ----------
+function landusePanel() {
+  return xSec('Who decides where homes go', `<p class="note">Almost every rezoning needs a Council vote, and the Council nearly always follows the member whose district it is in ("member deference"). That is why new housing is rare in districts whose members oppose it. Since January 2027 affordable projects in the 12 community districts that built the least can skip that step, and a new appeals board can overturn some rejections. The "Land use and rezonings" law sets how hard the city pushes; the public sites above go through the same review.</p>
+    <p class="note">In force: <b>${esc(optOf(S, 'landuse').name)}</b>. Sources: <a href="${esc(SOURCES.memberDef[1])}" target="_blank" rel="noopener">${esc(SOURCES.memberDef[0].split(':')[0])}</a>, <a href="${esc(SOURCES.fastTrack[1])}" target="_blank" rel="noopener">${esc(SOURCES.fastTrack[0].split(':')[0])}</a>.</p>`);
+}
 const EXTRAS = {
-  services: () => gridPanel() + subwayPanel() + roadPanel() + schoolPanel() + hospPanel(),
+  services: () => mtaPanel() + gridPanel() + subwayPanel() + roadPanel() + schoolPanel() + hospPanel(),
   economy: () => officePanel() + shopsPanel() + bizPanel() + projPanel(),
   budget: () => calPanel() + fedPanel(),
-  politics: () => fedPanel(),
-  plan: () => sitesPanel() + deliverPanel(),
+  politics: () => opinionPanel() + albanyPanel() + newsPanel() + fedPanel(),
+  plan: () => sitesPanel() + landusePanel() + deliverPanel(),
   laws: () => rgbPanel() + landlordPanel(),
   taxes: () => avoidPanel(),
-  labor: () => hirePanel() + migPanel() + hhPanel(),
+  labor: () => hirePanel() + icePanel() + migPanel() + hhPanel(),
   climate: () => hazardPanel() + seaPanel(),
   sources: () => backtestPanel() + auditPanel(),
 };

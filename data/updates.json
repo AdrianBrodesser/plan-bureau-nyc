@@ -1,11 +1,138 @@
 [
- {"added": "2026-12-13", "real": "The Rent Guidelines Board froze rents on 1- and 2-year stabilized leases (25 June 2026, 7–1), for leases from October 2026 to September 2027.", "game": "The game now starts with the freeze in force. The Board votes every June for leases from October, and a freeze has to be won again each year. Rent freezes no longer go through the Council, because in reality they don't.", "src": ["rgb2026", "rgbAppt"]},
- {"added": "2026-12-13", "real": "The Council passed the Community Opportunity to Purchase Act (COPA) 38–9 on 22 October 2026. It takes effect one year after passage.", "game": "New law \"Displacement protection\": COPA is in force from late 2027. Public investment in transit, trees and shorelines now raises nearby rents, and COPA blunts that.", "src": ["copa"]},
- {"added": "2026-12-13", "real": "The FY2027 budget ($125.8B) was agreed with the Council on 30 June 2026 after months of talks, with the Council adding its own priorities.", "game": "The budget now follows the real calendar: preliminary budget in January, talks with the Council in spring, adoption by 30 June, fiscal year from 1 July. Each spring you decide how much of the Council's list to fund. A calendar on the Decisions and Budget pages shows what happens when.", "src": ["fy27budget", "budgetCal"]},
- {"added": "2026-12-13", "real": "In 2026 Washington threatened to withhold grants from sanctuary cities (January), proposed cutting transit grants to cities with free buses (February) and held back counterterrorism money (September).", "game": "Washington is now an actor. Federal aid ($7.4B) is shown separately from State aid, and threats arrive as decisions: fight in court, refuse and pay, or give in. Free buses, a new safety model and public takeovers of housing make threats likelier.", "src": ["fedAid", "fedSanct", "fedBus", "fedCT"]},
- {"added": "2026-12-13", "real": "Manhattan office vacancy fell to 11.1% in September 2026; about 12,000 conversion homes were locked into the 467-m tax break before its June 2026 deadline.", "game": "New \"Offices and remote work\" module and law. Office values now move the property tax (offices pay about a fifth of it), phased in over five years. You can ask Albany to renew the conversion tax break or push workers back to offices.", "src": ["officeVac", "officeLevy", "convPipe"]},
- {"added": "2026-12-13", "real": "11.3% of storefronts stood empty in September 2026, with neighbourhood pockets above 20%.", "game": "Storefront vacancy is tracked by borough, with a new \"Small shops\" law: commercial rent stabilization or a tax on long-empty storefronts (both need Albany).", "src": ["storefront", "commRent"]},
- {"added": "2026-12-13", "real": "15,530 of 307,247 authorized city jobs were vacant in early 2026 (5.1%).", "game": "New programs now need city staff, hiring takes time, and empty jobs slow the whole plan. New law \"City hiring\": a hiring push or a hiring freeze.", "src": ["cityVac"]},
- {"added": "2026-12-13", "real": "2-K launched with about 2,000 free seats in September 2026 and will grow to 12,000 seats in fall 2027.", "game": "Checked: the game already starts with the first 2-K seats and 10,000 more arriving in fall 2027.", "src": ["twoK"]},
- {"added": "2026-11-27", "real": "More than two-thirds of Council members reach their term limit in 2029; the 2025 Charter Revision Commission put proposals on the ballot over Council objections.", "game": "New \"Shaping the Council\" tools: deals with members, backing candidates in the 2029 primaries, a new Council elected in November 2029, and a Charter Revision Commission.", "src": ["cnTerm", "crc"]}
+ {
+  "added": "2026-12-13",
+  "real": "Kathy Hochul won a second full term as Governor in November 2026. After Senate Majority Leader Andrea Stewart-Cousins died, Senate Democrats chose Shelley Mayer to lead the chamber; Carl Heastie remains Assembly Speaker.",
+  "game": "Albany is now two players. Requests need both the Legislature and the Governor; the Governor can put a request in her January budget, or offer a trade if she won't sign. The Legislature is elected in November 2028 and the Governor in November 2030.",
+  "src": [
+   "hochul2026",
+   "mayerLeader",
+   "supermaj"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "In 2025 the mayor won Brooklyn and Manhattan comfortably, the Bronx and Queens narrowly, and lost Staten Island. In October 2026 a Siena poll found a 69% favorable rating among city likely voters.",
+  "game": "Support is now tracked by borough and for renters and homeowners separately, starting from the 2025 result. Each group reacts to what touches it, and Council blocs follow their own voters.",
+  "src": [
+   "vote2025",
+   "margins2025",
+   "siena2026"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The MTA's budget plans 4% fare increases in March 2027 and March 2029; almost half its operating money comes from taxes that fall in a recession. The FY2027 city budget widened Fair Fares to about 1.3 million people.",
+  "game": "The MTA is now a separate actor with its own budget: scheduled fare increases, service cuts in downturns, and a new law for city money for the MTA (more buses or wider Fair Fares).",
+  "src": [
+   "mtaBudget",
+   "mtaTax",
+   "fairFares"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "Federal immigration enforcement surged in 2025–26; studies and New York business groups report workers and customers staying home.",
+  "game": "Enforcement now affects the economy: jobs in construction, restaurants, personal services and care fall when fear rises. New law on how the city responds: legal defense, or honoring detainers.",
+  "src": [
+   "immWork",
+   "iceJobs",
+   "iceNY"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "Member deference still decides nearly every rezoning; since January 2027 affordable projects in 12 districts can skip the local member under the 2025 Charter changes.",
+  "game": "New law on land use: city-led rezonings near transit, or appealing blocked housing to the new appeals board.",
+  "src": [
+   "memberDef",
+   "fastTrack"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "Bad news spreads faster than good: a failed launch or a viral video can dominate coverage for days.",
+  "game": "A news feed now reports rough launches, viral incidents and the occasional good story. Bad stories cost about three times what good ones earn (a model assumption).",
+  "src": []
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The Rent Guidelines Board froze rents on 1- and 2-year stabilized leases (25 June 2026, 7–1), for leases from October 2026 to September 2027.",
+  "game": "The game now starts with the freeze in force. The Board votes every June for leases from October, and a freeze has to be won again each year. Rent freezes no longer go through the Council, because in reality they don't.",
+  "src": [
+   "rgb2026",
+   "rgbAppt"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The Council passed the Community Opportunity to Purchase Act (COPA) 38–9 on 22 October 2026. It takes effect one year after passage.",
+  "game": "New law \"Displacement protection\": COPA is in force from late 2027. Public investment in transit, trees and shorelines now raises nearby rents, and COPA blunts that.",
+  "src": [
+   "copa"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The FY2027 budget ($125.8B) was agreed with the Council on 30 June 2026 after months of talks, with the Council adding its own priorities.",
+  "game": "The budget now follows the real calendar: preliminary budget in January, talks with the Council in spring, adoption by 30 June, fiscal year from 1 July. Each spring you decide how much of the Council's list to fund. A calendar on the Decisions and Budget pages shows what happens when.",
+  "src": [
+   "fy27budget",
+   "budgetCal"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "In 2026 Washington threatened to withhold grants from sanctuary cities (January), proposed cutting transit grants to cities with free buses (February) and held back counterterrorism money (September).",
+  "game": "Washington is now an actor. Federal aid ($7.4B) is shown separately from State aid, and threats arrive as decisions: fight in court, refuse and pay, or give in. Free buses, a new safety model and public takeovers of housing make threats likelier.",
+  "src": [
+   "fedAid",
+   "fedSanct",
+   "fedBus",
+   "fedCT"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "Manhattan office vacancy fell to 11.1% in September 2026; about 12,000 conversion homes were locked into the 467-m tax break before its June 2026 deadline.",
+  "game": "New \"Offices and remote work\" module and law. Office values now move the property tax (offices pay about a fifth of it), phased in over five years. You can ask Albany to renew the conversion tax break or push workers back to offices.",
+  "src": [
+   "officeVac",
+   "officeLevy",
+   "convPipe"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "11.3% of storefronts stood empty in September 2026, with neighbourhood pockets above 20%.",
+  "game": "Storefront vacancy is tracked by borough, with a new \"Small shops\" law: commercial rent stabilization or a tax on long-empty storefronts (both need Albany).",
+  "src": [
+   "storefront",
+   "commRent"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "15,530 of 307,247 authorized city jobs were vacant in early 2026 (5.1%).",
+  "game": "New programs now need city staff, hiring takes time, and empty jobs slow the whole plan. New law \"City hiring\": a hiring push or a hiring freeze.",
+  "src": [
+   "cityVac"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "2-K launched with about 2,000 free seats in September 2026 and will grow to 12,000 seats in fall 2027.",
+  "game": "Checked: the game already starts with the first 2-K seats and 10,000 more arriving in fall 2027.",
+  "src": [
+   "twoK"
+  ]
+ },
+ {
+  "added": "2026-11-27",
+  "real": "More than two-thirds of Council members reach their term limit in 2029; the 2025 Charter Revision Commission put proposals on the ballot over Council objections.",
+  "game": "New \"Shaping the Council\" tools: deals with members, backing candidates in the 2029 primaries, a new Council elected in November 2029, and a Charter Revision Commission.",
+  "src": [
+   "cnTerm",
+   "crc"
+  ]
+ }
 ]

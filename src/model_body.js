@@ -168,6 +168,21 @@ const LAWS = [
     { id: 'hr1', name: 'Hiring push', desc: 'Exams all year, faster background checks, recruiting at CUNY and signing bonuses for hard-to-fill jobs. New programs get their staff about twice as fast.', prec: 'The Comptroller has urged a Chief Talent Officer and faster hiring since 2022.', src: 'titleVacant', fx: { op: 0.25, morale: 0.002 }, mayor: true },
     { id: 'hr2', name: 'Hiring freeze', desc: 'Replace only one of every two people who leave. Saves money quickly; services and new programs fall behind.', prec: 'Mayors de Blasio and Adams both restricted hiring to close budget gaps.', src: 'titleVacant', fx: { morale: -0.004, support: -0.5 }, mayor: true },
   ]},
+  { id: 'mta', name: 'City money for the MTA', opts: [
+    { id: 'mt0', name: 'Pay what the law requires', desc: 'The MTA is a State authority. The city pays its legal share (paratransit, some bus costs) and the board sets fares and service.', prec: 'The MTA plans 4% fare increases in March 2027 and March 2029.', src: 'mtaBudget', fx: {} },
+    { id: 'mt1', name: 'Pay for more frequent buses', desc: 'The city buys extra bus service on the busiest outer-borough routes: about $0.3B a year.', prec: 'Model assumption: about 2% more riders and shorter waits in the Bronx, Queens and Brooklyn.', fx: { op: 0.3, rides: 0.02, support: 0.5 } },
+    { id: 'mt2', name: 'Expand Fair Fares', desc: 'Half-price fares for everyone below 200% of the poverty line, not only the poorest. About $0.25B a year.', prec: 'The FY2027 budget already widened Fair Fares to about 1.3 million eligible New Yorkers.', src: 'fairFares', fx: { op: 0.25, rides: 0.01, support: 1 } },
+  ]},
+  { id: 'immig', name: 'Immigration enforcement', opts: [
+    { id: 'im0', name: 'Sanctuary laws as they are', desc: 'City agencies do not help with civil immigration enforcement. The FY2027 budget has about $210M for immigration legal services.', prec: 'NYC has limited cooperation with immigration detainers by local law since 2014.', src: 'immLegal', fx: {} },
+    { id: 'im1', name: 'Rapid response and legal defense', desc: 'Lawyers for everyone detained, hotlines and know-your-rights teams in every borough. Fewer people stay home from work, school and clinics out of fear. About $0.15B a year more.', prec: 'Model assumption: fear effect about 30% smaller.', src: 'immLegal', fx: { op: 0.15, support: 0.5 } },
+    { id: 'im2', name: 'Honor immigration detainers', desc: 'NYPD and city jails hand more people to federal agents. Washington eases off; immigrant New Yorkers avoid police, clinics and schools.', prec: 'Repealing the sanctuary laws needs a Council vote.', fx: { support: -2 } },
+  ]},
+  { id: 'landuse', name: 'Land use and rezonings', opts: [
+    { id: 'lu0', name: 'Member deference, with the new fast track', desc: 'The Council follows the local member on nearly every rezoning. Since January 2027 affordable projects in 12 districts that built the least can skip that step.', prec: 'The 2025 Charter Revision Commission called member deference the defining feature of the city\'s land use process.', src: 'memberDef', fx: {} },
+    { id: 'lu1', name: 'City-led rezonings near transit', desc: 'City Planning rezones areas near subway stations for more homes. Each rezoning still needs the local member, so the city trades parks and schools for votes. More private homes after two years; nearby rents rise.', prec: 'Model assumption: about 6% more private permits once rezonings come through.', fx: { op: 0.05, privBuild: 1.06, support: -0.5 } },
+    { id: 'lu2', name: 'Appeal blocked housing to the new board', desc: 'The mayor takes Council rejections of housing to the land use appeals board created in 2025. More homes get through; members resent losing their veto.', prec: 'Model assumption: about 3% more private permits; the Council grows less cooperative.', src: 'fastTrack', fx: { privBuild: 1.03 }, mayor: true },
+  ]},
 ];
 
 const TRAIN = [
@@ -233,7 +248,7 @@ function newGame(opts = {}) {
     sf: { shoot: LV('city.shoot', 688), officers: 34700 },
     js: jsInit(),
     cx: null,
-    el2029: null, lost: false, cn: null, decQ: [], rgb: null, bud: null, of: null, sb: null, fed: null, hr: null,
+    el2029: null, lost: false, cn: null, decQ: [], op: null, al: null, mta: null, ice: null, news: null, rgb: null, bud: null, of: null, sb: null, fed: null, hr: null,
     ec: { top: 100, climate: 100, gcp: 1400, exportsB: 0, importsB: 0 },
     b: { rev: 125.8, exp: 125.8, newDebt: 0, debtService: 0, deficit: 0, streak: 0, fcb: false, headroom: 40, payGo: 0, savings: 0, reserves: 7.2, draw: 0 },
     support: 50, legal: 0, info: 0.55, methodQ: 0,
@@ -252,7 +267,8 @@ function newGame(opts = {}) {
     oc: ocInit(), ex: { pend: {}, opt: {}, repay: 0, rushQ: 0, rushTot: 0, repaid: 0 },
     ld: ldInit(), rd: null, sc: scInit(), hp: null, fl: flInit(),
   };
-  s.pol.housing = 'h1'; s.pol.antidisp = 'ad1'; rgbOf(s); ofOf(s); sbOf(s); fedOf(s); hrOf(s); budOf(s);
+  s.pol.housing = 'h1'; s.pol.antidisp = 'ad1'; rgbOf(s); ofOf(s); sbOf(s); fedOf(s); hrOf(s); budOf(s); opOf(s); alOf(s); mtaOf(s); iceOf(s); newsOf(s);
+  s.k.pol0 = { ...s.pol };
   s.k.pov0 = cityPov(s);
   s.k.pit0 = GROUPS.reduce((a, g) => a + g.units * pitUnit(g.share * AGI0 / g.units, TAX0), 0);
   s.h.pipeAppr = []; s.h.rentPolicy = 0; s.h.propPass = 0;
@@ -288,12 +304,12 @@ function calcGCP(s) { let g = 0; SECTORS.forEach(x => g += s.lab.sectors[x.id] /
 function calcTrade(s) { let e = 0; SECTORS.forEach(x => e += s.lab.sectors[x.id] / 1000 * x.prod * x.exp); return { exp: e / 1000 * s.lab.morale }; }
 function careNeed(s, flags) { return s.age.k04 * (flags.universal ? 0.65 : s.A.careTake); }
 function trainCap(s, fx) { return 40000 + s.cu.capInv * 8000 + (fx.cunyCap || 0); }
-function voteShare(s) { return 50.4 + (s.support - 50) * 0.9; }
+function voteShare(s) { if (!s.op) return 50.4 + (s.support - 50) * 0.9; return OPGf().reduce((a, g) => a + g.w * groupShare(s, g), 0); }
 const RATINGS = ['AAA', 'AA+', 'AA', 'AA−', 'A+', 'A', 'A−', 'BBB+', 'BBB', 'BBB−', 'BB+'];
 function ratingName(n) { return RATINGS[Math.max(0, Math.min(RATINGS.length - 1, 2 + n))] + ' (S&P scale)'; }
 function applyDecision(s, id, optId) {
   const D = s.decision;
-  if (D && D.kind) { if (D.kind === 'budget') budDecide(s, optId); else if (D.kind === 'fed') fedDecide(s, D.id, optId); nextDecision(s); return; }
+  if (D && D.kind) { if (D.kind === 'budget') budDecide(s, optId); else if (D.kind === 'fed') fedDecide(s, D.id, optId); else if (D.kind === 'albany') alDecide(s, D.id, optId); nextDecision(s); return; }
   const c = CONTRACTS.find(x => x.id === id), o = RAISE_OPTS.find(x => x.id === optId) || RAISE_OPTS[1];
   s.un.done[id] = o.r;
   if (c.uniformed) s.un.uni = o.r; else if (id === 'dc37') s.un.civ = o.r; else s.un.civ = (s.un.civ * 0.6 + o.r * 0.4) / 1;
@@ -457,6 +473,121 @@ function hrStep(s, fx) {
   return Math.max(0.7, 1 - Math.max(0, h.vac - 0.051) * 2);
 }
 
+// ===== SECOND ROUND (December 2026): who supports you, Albany as two actors, the MTA, immigration enforcement, the news =====
+// ---- public opinion by borough and tenure ----
+const OP_BOR = ['MN', 'BK', 'QN', 'BX', 'SI'];
+// 2025 mayoral vote: Manhattan 53%, Bronx 51%; Brooklyn and Queens from reported margins (+20, +5); Staten Island went to Cuomo (approx.)
+const OP_BASE = { MN: 53, BK: 58, QN: 48, BX: 51, SI: 28 };
+const OP_K = 16, OP_OWNTURN = 1.3; // renters vote ~16 points more for you than owners; owners turn out more (model assumptions)
+const OP_TILT = {
+  h1: { r: 3, o: -4 }, h2: { r: 4, o: -6 }, h3: { r: 3, o: -6 }, h4: { r: 2, o: -10 }, ad1: { r: 1, o: -2 }, ad2: { r: 1.5, o: -2.5 }, l1: { o: -3, SI: -2 },
+  t1: { r: 2, BX: 1, QN: 1 }, t2: { r: 3, BX: 1, QN: 1 }, mt1: { BX: 1, QN: 1 }, mt2: { r: 1 },
+  z2: { SI: 3, QN: 1, MN: -2, BK: -2 }, z3: { SI: -5, QN: -3, MN: 2, BK: 2 }, f1: { r: 1, BX: 1 }, f2: { r: 1, BX: 2 }, c1: { r: 1, o: 1 },
+  im1: { QN: 1, BX: 1, BK: 0.5 }, im2: { QN: -4, BX: -3, BK: -2, MN: -2, SI: 3 }, of2: { MN: 0.5 }, sh1: { MN: 1, BK: 1, o: -1 }, lu1: { o: -2, SI: -2, QN: -1, r: 0.5 }, e2: { o: -1 }, g2: { o: -2, SI: -2 },
+};
+function opGroups() { const g = []; OP_BOR.forEach(b => { const own = TEN.own[b], pop = BOROUGHS.find(x => x.id === b).pop; g.push({ id: b + 'r', b, t: 'r', w: pop * (1 - own), base: OP_BASE[b] + OP_K * own }); g.push({ id: b + 'o', b, t: 'o', w: pop * own * OP_OWNTURN, base: OP_BASE[b] - OP_K * (1 - own) }); }); const tw = g.reduce((a, x) => a + x.w, 0), avg = g.reduce((a, x) => a + x.w * x.base, 0) / tw; g.forEach(x => { x.base += 50.4 - avg; x.w /= tw; }); return g; }
+let OPG_ = null;
+function OPGf() { return OPG_ || (OPG_ = opGroups()); }
+function opOf(s) { if (!s.op) { s.op = { off: {}, t0: {} }; OPGf().forEach(g => { s.op.off[g.id] = g.base - 50.4; s.op.t0[g.id] = opTilt(s, g); }); } return s.op; }
+function opTilt(s, g) { let v = 0; LAWS.forEach(l => { const t = OP_TILT[s.pol[l.id]]; if (!t) return; v += (t[g.t] || 0) + (t[g.b] || 0); }); return v; }
+function opStep(s) {
+  const O = opOf(s), X = s.cx, prop = s.tax.prop[0] / TAX0.prop[0] - 1, prop2 = s.tax.prop[1] / TAX0.prop[1] - 1;
+  OPGf().forEach(g => {
+    let out = 0;
+    if (g.t === 'r') out -= ((s.h.rentG || 3.5) - 3.5) * 1.0; else out -= (prop * 0.7 + prop2 * 0.3) * 30;
+    if (X && X.cd) { const cds = Object.values(X.cd).filter(d => d.b === g.b); if (cds.length) { const cr = cds.reduce((a, d) => a + d.crime / d.crime0, 0) / cds.length; out -= (cr - 1) * 25; } }
+    if (s.sb) out -= (s.sb.bor[g.b] - SB0[g.b]) * 0.5;
+    const bo = s.bor.find(b => b.id === g.b); if (bo) out += Math.min(4, (bo.pubUnits / bo.pop) * 400);
+    if (s.ice && (g.b === 'QN' || g.b === 'BX' || g.b === 'BK')) out -= s.ice.fear * (s.pol.immig === 'im2' ? 1 : 0.5);
+    out += (O.bump && O.bump[g.b]) || 0;
+    // policies in force at the start (the 2026 rent freeze, COPA) are already in the 2025–26 numbers
+    const tgt = Math.max(-35, Math.min(35, g.base - 50.4 + opTilt(s, g) - ((O.t0 && O.t0[g.id]) || 0) + out));
+    O.off[g.id] += (tgt - O.off[g.id]) * 0.25;
+  });
+  if (O.bump) { for (const k in O.bump) O.bump[k] *= 0.7; }
+}
+function groupShare(s, g) { return Math.max(3, Math.min(97, voteShare0(s) + opOf(s).off[g.id])); }
+function voteShare0(s) { return 50.4 + (s.support - 50) * 0.9; }
+function borSupport(s, b) { const gs = OPGf().filter(g => g.b === b), w = gs.reduce((a, g) => a + g.w, 0); return gs.reduce((a, g) => a + g.w * groupShare(s, g), 0) / w; }
+const BLOC_W = { prog: { BKr: 0.35, MNr: 0.3, QNr: 0.2, BXr: 0.15 }, main: { BXr: 0.3, QNr: 0.2, QNo: 0.2, BKo: 0.15, MNo: 0.15 }, cs: { SIo: 0.4, SIr: 0.1, QNo: 0.3, BKo: 0.2 } };
+function blocShift(s, bloc) { const O = opOf(s), W = BLOC_W[bloc]; let v = 0; for (const id in W) { const g = OPGf().find(x => x.id === id); v += W[id] * (O.off[id] - (g.base - 50.4)); } return v; }
+
+// ---- Albany: the Governor and the Legislature ----
+// Governor Hochul won a second full term in November 2026; Senate Democrats chose Shelley Mayer as majority leader in December 2026; Carl Heastie remains Speaker.
+const AL_P = { // how likely each actor is to back a request: [Legislature, Governor]
+  tax: [0.7, 0.35], commuter: [0.4, 0.1], h2: [0.55, 0.25], l1: [0.4, 0.35], t1: [0.65, 0.45], t2: [0.45, 0.2], m2: [0.45, 0.15], cs2: [0.4, 0.7], of1: [0.6, 0.65], sh1: [0.45, 0.3], sh2: [0.55, 0.5],
+};
+function alOf(s) { if (!s.al) s.al = { gov: 0.6, leg: 0.7, inBud: {}, govName: 'Hochul', deals: 0, gov2030: false }; return s.al; }
+function alParts(s, key) { const A = alOf(s), p = AL_P[key] || [0.6, 0.55]; const L = Math.max(0.05, Math.min(0.98, p[0] + (s.support - 50) / 200 + (A.leg - 0.7) * 0.5)); const G = A.inBud[key] ? 0.95 : Math.max(0.03, Math.min(0.95, p[1] * (0.6 + A.gov * 0.6) + (s.support - 50) / 300)); return { L, G }; }
+function alChance(s, key, sess) { const { L, G } = alParts(s, key); return Math.max(0, sess * (s.A.albany ?? 0.22) * L * G / 0.33); }
+function alStep(s, rep, ev, R, sandbox) {
+  const A = alOf(s);
+  if (s.q === 1 && !sandbox) { // the Governor's January budget
+    A.inBud = {};
+    const items = Object.keys(s.pending).map(l => s.pending[l]).concat(s.taxPending ? ['tax'] : []);
+    items.forEach(k => { const p = AL_P[k] || [0.6, 0.55]; if ((ev ? R() : 0.5) < p[1] * A.gov) { A.inBud[k] = true; rep.events.push({ k: 'good', t: 'The Governor backs your request', d: `Governor ${A.govName}'s January budget includes "${k === 'tax' ? 'your tax package' : optName(LAWS.find(l => l.opts.some(o => o.id === k)).id, k)}". With the Governor on board, the Legislature usually follows by April.` }); } });
+  }
+  if (s.support > 55) A.leg = Math.min(0.95, A.leg + 0.01); if (s.support < 42) A.leg = Math.max(0.3, A.leg - 0.01);
+  A.gov += (0.6 - A.gov) * 0.03;
+  // State elections: the whole Legislature in November 2028; the Governor in November 2030
+  if (s.year === 2028 && s.q === 4 && ev && !sandbox) { const d = (R() - 0.5) * 0.15; A.leg = Math.max(0.3, Math.min(0.95, A.leg + d)); rep.events.push({ k: d >= 0 ? 'good' : 'warn', t: 'New State Legislature elected', d: `All 213 seats were on the ballot. The new Legislature is ${d >= 0 ? 'a little friendlier' : 'a little cooler'} to the city's requests.` }); }
+  if (s.year === 2030 && s.q === 4 && !A.gov2030 && ev && !sandbox) { A.gov2030 = true; const g = 0.3 + R() * 0.5; A.gov = g; A.govName = 'the new Governor'; rep.events.push({ k: g > 0.55 ? 'good' : 'warn', t: 'New York elects a governor', d: `The November 2030 election brings a governor who is ${g > 0.6 ? 'eager to work with the city' : g > 0.45 ? 'cautious about the city\'s requests' : 'skeptical of the city\'s agenda'}.` }); }
+}
+function alBlocked(s, key, ev, R) { // Legislature passed, Governor would not sign: she offers a deal
+  const A = alOf(s); if (s.decision || !ev) return;
+  pushDecision(s, { kind: 'albany', id: key, def: 'wait', t: 'The Governor offers a deal', d: `The Legislature is ready to pass "${key === 'tax' ? 'your tax package' : optName(LAWS.find(l => l.opts.some(o => o.id === key)).id, key)}", but Governor ${A.govName} will only sign it if the city backs her own priorities in return, such as her public safety package. Your supporters will not like the trade.`, chip: 'Albany deal', why: 'The Governor is waiting for an answer before she signs.', btn: 'Answer the Governor', dflt: 'If you do not decide, the request waits for the next session.',
+    opts: [{ id: 'trade', label: 'Take the deal', d: 'The request becomes law now. Renters and progressive voters lose some faith in you.' }, { id: 'wait', label: 'Keep pushing', d: 'The request stays on the table; try again next session.' }, { id: 'drop', label: 'Withdraw the request', d: 'Take it off the table and keep good relations with the Governor.' }], src: 'hochul2026' });
+}
+function alDecide(s, key, oid) {
+  const A = alOf(s);
+  if (oid === 'trade') { if (key === 'tax' && s.taxPending) { const tp = s.taxPending; TAXDEF.filter(d => d.who === 'albany').forEach(d => { if (d.i != null) s.tax[d.g][d.i] = tp.tx[d.g][d.i]; else s.tax[d.g] = tp.tx[d.g]; }); s.taxPending = null; } else { const lid = Object.keys(s.pending).find(l => s.pending[l] === key); if (lid) { s.pol[lid] = key; delete s.pending[lid]; } } A.gov = Math.min(1, A.gov + 0.15); A.deals++; s.support -= 1; const O = opOf(s); OPGf().filter(g => g.t === 'r').forEach(g => O.off[g.id] -= 1.5); }
+  if (oid === 'drop') { if (key === 'tax') s.taxPending = null; else { const lid = Object.keys(s.pending).find(l => s.pending[l] === key); if (lid) delete s.pending[lid]; } A.gov = Math.min(1, A.gov + 0.05); }
+}
+
+// ---- the MTA: a State authority with its own budget ----
+const MTA_GAP = { 2027: -0.06, 2028: -0.24, 2029: -0.31, 2030: -0.5, 2031: -0.7 };
+function mtaOf(s) { if (!s.mta) s.mta = { gap: -0.06, fare: 3.0, cut: 0, hikes: {} }; return s.mta; }
+function mtaStep(s, fx, rep, ev, R, sandbox) {
+  const M = mtaOf(s), rec = s.fin && s.fin.recession > 0;
+  M.gap = (MTA_GAP[s.year] ?? -0.7) - (rec ? 1.0 : 0);
+  if (s.q === 1 && (s.year === 2027 || s.year === 2029) && !M.hikes[s.year]) { M.hikes[s.year] = true; M.fare = Math.round(M.fare * 1.04 * 20) / 20; if (s.pol.transit !== 't2') { M.cut += 0.005; if (ev && !sandbox) { rep.events.push({ k: 'warn', t: 'MTA raises fares 4%', d: `The MTA board raised fares and tolls as planned. The base fare is now about $${M.fare.toFixed(2)}${s.pol.transit === 't1' ? ' on the subway; buses stay free' : ''}.` }); const O = opOf(s); O.bump = O.bump || {}; ['BX', 'QN', 'BK'].forEach(b => O.bump[b] = (O.bump[b] || 0) - 1); } } }
+  if (M.gap < -0.6 && ev && !sandbox && R() < 0.3) { M.cut += 0.02; rep.events.push({ k: 'bad', t: 'MTA cuts service', d: `With a $${(-M.gap).toFixed(1)}B hole, much of it from taxes that fall in a downturn, the MTA runs fewer trains and buses at off-peak hours. Riders and the outer boroughs feel it.` }); }
+  M.cut *= 0.95;
+  fx.rides = (fx.rides || 0) - M.cut;
+}
+
+// ---- immigration enforcement and the city's workforce ----
+// immigrant share of workers by sector (NYS Comptroller): construction 59%, leisure & hospitality 53%, personal services 57%; about half in health and social services
+const ICE_SH = { constr: 0.59, leis: 0.53, other: 0.57, health: 0.5, retail: 0.44, trans: 0.55 };
+function iceOf(s) { if (!s.ice) s.ice = { int: 0.6, fear: 0.6, m: {}, surge: 0 }; return s.ice; }
+function iceStep(s, rep, ev, R, sandbox) {
+  const I = iceOf(s), host = s.fed ? s.fed.host : 0.6;
+  if (I.surge > 0) I.surge--;
+  if (ev && !sandbox && !I.surge && R() < 0.04 + host * 0.06) { I.surge = 2; rep.events.push({ k: 'bad', t: 'Immigration agents surge into New York', d: 'Hundreds of federal agents arrive for a large enforcement operation. Workers stay home, customers avoid shops, and parents keep children out of school.' }); const O = opOf(s); O.bump = O.bump || {}; ['QN', 'BX', 'BK'].forEach(b => O.bump[b] = (O.bump[b] || 0) + 1); }
+  const tgt = Math.min(1, host * 0.8 + (I.surge ? 0.4 : 0) - (s.pol.immig === 'im2' ? 0.1 : 0));
+  I.int += (tgt - I.int) * 0.3;
+  I.fear = I.int * (s.pol.immig === 'im1' ? 0.7 : s.pol.immig === 'im2' ? 1.2 : 1);
+  const L = s.lab.sectors;
+  Object.keys(ICE_SH).forEach(k => { const mNew = 1 - (I.fear - 0.6) * ICE_SH[k] * 0.05, mOld = I.m[k] || 1; L[k] *= mNew / mOld; I.m[k] = mNew; });
+  if (s.el) s.el.aides *= 1 - Math.max(0, I.fear - 0.6) * 0.004;
+  // the starting level (2026 enforcement) is already in the 2026 data; only changes from it move the economy
+  return { cost: 1 + (I.fear - 0.6) * 0.03, build: 1 - (I.fear - 0.6) * 0.03 };
+}
+
+// ---- the news: bad news travels faster than good ----
+function newsOf(s) { if (!s.news) s.news = { feed: [], mood: 0, prevShort: null }; return s.news; }
+function newsStep(s, rep, ev, R, sandbox, ctx) {
+  const N = newsOf(s); if (!ev || sandbox || s.lost) return;
+  const add = (k, t, d, dS, b) => { s.support += dS; N.mood = N.mood * 0.7 + dS; N.feed.unshift({ t: s.t, k, h: t }); if (b) { const O = opOf(s); O.bump = O.bump || {}; O.bump[b] = (O.bump[b] || 0) + dS * 2; } rep.events.push({ k: k === 'good' ? 'good' : 'bad', t, d }); };
+  const launched = LAWS.filter(l => s.pol[l.id] !== l.opts[0].id && s.pol[l.id] !== (s.k.pol0 || {})[l.id] && s.active[s.pol[l.id]] === 1).length;
+  const weak = (s.hr && s.hr.vac > 0.06) || (ctx.capF < 0.97) || s.info < 0.6;
+  if (launched && weak && R() < 0.3 * launched) add('bad', 'A rough launch makes the news', 'A new program opens with long lines, broken websites and confused staff. Television crews film the queue; it leads the evening news for days.', -1.5);
+  else if (R() < 0.07) { const b = ['MN', 'BK', 'QN', 'BX', 'SI'][Math.floor(R() * 5)]; add('bad', 'A video goes viral', `A violent incident on a ${b === 'MN' ? 'Manhattan' : b === 'BK' ? 'Brooklyn' : b === 'QN' ? 'Queens' : b === 'BX' ? 'Bronx' : 'Staten Island'} subway platform spreads across social media. Crime is ${s.js && s.js.viol < 1 ? 'down' : 'not down'} overall, but the clip shapes how people feel.`, -1, b); }
+  const sh = s.h.shortage; if (N.prevShort != null && N.prevShort - sh > 6000 && R() < 0.3) add('good', 'Good news gets a little coverage', 'Reporters notice that the housing shortage is shrinking. The story runs once, on page 12.', 0.5);
+  N.prevShort = sh;
+  N.feed = N.feed.slice(0, 10);
+}
+
 // ===== TAXES, WHO PAYS, POLITICS, FINANCE =====
 // City tax revenue FY2027 (NYC Council June 2026 forecast, $B): property 37.32, PIT+PTET 21.35, business corporate 7.43, UBT 1.63, sales 11.60, transfer 3.93, other 6.63
 const TAX0 = { pit: [3.078, 3.762, 3.819, 3.876], mill: 0, prop: [19.843, 12.439, 11.108, 10.848], corp: 8.85, ubt: 4.0, sales: 4.5, rptt: 1.425, commuter: 0, pat: 1 };
@@ -583,7 +714,7 @@ const BLOCS = [
   { id: 'cs', name: 'Common Sense Caucus (moderate Dems + 5 Republicans)', seats: 13, color: 'var(--s2)' },
 ];
 // Council whip assumptions per law option (share of each bloc voting yes at 50% public support). Model judgment, not polling.
-const COUNCIL_TILT = { ad0: [0.05, 0.35, 0.9], ad2: [1, 0.55, 0.1], h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
+const COUNCIL_TILT = { im2: [0.05, 0.3, 0.85], im1: [1, 0.7, 0.15], lu1: [0.7, 0.6, 0.2], mt1: [1, 0.9, 0.6], mt2: [1, 0.85, 0.4], ad0: [0.05, 0.35, 0.9], ad2: [1, 0.55, 0.1], h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
 LAWS.forEach(l => l.opts.forEach(o => { const t = COUNCIL_TILT[o.id]; if (t) o.council = { prog: t[0], main: t[1], cs: t[2] }; }));
 function lawRadical(o) {
   const e = o.fx || {};
@@ -595,7 +726,7 @@ function councilVote(s, o) {
   const p = { prog: tilt.prog ?? (0.95 - Math.max(0, r - 6) * 0.15), main: tilt.main ?? (0.9 - r * 0.12), cs: tilt.cs ?? (0.7 - r * 0.25) };
   const g = grudgeOf(s); p.main -= g; p.cs -= g / 2;
   const st = seatsOf(s);
-  const by = BLOCS.map(b => ({ id: b.id, seats: st[b.id], yes: Math.round(st[b.id] * Math.max(0, Math.min(1, p[b.id] + sh))) }));
+  const by = BLOCS.map(b => ({ id: b.id, seats: st[b.id], yes: Math.round(st[b.id] * Math.max(0, Math.min(1, p[b.id] + sh + (s.op ? blocShift(s, b.id) / 100 : 0)))) }));
   const yes = by.reduce((a, b) => a + b.yes, 0);
   return { yes, no: 51 - yes, pass: yes >= 26, by, short: Math.max(0, 26 - yes) };
 }
@@ -1393,6 +1524,9 @@ function step(s, o = {}) {
   const rep = { t: s.t, label: qLabel(s), events: [], notes: [] };
   if (s.q === 4) rgbLeases(s);
   const { fx, flags } = fxAll(s);
+  alStep(s, rep, ev, R, s.mode === 'sandbox');
+  mtaStep(s, fx, rep, ev, R, s.mode === 'sandbox');
+  { const ic = iceStep(s, rep, ev, R, s.mode === 'sandbox'); fx.costMult *= ic.cost; fx.privBuild *= ic.build; }
   const P = s.plan;
   const sandbox = s.mode === 'sandbox';
   roadStep(s, fx, rep, ev && s.mode !== 'sandbox', R);
@@ -1406,14 +1540,16 @@ function step(s, o = {}) {
   s.pendAge = s.pendAge || {};
   for (const lawId in s.pending) {
     const optId = s.pending[lawId]; s.pendAge[lawId] = (s.pendAge[lawId] || 0) + 1;
-    const chance = sandbox ? 1 : Math.max(0, sess * (A.albany + (s.support - 50) / 200));
+    const chance = sandbox ? 1 : alChance(s, optId, sess);
     const ok = ev ? R() < chance : (sandbox || (s.q === 2 && chance >= 0.15 && s.pendAge[lawId] >= 1));
+    if (!ok && ev && !sandbox && s.q === 2) { const pa = alParts(s, optId), AL = alOf(s); AL.off = AL.off || {}; if (pa.G < 0.5 && R() < pa.L * 0.6 && AL.off[optId] !== s.year) { AL.off[optId] = s.year; alBlocked(s, optId, ev, R); } }
     if (ok) { s.pol[lawId] = optId; delete s.pending[lawId]; delete s.pendAge[lawId]; rep.events.push({ k: 'good', t: 'Albany approves', d: `The State Legislature passed the enabling law for "${optName(lawId, optId)}". It takes effect this quarter.` }); }
   }
   if (s.taxPending) {
     const tp = s.taxPending; tp.age = (tp.age || 0) + 1;
     const hard = tp.tx.commuter > s.tax.commuter ? 0.4 : 1;
-    const chance = sandbox ? 1 : Math.max(0, sess * (A.albany + (s.support - 50) / 200) * hard * 1.2);
+    const tkey = tp.tx.commuter > s.tax.commuter ? 'commuter' : 'tax';
+    const chance = sandbox ? 1 : alChance(s, tkey, sess) * 1.2;
     const ok = ev ? R() < chance : (sandbox || (s.q === 2 && chance >= 0.12));
     if (ok) {
       const full = sandbox || !ev || R() < 0.6;
@@ -1776,7 +1912,9 @@ function step(s, o = {}) {
   const TB = taxCalc(s, TAX0); const tb = TC.pay.reduce((a, p, i) => a + (i < 10 ? (p - TB.pay[i]) * GROUPS[i].units : 0), 0) / (AGI0 * 0.63 * Math.pow(1.03, s.t / 4));
   const satT = sat - tb * 400 + (s.un.civ - 3) * 1.5 - (F0.recession > 0 ? 3 : 0) - (CL.heat - 500) / 100;
   s.support += (Math.max(5, Math.min(90, satT)) - s.support) * 0.25;
-  s.bor.forEach((b, i) => { b.support = s.support + (BOROUGHS[i].pov - 18) * (fx.support > 2 ? 0.4 : -0.1) + (b.pubUnits / b.pop) * 400 + b.stores * 0.5; });
+  newsStep(s, rep, ev, R, sandbox, { capF });
+  opStep(s);
+  s.bor.forEach(b => { b.support = borSupport(s, b.id); });
 
   // --- 2029 election (general election Tuesday 6 Nov 2029, inside Q4 2029) ---
   if (s.year === 2029 && s.q === 4 && !s.el2029) {
@@ -1841,7 +1979,7 @@ function qLabel(s) { return `Q${s.q} ${s.year}`; }
 
 function snapshotKPIs(s) {
   return {
-    t: s.t, label: qLabel(s), pop: s.pop, offVac: s.of ? s.of.vac : 11.1, offVal: s.of ? s.of.val * 100 : 100, shopVac: s.sb ? s.sb.city : 11.32, fedHeld: s.fed ? s.fed.held : 0, cityVac: s.hr ? (s.hr.vac ?? 0.051) * 100 : 5.1, filled: s.hr ? s.hr.filled : 291717, shortage: s.h.shortage, vacancy: s.h.vacancy, rent: s.h.rentIdx, shelter: s.h.shelter, street: s.h.street,
+    t: s.t, label: qLabel(s), pop: s.pop, offVac: s.of ? s.of.vac : 11.1, fear: s.ice ? s.ice.fear * 100 : 60, fare: s.mta ? s.mta.fare : 3, vote: voteShare(s), supMN: s.op ? borSupport(s, 'MN') : 53, supBK: s.op ? borSupport(s, 'BK') : 58, supQN: s.op ? borSupport(s, 'QN') : 48, supBX: s.op ? borSupport(s, 'BX') : 51, supSI: s.op ? borSupport(s, 'SI') : 28, offVal: s.of ? s.of.val * 100 : 100, shopVac: s.sb ? s.sb.city : 11.32, fedHeld: s.fed ? s.fed.held : 0, cityVac: s.hr ? (s.hr.vac ?? 0.051) * 100 : 5.1, filled: s.hr ? s.hr.filled : 291717, shortage: s.h.shortage, vacancy: s.h.vacancy, rent: s.h.rentIdx, shelter: s.h.shelter, street: s.h.street,
     done: s.h.done * 4, pubDone: s.h.pubDone * 4, nycha: s.h.nychaCond, social: s.h.social,
     insec: s.f.insec * 100, stores: s.f.stores, foodShort: s.f.shortage * 100, black: s.f.black,
     margin: s.e.margin ?? (s.e.firm - s.e.peak), peak: s.e.peak, firm: s.e.firm, ghg: s.e.ghg, clean: (s.e.cleanShare || 0) * 100, price: s.e.price,
@@ -1979,4 +2117,4 @@ function balances(s) {
 
 function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US'); }
 
-if (typeof module !== 'undefined') module.exports = { pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };
+if (typeof module !== 'undefined') module.exports = { OP_BASE, OPGf, opOf, opStep, groupShare, borSupport, blocShift, voteShare0, AL_P, alOf, alParts, alChance, alDecide, alBlocked, mtaOf, iceOf, newsOf, voteShare, pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };

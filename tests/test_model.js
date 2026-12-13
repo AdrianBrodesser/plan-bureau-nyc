@@ -46,6 +46,20 @@ run('ambitious', s => { Object.assign(s.pol, { housing: 'h3', energy: 'e1', care
   const h = M.newGame({ seed: 5 }); h.pol.hiring = 'hr2'; for (let i = 0; i < 8; i++) M.step(h, { events: false });
   check('hiring: a freeze saves money and leaves jobs empty', h.hr.save > 0.5 && h.hr.vac > 0.08);
 }
+// Second round: opinion by group, Albany, MTA, enforcement, news
+{
+  const s = M.newGame({ seed: 7 });
+  check('opinion: groups add up to the 2025 result', Math.abs(M.voteShare(s) - 50.4) < 0.05);
+  check('opinion: Staten Island starts far below Brooklyn', M.borSupport(s, 'SI') < 35 && M.borSupport(s, 'BK') > 55);
+  const a = M.alParts(s, 'tax'); s.al.inBud.tax = true; const b = M.alParts(s, 'tax');
+  check('albany: the Governor backing a request makes it far likelier', b.G > a.G * 2);
+  s.taxPending = { tx: JSON.parse(JSON.stringify(s.tax)) }; s.taxPending.tx.pit[3] += 0.5;
+  M.pushDecision(s, { kind: 'albany', id: 'tax', def: 'wait', t: 'x', d: 'x', opts: [{ id: 'trade' }, { id: 'wait' }, { id: 'drop' }] });
+  const g0 = s.al.gov; M.applyDecision(s, 'tax', 'trade');
+  check('albany: taking the Governor\'s deal passes the request and warms her', !s.taxPending && s.al.gov > g0);
+  const m = M.newGame({ seed: 7 }); for (let i = 0; i < 9; i++) M.step(m, { events: false });
+  check('mta: two scheduled fare increases by 2029', m.mta.fare > 3.15);
+}
 const mc = M.monteCarlo(M.newGame(), 10);
 check('monte carlo', mc.ends.length === 10);
 console.log('live data generated', M.LIVE.generated, 'unemployment start', M.U0());

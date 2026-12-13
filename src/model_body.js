@@ -61,7 +61,7 @@ const LAWS = [
   ]},
   { id: 'food', name: 'Food distribution', opts: [
     { id: 'f0', name: 'Market plus SNAP', desc: 'Private grocers; federal SNAP feeds about 1.78M New Yorkers.', prec: 'Status quo.', src: 'snap', fx: {} },
-    { id: 'f1', name: 'Five city-owned grocery stores', desc: 'One store per borough on city land, staples 30% below retail. About $30M per store.', prec: 'Real: Mamdani pilot, first store at La Marqueta, East Harlem.', src: 'grocery', fx: { storesCap: 5, support: 1 } },
+    { id: 'f1', name: 'Five city-owned grocery stores', desc: 'One store per borough on city land. The city builds them; a private operator runs them without paying rent or property tax and sells staples below retail. About $30M per store. The first opens in late 2027, the East Harlem store at La Marqueta in 2029.', prec: 'Real: the NYC Groceries pilot, in force at the start. Operator chosen by spring 2027.', src: 'grocery', fx: { storesCap: 5, support: 1 } },
     { id: 'f2', name: 'Public grocery network', desc: 'Scale city stores to a citywide network. Set the build rate in the Plan.', prec: 'Cooperative and municipal stores in Vienna, Bologna; Atlanta tried a city grocery pilot (2024).', fx: { storesCap: 9999, support: 2 } },
     { id: 'f3', name: 'Staple price controls', desc: 'Legal maximum prices on staples. Cheaper food now, but private grocers stock less.', prec: 'US price controls 1971–74; Venezuela\'s controls (2003–) brought shortages.', fx: { foodPrice: -0.1, privFood: -2.5, support: 3, black: 2, legal: 1.5 } },
     { id: 'f4', name: 'Ration cards for staples', desc: 'Every resident gets a monthly staples quota. Hunger falls, but choice and support fall too.', prec: 'UK rationing 1940–54; GDR and USSR ration cards.', fx: { ration: true, support: -6, black: 3, op: 0.5 } },
@@ -136,10 +136,9 @@ const LAWS = [
     { id: 'cs2', name: 'Ask Albany for a delay', desc: 'Seek a State law pushing the deadline back. Saves money; the teachers union and parents object.', prec: 'The city asked for more time in 2026 and planned for full compliance by 2030.', src: 'classSize', fx: { support: -1, morale: -0.002, albany: true } },
   ]},
   { id: 'carbon', name: 'Climate rules', opts: [
-    { id: 'g0', name: 'Local Law 97 as written', desc: 'Large buildings must cut emissions 40% by 2030 and 80% by 2050; new buildings are all-electric. Owners can still buy credits and delay.', prec: 'NYC Climate Mobilization Act (2019); all-electric new buildings (Local Law 154 of 2021).', fx: {} },
+    { id: 'g0', name: 'Local Law 97 as written', desc: 'Large buildings must cut emissions 40% by 2030 and 80% by 2050; new buildings are all-electric. In the first year 95% of buildings that reported met their limits; owners can still buy offsets at $268 a ton instead of cutting.', prec: 'NYC Climate Mobilization Act (2019); all-electric new buildings (Local Law 154 of 2021).', fx: {} },
     { id: 'g1', name: 'Strict Local Law 97', desc: 'No credits or delays: fines for every building over its cap from 2027, and a city fund for co-ops and rent-stabilized buildings.', prec: 'Climate advocates\' proposals during the 2023–24 Local Law 97 rule-making.', fx: { op: 0.4, climate: -0.2, support: -0.5, elec: 0.01 } },
     { id: 'g2', name: 'Fossil heating phase-out', desc: 'Every oil or gas boiler that breaks after 2028 must be replaced by a heat pump; the city pays half for low-income homes.', prec: 'Phase-out rules in Germany\'s Building Energy Act (2024) and the Netherlands.', fx: { op: 1.2, climate: -0.4, support: -1.5, rentG: 0.2, elec: 0.03 } },
-    { id: 'g3', name: 'Streets for transit', desc: 'Bus lanes on every major street, fewer parking spaces and car-free blocks. More bus riders, fewer car trips; drivers object.', prec: 'Paris under Mayor Hidalgo (2014–26); Barcelona superblocks.', fx: { op: 0.25, support: -1, rides: 0.05, car: -0.08 } },
   ]},
   { id: 'firms', name: 'How public enterprises are run', opts: [
     { id: 'k0', name: 'City agencies, civil-service rules', desc: 'Public housing, stores and utilities are run like today\'s agencies: line budgets, slow procurement, few incentives either way.', prec: 'Status quo.', fx: {} },
@@ -178,6 +177,16 @@ const LAWS = [
     { id: 'im1', name: 'Rapid response and legal defense', desc: 'Lawyers for everyone detained, hotlines and know-your-rights teams in every borough. Fewer people stay home from work, school and clinics out of fear. About $0.15B a year more.', prec: 'Model assumption: fear effect about 30% smaller.', src: 'immLegal', fx: { op: 0.15, support: 0.5 } },
     { id: 'im2', name: 'Honor immigration detainers', desc: 'NYPD and city jails hand more people to federal agents. Washington eases off; immigrant New Yorkers avoid police, clinics and schools.', prec: 'Repealing the sanctuary laws needs a Council vote.', fx: { support: -2 } },
   ]},
+  { id: 'vouchers', name: 'Rental vouchers (CityFHEPS)', opts: [
+    { id: 'vo0', name: 'The 2026 deal: vouchers with cost caps', desc: 'About 65,000 households use CityFHEPS. The June 2026 budget deal adds a new voucher program run by HPD for people facing eviction and shelter residents left out before: $300M over two years, up to 30,000 more people.', prec: 'Real: Council and Mayor Mamdani settled the lawsuit over the 2023 voucher laws in June 2026.', src: 'cityfheps', fx: {} },
+    { id: 'vo1', name: 'Back to the old rules', desc: 'End the new program and keep vouchers for shelter residents only. Saves about $150M a year; fewer people leave shelter and more lose their homes.', prec: 'Mayor Adams refused to carry out the 2023 laws, saying they would cost $17B over five years.', src: 'cityfheps', fx: { op: -0.15, shOut: -500, shIn: 400, support: -0.5 } },
+    { id: 'vo2', name: 'The full 2023 voucher laws', desc: 'Vouchers for every household below 50% of area median income at risk of eviction, without first going to shelter. Many more people leave shelter or never enter it; more renters compete for cheap apartments.', prec: 'The Comptroller estimated $6–20B over five years; this model uses about $2B a year (assumption).', src: 'cityfheps', fx: { op: 2.0, shOut: 1500, shIn: -1200, rentG: 0.15, support: 1 } },
+  ]},
+  { id: 'streets', name: 'Bus lanes and bike lanes', opts: [
+    { id: 'st0', name: 'Today\'s pace', desc: 'About 21 miles of protected bus lanes and 18 miles of protected bike lanes a year (2025). The 2019 Streets Plan law asks for 30 and 50.', prec: 'Real: the city has missed the Streets Plan targets every year since 2022.', src: 'streetsPlan', fx: {}, mayor: true },
+    { id: 'st1', name: 'Meet the Streets Plan', desc: 'Build the 30 miles of bus lanes and 50 miles of bike lanes a year the law asks for. Buses in the outer boroughs get faster; drivers and some local members object.', prec: 'Local Law 195 of 2019. The Department of Transportation says it needs more staff and money to keep up.', src: 'streetsPlan', fx: { op: 0.1, support: -0.4, car: -0.02, rides: 0.01 }, mayor: true },
+    { id: 'st2', name: 'Busways on the busiest routes', desc: 'Car-free bus corridors like the 14th Street busway on the 20 busiest bus routes, fewer parking spaces and car-free blocks. Big gains for bus riders; car owners and many shops push back.', prec: 'The 14th Street busway (2019) sped buses up by about a quarter. Paris under Mayor Hidalgo; Barcelona superblocks.', src: 'streetsPlan', fx: { op: 0.25, support: -1, rides: 0.04, car: -0.07 }, mayor: true },
+  ]},
   { id: 'landuse', name: 'Land use and rezonings', opts: [
     { id: 'lu0', name: 'Member deference, with the new fast track', desc: 'The Council follows the local member on nearly every rezoning. Since January 2027 affordable projects in 12 districts that built the least can skip that step.', prec: 'The 2025 Charter Revision Commission called member deference the defining feature of the city\'s land use process.', src: 'memberDef', fx: {} },
     { id: 'lu1', name: 'City-led rezonings near transit', desc: 'City Planning rezones areas near subway stations for more homes. Each rezoning still needs the local member, so the city trades parks and schools for votes. More private homes after two years; nearby rents rise.', prec: 'Model assumption: about 6% more private permits once rezonings come through.', fx: { op: 0.05, privBuild: 1.06, support: -0.5 } },
@@ -214,6 +223,9 @@ const CAPITAL = [
   { id: 'fleet', name: 'Electric buses, garbage trucks and city fleet', max: 1.5, step: 0.05, note: 'The City runs about 30,000 vehicles; diesel buses and trucks are the hardest part of transport emissions' },
   { id: 'transit', name: 'Transit capacity: signals, buses, bus lanes', max: 3, step: 0.1, note: 'About 1.3B subway and 440M bus trips in 2025; modern signals let more trains run per hour' },
   { id: 'schools', name: 'New school seats', max: 3, step: 0.1, note: '≈ $200,000 per seat (assumption), open after 12 quarters; needed to meet the class size law in crowded districts' },
+  { id: 'nychahp', name: 'NYCHA heat pumps: heating and cooling', max: 1.5, step: 0.05, note: '≈ $40,000 per apartment with wiring upgrades (assumption); NYCHA has about 177,000 apartments. Cuts gas and oil use and gives tenants air conditioning' },
+  { id: 'citybldg', name: 'City buildings: heat pumps and solar on schools and offices', max: 1, step: 0.05, note: 'The city must cut its own building emissions 50% by 2030 (Local Law 97); about 4,000 buildings' },
+  { id: 'hunts', name: 'Hunts Point food market: flood-proofing and the meat and fish markets', max: 0.5, step: 0.02, note: 'On top of the $635M produce market rebuild agreed in December 2025. About 12% of the city\'s food passes through Hunts Point' },
   { id: 'hosp', name: 'Hospital beds', max: 2, step: 0.05, note: '≈ $2.5M per bed (assumption), open after 12 quarters, built in the borough with the fewest beds per person' },
 ];
 const PLAN_START = { cap: Object.fromEntries(CAPITAL.map(c => [c.id, 0])), train: Object.fromEntries(TRAIN.map(t => [t.id, 0])), homeless: 20, bond: 70, audit: 0.05, police: 0, prevent: 0 };
@@ -267,7 +279,7 @@ function newGame(opts = {}) {
     oc: ocInit(), ex: { pend: {}, opt: {}, repay: 0, rushQ: 0, rushTot: 0, repaid: 0 },
     ld: ldInit(), rd: null, sc: scInit(), hp: null, fl: flInit(),
   };
-  s.pol.housing = 'h1'; s.pol.antidisp = 'ad1'; rgbOf(s); ofOf(s); sbOf(s); fedOf(s); hrOf(s); budOf(s); opOf(s); alOf(s); mtaOf(s); iceOf(s); newsOf(s);
+  s.pol.housing = 'h1'; s.pol.antidisp = 'ad1'; s.pol.food = 'f1'; progOf(s); tpOf(s); snapOf(s); rgbOf(s); ofOf(s); sbOf(s); fedOf(s); hrOf(s); budOf(s); opOf(s); alOf(s); mtaOf(s); iceOf(s); newsOf(s);
   s.k.pol0 = { ...s.pol };
   s.k.pov0 = cityPov(s);
   s.k.pit0 = GROUPS.reduce((a, g) => a + g.units * pitUnit(g.share * AGI0 / g.units, TAX0), 0);
@@ -309,7 +321,7 @@ const RATINGS = ['AAA', 'AA+', 'AA', 'AA−', 'A+', 'A', 'A−', 'BBB+', 'BBB', 
 function ratingName(n) { return RATINGS[Math.max(0, Math.min(RATINGS.length - 1, 2 + n))] + ' (S&P scale)'; }
 function applyDecision(s, id, optId) {
   const D = s.decision;
-  if (D && D.kind) { if (D.kind === 'budget') budDecide(s, optId); else if (D.kind === 'fed') fedDecide(s, D.id, optId); else if (D.kind === 'albany') alDecide(s, D.id, optId); nextDecision(s); return; }
+  if (D && D.kind) { if (D.kind === 'budget') budDecide(s, optId); else if (D.kind === 'fed') fedDecide(s, D.id, optId); else if (D.kind === 'albany') alDecide(s, D.id, optId); else if (D.kind === 'snap') snapDecide(s, optId); nextDecision(s); return; }
   const c = CONTRACTS.find(x => x.id === id), o = RAISE_OPTS.find(x => x.id === optId) || RAISE_OPTS[1];
   s.un.done[id] = o.r;
   if (c.uniformed) s.un.uni = o.r; else if (id === 'dc37') s.un.civ = o.r; else s.un.civ = (s.un.civ * 0.6 + o.r * 0.4) / 1;
@@ -588,6 +600,114 @@ function newsStep(s, rep, ev, R, sandbox, ctx) {
   N.feed = N.feed.slice(0, 10);
 }
 
+// ===== DECEMBER 2026, ROUND 3: food, transit projects, energy, social services (see data/updates.json) =====
+// ---- yearly programs, $B a year; the money is spent at once, the effect builds up over about a year ----
+const PROGRAMS = [
+  { id: 'prevhb', g: 'social', name: 'Eviction prevention: Homebase and emergency rent grants', max: 0.5, step: 0.01, note: 'On top of today\'s Homebase offices and one-shot rent grants. Each $0.1B a year keeps about 2,000 people a year out of shelter (assumption).' },
+  { id: 'supp', g: 'social', name: 'Supportive housing: apartments with on-site services', max: 1, step: 0.05, note: 'About $650,000 per apartment over ten years, services included (assumption). Opens after three years.' },
+  { id: 'beds', g: 'social', name: 'Safe Haven and stabilization beds', max: 0.3, step: 0.01, note: 'Low-barrier beds for people living on the street, about $50,000 per bed a year (assumption). About 3,600 exist (March 2026).' },
+  { id: 'efood', g: 'food', name: 'Emergency food: more money for pantries and soup kitchens', max: 0.3, step: 0.01, note: 'On top of about $80M in the FY2027 budget for Community Food Connection, which supplies about a fifth of the city\'s emergency food.' },
+  { id: 'ferry', g: 'transit', name: 'NYC Ferry: more boats and routes', max: 0.2, step: 0.01, note: 'About 7.6M rides a year today; the city pays about $8 a ride. New routes cost more per rider (assumption: $15).' },
+  { id: 'evc', g: 'climate', name: 'Curbside chargers for electric cars', max: 0.2, step: 0.01, note: 'Most car owners park on the street and cannot charge at home. Assumption: each $0.1B a year adds 0.1 points a year to the electric share of cars.' },
+];
+function progOf(s) { if (!s.plan.prog) s.plan.prog = {}; if (!s.pg) s.pg = { r: {}, suppPipe: [], suppDone: 0, beds: 0, ferry: 7.6 }; return s.pg; }
+function progAmt(s, id) { return (s.plan.prog && s.plan.prog[id]) || 0; }
+function progCost(s) { return PROGRAMS.reduce((a, p) => a + progAmt(s, p.id), 0); }
+function progRamp(s, id) { return s.pg ? (s.pg.r[id] || 0) : 0; }
+function progStep(s, effK) {
+  const G = progOf(s);
+  PROGRAMS.forEach(p => { const v = progAmt(s, p.id); G.r[p.id] = (G.r[p.id] || 0) + (v - (G.r[p.id] || 0)) * 0.35; });
+  // supportive housing: money now, apartments three years later
+  const units = progAmt(s, 'supp') * 1e9 / 4 / 650000 * 10 * (effK || 1) / 10;   // ≈1,540 apartments per $1B a year
+  if (units > 0) G.suppPipe.push({ q: s.t + 12, n: units });
+  let opened = 0; G.suppPipe = G.suppPipe.filter(x => { if (x.q <= s.t) { opened += x.n; return false; } return true; });
+  G.suppDone += opened;
+  G.beds = progRamp(s, 'beds') * 1e9 / 50000;
+  G.ferry = 7.6 + progRamp(s, 'ferry') * 1e9 / 15 / 1e6;
+  return opened;
+}
+
+// ---- new transit lines and routes: the city proposes, the MTA (and so the Governor) decides most of them ----
+const TPROJ = [
+  { id: 'sbs', name: 'Five new bus rapid transit routes', who: 'mta', city: 0.3, q: 8, p: 0.45, cut: { BX: 0.02, BK: 0.015, QN: 0.02 }, rides: 0.006, ghg: 0.03,
+    d: 'Painted, camera-enforced bus lanes, off-board fare payment and signal priority on five busy outer-borough corridors. The city redesigns the streets; the MTA must agree to run the service.', prec: 'Select Bus Service has run since 2008; 14th Street busway (2019).' },
+  { id: 'ibx', name: 'Interborough Express: pay part of the missing half', who: 'mta', city: 1.5, q: 26, p: 0.35, cut: { BK: 0.03, QN: 0.03 }, rides: 0.012, ghg: 0.06,
+    d: 'A 14-mile light rail on an existing freight line from Bay Ridge to Jackson Heights, 18 stations, about 160,000 riders a day. Total cost about $5.5B; the MTA\'s 2025–29 plan funds half. City money can close part of the gap, but the MTA runs the project and sets the timetable.', prec: 'Draft environmental review due late 2026; the MTA gives no opening date. Early 2030s at the soonest.' },
+  { id: 'bqx', name: 'Brooklyn–Queens waterfront streetcar', who: 'city', city: 2.7, q: 30, p: 0.3, cut: { BK: 0.01, QN: 0.008 }, rides: 0.004, ghg: 0.01,
+    d: 'An 11-mile streetcar from Sunset Park to Astoria, run by the city itself. It needs a full environmental review and Council approval, then six years or more to build.', prec: 'Proposed by Mayor de Blasio in 2016 at about $2.7B and shelved in 2020.' },
+  { id: 'utica', name: 'Utica Avenue subway extension: fund the design', who: 'mta', city: 0.15, q: 12, p: 0.3, study: true, cut: {}, rides: 0, ghg: 0,
+    d: 'Pay for the engineering study of a subway under Utica Avenue in East Flatbush, one of the busiest bus corridors in the city. A study is all that can happen before 2031; construction would take ten years or more.', prec: 'The MTA studied the idea in 2019 and listed it as a long-term need in its 20-year needs assessment.' },
+];
+const TP_BASE = [
+  { name: 'Second Avenue Subway, phase 2 (East Harlem)', d: 'Being built by the MTA: three new stations to 125th Street, about $7.7B. Target opening 2032.' },
+  { name: 'Penn Station Access (Metro-North into the east Bronx)', d: 'Four new stations in Hunts Point, Parkchester, Morris Park and Co-op City, being built by the MTA.' },
+];
+function tpOf(s) { if (!s.tp) s.tp = { st: {}, cut: { MN: 0, BX: 0, BK: 0, QN: 0, SI: 0 }, rides: 0, ghg: 0, cost: 0 }; return s.tp; }
+function tpPropose(s, id) { const T = tpOf(s), x = TPROJ.find(p => p.id === id); if (!x || T.st[id]) return false; T.st[id] = { st: 'asked', t: s.t, left: x.q, slip: 0 }; return true; }
+function tpChance(s, x) {
+  if (s.mode === 'sandbox') return 1;
+  const A = s.al || { gov: 0.6 };
+  return x.who === 'mta' ? Math.min(0.9, x.p * (A.gov / 0.6)) : Math.min(0.9, x.p * (1 + ((s.support || 50) - 50) / 50));
+}
+function tpStep(s, rep, ev, R) {
+  const T = tpOf(s); T.cost = 0;
+  TPROJ.forEach(x => {
+    const P = T.st[x.id]; if (!P) return;
+    if (P.st === 'asked') {
+      const roll = ev ? R() : 0.5;
+      if (roll < tpChance(s, x)) { P.st = 'building'; P.t0 = s.t; rep.notes.push(`${x.name}: ${x.who === 'mta' ? 'the MTA board agreed' : 'approved'}. Work starts.`); }
+      else if (s.t - P.t >= 8) { P.st = 'refused'; rep.notes.push(`${x.name}: ${x.who === 'mta' ? 'the MTA and the Governor would not take it on' : 'the review stalled'}. You can propose it again later.`); }
+    } else if (P.st === 'building') {
+      T.cost += x.city / (x.q / 4);
+      // big projects slip: about one quarter in five adds a quarter (State Comptroller: 64% of city projects late)
+      if (ev && R() < 0.2) P.slip++;
+      P.left--; if (P.left + P.slip <= 0) { P.st = 'open'; rep.events.push({ k: 'good', t: x.study ? x.name.split(':')[0] + ': design finished' : x.name.split(':')[0] + ' opens', d: x.study ? 'The study is done. Building it would be the next mayor\'s decision.' : 'Riders switch from slow buses and cars.' }); }
+    }
+    if (P.st === 'refused' && s.t - P.t >= 8) delete T.st[x.id];
+  });
+  T.cut = { MN: 0, BX: 0, BK: 0, QN: 0, SI: 0 }; T.rides = 0; T.ghg = 0;
+  TPROJ.forEach(x => { const P = T.st[x.id]; if (P && P.st === 'open') { for (const b in x.cut) T.cut[b] += x.cut[b]; T.rides += x.rides; T.ghg += x.ghg; } });
+  // streets law: bus lanes speed buses in the outer boroughs as the miles add up
+  const st = s.pol.streets, perYr = st === 'st2' ? 0.012 : st === 'st1' ? 0.006 : 0;
+  T.streets = Math.min(0.08, (T.streets || 0) + perYr / 4);
+  ['BX', 'BK', 'QN', 'SI'].forEach(b => T.cut[b] += T.streets * (b === 'SI' ? 0.5 : 1));
+  if (s.t === 0) T.streets = 0;
+}
+function tpOpenYear(s, x) { const P = (s.tp || {}).st ? s.tp.st[x.id] : null; if (!P || P.st !== 'building') return null; const q = s.t + P.left + P.slip; return 2027 + Math.floor(q / 4); }
+
+// ---- SNAP: from October 2027 the State must pay part of the benefits, and may pass part to the city ----
+const SNAP0 = { people: 1777892, benefitsB: 5.0, share: 0.15 };
+const SNAP_OPTS = [
+  { id: 'pay', label: 'Pay the city\'s share', d: 'Benefits stay whole. The money comes from the city budget every year.' },
+  { id: 'lobby', label: 'Pay half and lobby Albany', d: 'The city pays half for now; the rest of the benefit is cut. Albany may take the share back in its next budget.' },
+  { id: 'cut', label: 'Let benefits shrink', d: 'The city does not pay. SNAP benefits in the city fall by the unpaid share: more hunger, and less money spent in local shops.' },
+];
+function snapOf(s) { if (!s.snap) s.snap = { pass: null, paid: 0, cutShare: 0, lobby: false, asked: false }; return s.snap; }
+function snapStep(s, rep, ev, R, sandbox) {
+  const N = snapOf(s);
+  // the State budget in spring 2027 decides how much of its new cost it passes to counties and the city
+  if (s.year === 2027 && s.q === 2 && N.pass == null) {
+    const r = ev ? R() : 0.5; N.pass = sandbox ? 0 : r < 0.35 ? 0 : r < 0.8 ? 0.5 : 1;
+    rep.notes.push(N.pass === 0 ? 'SNAP: the State budget covers the new State share of food benefits itself. The city pays nothing.' : `SNAP: the State budget passes ${N.pass === 1 ? 'all' : 'half'} of its new share of food benefits to the counties and the city from October 2027.`);
+  }
+  if (s.year === 2027 && s.q === 4 && N.pass > 0 && !N.asked) {
+    N.asked = true; const amt = SNAP0.benefitsB * SNAP0.share * N.pass;
+    pushDecision(s, { kind: 'snap', id: 'snap', def: 'pay', t: 'SNAP: the city\'s new share', d: `From October 2027 the city must pay about $${amt.toFixed(2)}B a year of food benefits, or New Yorkers on SNAP get less.`, chip: 'Food benefits', why: 'About 1.78 million New Yorkers get SNAP. Decide whether the city pays its new share.', btn: 'Decide on SNAP', dflt: 'If you do not decide, the city pays.', opts: SNAP_OPTS, src: 'snapShare' });
+  }
+  // lobbying: each spring Albany may take the share back
+  if (N.lobby && s.q === 2 && ev && R() < 0.35 * ((s.al ? s.al.gov : 0.6) / 0.6)) { N.lobby = false; N.paid = 0; N.cutShare = 0; N.pass = 0; rep.events.push({ k: 'good', t: 'Albany takes back the SNAP share', d: 'The State budget pays the new share of food benefits itself. Benefits are whole again and the city pays nothing.' }); }
+  return N;
+}
+function snapDecide(s, oid) {
+  const N = snapOf(s), amt = SNAP0.benefitsB * SNAP0.share * (N.pass || 0);
+  if (oid === 'pay') { N.paid = amt; N.cutShare = 0; }
+  else if (oid === 'lobby') { N.paid = amt / 2; N.cutShare = SNAP0.share * N.pass / 2; N.lobby = true; s.support -= 0.5; }
+  else { N.paid = 0; N.cutShare = SNAP0.share * N.pass; s.support -= 1.5; }
+}
+// lost food benefits: share of benefits cut × about 0.1 of food insecurity (assumption: SNAP households are ~70% of the food-insecure)
+function snapInsec(s) { const N = s.snap; return N ? N.cutShare * 0.1 : 0; }
+
+
 // ===== TAXES, WHO PAYS, POLITICS, FINANCE =====
 // City tax revenue FY2027 (NYC Council June 2026 forecast, $B): property 37.32, PIT+PTET 21.35, business corporate 7.43, UBT 1.63, sales 11.60, transfer 3.93, other 6.63
 const TAX0 = { pit: [3.078, 3.762, 3.819, 3.876], mill: 0, prop: [19.843, 12.439, 11.108, 10.848], corp: 8.85, ubt: 4.0, sales: 4.5, rptt: 1.425, commuter: 0, pat: 1 };
@@ -714,7 +834,7 @@ const BLOCS = [
   { id: 'cs', name: 'Common Sense Caucus (moderate Dems + 5 Republicans)', seats: 13, color: 'var(--s2)' },
 ];
 // Council whip assumptions per law option (share of each bloc voting yes at 50% public support). Model judgment, not polling.
-const COUNCIL_TILT = { im2: [0.05, 0.3, 0.85], im1: [1, 0.7, 0.15], lu1: [0.7, 0.6, 0.2], mt1: [1, 0.9, 0.6], mt2: [1, 0.85, 0.4], ad0: [0.05, 0.35, 0.9], ad2: [1, 0.55, 0.1], h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
+const COUNCIL_TILT = { vo1: [0.05, 0.3, 0.75], vo2: [1, 0.7, 0.2], im2: [0.05, 0.3, 0.85], im1: [1, 0.7, 0.15], lu1: [0.7, 0.6, 0.2], mt1: [1, 0.9, 0.6], mt2: [1, 0.85, 0.4], ad0: [0.05, 0.35, 0.9], ad2: [1, 0.55, 0.1], h1: [1, 0.6, 0.1], h3: [0.85, 0.35, 0.05], h4: [0.1, 0, 0], l2: [1, 0.8, 0.3], e1: [1, 0.85, 0.4], e2: [0.8, 0.3, 0], f1: [1, 0.9, 0.5], f2: [1, 0.6, 0.15], f3: [0.6, 0.1, 0], f4: [0.3, 0, 0], m1: [1, 0.8, 0.3], o1: [1, 0.7, 0.2], z1: [1, 0.6, 0.1], z2: [0.25, 0.85, 0.95], z3: [0.85, 0.2, 0], x1: [0.9, 0.35, 0.05], x2: [1, 0.6, 0.15], v1: [1, 0.8, 0.3], v2: [1, 0.55, 0.1], w1: [1, 0.8, 0.3], w2: [0.8, 0.2, 0], w3: [0.15, 0, 0], j1: [1, 0.5, 0.1], j2: [0.6, 0.05, 0], c1: [1, 0.9, 0.4], u1: [1, 0.9, 0.5], p1: [0.7, 0.3, 0.05], p2: [0.7, 0.4, 0.1], p3: [1, 0.8, 0.3], p4: [0.6, 0.5, 0.2], k1: [0.55, 0.35, 0.1], k2: [0.6, 0.75, 0.6], k3: [0.95, 0.4, 0.05], k4: [0.95, 0.6, 0.15], g1: [1, 0.7, 0.2], g2: [0.9, 0.45, 0.05], g3: [0.95, 0.5, 0.05], r1: [0.9, 0.5, 0.1], r2: [0.7, 0.25, 0], r3: [0.2, 0.6, 0.9], cs1: [1, 0.9, 0.6], cs2: [0.2, 0.5, 0.7] };
 LAWS.forEach(l => l.opts.forEach(o => { const t = COUNCIL_TILT[o.id]; if (t) o.council = { prog: t[0], main: t[1], cs: t[2] }; }));
 function lawRadical(o) {
   const e = o.fx || {};
@@ -912,7 +1032,7 @@ function deepPost(s, ctx, rep, ev, R) {
   if (s.cx && s.cx.netIdx0) D.crowd = 0.5 * D.crowd + 0.5 * s.cx.netIdx / s.cx.netIdx0;
   const outer = s.bor.filter(b => b.id !== 'MN').reduce((a, b) => a + b.pubUnits, 0) / Math.max(1, s.bor.reduce((a, b) => a + b.pubUnits, 0));
   let tot = 0, pw = 0;
-  s.bor.forEach(b => { const m = COMMUTE0[b.id] * (1 + 0.35 * Math.max(0, D.crowd - 1)) * (1 - Math.min(0.15, D.transitCap * 0.5)) * (b.id !== 'MN' ? 1 + Math.max(0, outer - 0.8) * 0.02 : 1); D.commute[b.id] = m; tot += m * b.pop; pw += b.pop; });
+  s.bor.forEach(b => { const m = COMMUTE0[b.id] * (1 - (s.tp && s.tp.cut ? s.tp.cut[b.id] || 0 : 0) - (b.id === 'SI' || b.id === 'QN' || b.id === 'BK' ? progRamp(s, 'ferry') * 0.02 : 0)) * (1 + 0.35 * Math.max(0, D.crowd - 1)) * (1 - Math.min(0.15, D.transitCap * 0.5)) * (b.id !== 'MN' ? 1 + Math.max(0, outer - 0.8) * 0.02 : 1); D.commute[b.id] = m; tot += m * b.pop; pw += b.pop; });
   D.commuteAvg = tot / pw;
   // protest pressure (0–100): queues, rents, commutes, unemployment, cuts, phantom output
   const pT = Math.max(0, D.queueMin * 0.6 + Math.max(0, H.rentG - 4) * 6 + Math.max(0, D.commuteAvg - 41.2) * 2 + Math.max(0, unemp - 5.5) * 6 + (s.b.savings || 0) * 4 + Math.max(0, 85 - D.quality) * 0.5 + (D.scandal > 0 ? 10 : 0));
@@ -947,7 +1067,10 @@ function emissions(s, fx, C, rep, ev, R, E, divert) {
   const effAdd = (C.eff || 0) / 4 * 0.008;
   CB.elec = Math.min(0.95, CB.elec + (0.006 + (fx.elec || 0)) / 4 + effAdd + (s.h.done || 0) / s.h.units * 0.9);
   // electric vehicles: market trend plus the city fleet
-  CB.ev = Math.min(0.9, CB.ev + (0.012 + (C.fleet || 0) * 0.006) / 4);
+  CB.ev = Math.min(0.9, CB.ev + (0.012 + (C.fleet || 0) * 0.006 + progRamp(s, 'evc') * 0.01) / 4);
+  // NYCHA heat pumps: each $1B ≈ 25,000 apartments (≈0.66% of the city's homes) switch from gas and oil
+  CB.elec = Math.min(0.95, CB.elec + (C.nychahp || 0) / 4 * 25000 / 3799438 * 0.9);
+  CB.city = Math.min(2.5, (CB.city || 0) + (C.citybldg || 0) / 4 * 0.15);
   // car traffic: people and jobs, minus transit shift; crowded trains push people into cars
   const jobs = (s.lab.lf - s.lab.unemployed) / (4270000 * 0.952);
   const crowd = s.d ? s.d.crowd : 1;
@@ -957,9 +1080,9 @@ function emissions(s, fx, C, rep, ev, R, E, divert) {
   const load = (E.gwh / 50000) * (1 + (CB.elec - 0.10) * 0.45);
   const cold = (s.q === 1 && ev && R() < 0.3) ? 1.06 : 1;
   CB.bElec = 12.25 * grid * load;
-  CB.bFuel = 21.07 * (1 - (CB.elec - 0.10) / 0.9) * Math.max(0.35, 1 - E.eff / 7000) * (s.h.units / 3799438) * cold;
+  CB.bFuel = Math.max(1, 21.07 * (1 - (CB.elec - 0.10) / 0.9) * Math.max(0.35, 1 - E.eff / 7000) * (s.h.units / 3799438) * cold - (CB.city || 0));
   CB.trans = 13.72 * CB.carKm * (1 - CB.ev) / 0.97 * Math.pow(0.995, yr) + 0.5 * (1 - Math.min(1, (C.fleet || 0) * yr * 0.15));
-  CB.trans -= 0.5;
+  CB.trans -= 0.5 + (s.tp ? s.tp.ghg : 0) + (progRamp(s, 'ferry') * -0.05);
   CB.waste = 1.96 * (1 - (divert - 18.8) / 80);
   if (cold > 1) rep.notes.push('A cold winter: buildings burned more gas and oil this quarter.');
   const total = CB.bElec + CB.bFuel + CB.trans + CB.waste;
@@ -1526,6 +1649,7 @@ function step(s, o = {}) {
   const { fx, flags } = fxAll(s);
   alStep(s, rep, ev, R, s.mode === 'sandbox');
   mtaStep(s, fx, rep, ev, R, s.mode === 'sandbox');
+  const suppOpened = progStep(s, 1); tpStep(s, rep, ev, R);
   { const ic = iceStep(s, rep, ev, R, s.mode === 'sandbox'); fx.costMult *= ic.cost; fx.privBuild *= ic.build; }
   const P = s.plan;
   const sandbox = s.mode === 'sandbox';
@@ -1533,6 +1657,7 @@ function step(s, o = {}) {
   sitesStep(s, rep, ev, R);
   const seaExp = seaStep(s);
   const C = (s.b.fcb && !sandbox) ? Object.fromEntries(Object.keys(P.cap).map(k => [k, 0])) : P.cap;
+  s.huntsDone = (s.huntsDone || 0) + (C.hunts || 0) / 4;
 
   // --- Albany & courts ---
   // Albany is in session January–June; the State budget is due April 1, so most deals land in Q2.
@@ -1718,10 +1843,12 @@ function step(s, o = {}) {
   const ppT = 0.25 * A.passThrough * (s.tax.prop[1] / TAX0.prop[1] - 1);
   H.rentIdx *= (1 + ppT) / (1 + (H.propPass || 0)); H.rentPolicy -= (ppT - (H.propPass || 0)) * 100; H.propPass = ppT;
   const homelessUnits = pubDone * P.homeless / 100 + Math.min(H.social * 0.002, 2000);
-  const inflow = 13000 * (1 + (rentG - 3) * 0.06) * (1 + (s.f.insec - 0.146)) + (s.migrants || 0) + ((s.js ? s.js.evict : 18000) - 18000) / 4 * 0.6;
-  const outflow = 12600 + homelessUnits * 2.4 + (flags.acquire || flags.seize ? 300 : 0);
-  H.shelter = Math.max(5000, H.shelter + (inflow - outflow) * exec() * 0.5);
-  H.street = Math.max(300, H.street * (1 + (inflow - outflow) / 400000));
+  const inflow = Math.max(6000, 13000 * (1 + (rentG - 3) * 0.06) * (1 + (s.f.insec - 0.146)) + (s.migrants || 0) + ((s.js ? s.js.evict : 18000) - 18000) / 4 * 0.6 + (fx.shIn || 0) * Math.min(1, (s.t + 1) / 4) - progRamp(s, 'prevhb') * 20000 / 4);
+  const outflow = 12600 + homelessUnits * 2.4 + (flags.acquire || flags.seize ? 300 : 0) + (fx.shOut || 0) * Math.min(1, (s.t + 1) / 4);
+  H.shelter = Math.max(5000, H.shelter + (inflow - outflow) * exec() * 0.5 - suppOpened * 0.5);
+  // street homelessness: shelter pressure, minus low-barrier beds and supportive apartments (half go to people from the street)
+  const PG = s.pg || { beds: 0 }; const bedsGain = PG.beds - (PG.bedsPrev || 0); PG.bedsPrev = PG.beds;
+  H.street = Math.max(300, H.street * (1 + (inflow - outflow) / 400000) - bedsGain * 0.6 - suppOpened * 0.5);
   s.migrants = 0;
 
   // --- food ---
@@ -1731,7 +1858,10 @@ function step(s, o = {}) {
   if (storesCap > 0) {
     const want = storesCap === 5 ? Math.max(0, 5 - F.stores - F.storePipe.length) : (C.stores / 4) * 1e9 / 30e6 * eff;
     const n = Math.floor(want + ((want % 1) > (ev ? R() : 0.5) ? 1 : 0));
-    for (let i = 0; i < n; i++) { F.storePipe.push({ q: s.t + 6 + fx.lag, b: pickBorough(s, R) }); storeCost += 0.03; }
+    // the real pilot: first store late 2027 (Bronx), La Marqueta 2029, the rest by early 2030
+    const PILOT = [[3, 'BX'], [9, 'MN'], [11, 'BK'], [11, 'QN'], [12, 'SI']];
+    const pilot = storesCap === 5 && s.k.pol0 && s.k.pol0.food === 'f1' && F.stores + F.storePipe.length < 5 && s.t < 3;
+    for (let i = 0; i < n; i++) { const k = F.stores + F.storePipe.length; const pq = pilot && PILOT[k] ? PILOT[k] : null; F.storePipe.push({ q: pq ? Math.max(s.t + 1, pq[0]) + fx.lag : s.t + 6 + fx.lag, b: pq ? pq[1] : pickBorough(s, R) }); storeCost += 0.03; }
   }
   F.storePipe = F.storePipe.filter(x => { if (x.q <= s.t + 1) { F.stores++; s.bor.find(b => b.id === x.b).stores++; return false; } return true; });
   const storeOps = F.stores * 0.004;
@@ -1742,7 +1872,7 @@ function step(s, o = {}) {
   F.shortage = Math.max(0, 1 - supply) * exec();
   F.black = Math.max(0, F.black * 0.8 + fx.black * 0.5 + F.shortage * 30);
   const povF = cityPov(s) / (s.k.pov0 || 18.2);
-  let insT = 0.146 * povF * (1 + (H.rentIdx / 100 - 1) * 0.5) * (1 + fx.foodPrice) - covered * 0.146 * 0.35 + F.shortage * 0.8 + (s.snapCut || 0);
+  let insT = 0.146 * povF * (1 + (H.rentIdx / 100 - 1) * 0.5) * (1 + fx.foodPrice) - covered * 0.146 * 0.35 + F.shortage * 0.8 + (s.snapCut || 0) + snapInsec(s) - progRamp(s, 'efood') * 0.025;
   if (flags.ration) insT = Math.min(insT, 0.03 + F.shortage * 0.5);
   F.insec = Math.max(0.01, F.insec + (insT - F.insec) * 0.35);
 
@@ -1831,7 +1961,7 @@ function step(s, o = {}) {
   B.baseExp *= Math.pow(1 + A.expGrowth + 0.48 * (wage - 3) / 100 + (F0.inflation || 0), 0.25);
   const shelterCost = (H.shelter - 85600) * 70000 / 1e9;
   const careOps = CC.newSeats * A.seatOp / 1e9 * (staffed);
-  const prog = fx.op + jgCost + trainCost * 4 + storeOps + careOps - wasteSave + dealCost(s) + budCost(s) - (s.hr ? s.hr.save || 0 : 0);
+  const prog = fx.op + jgCost + trainCost * 4 + storeOps + careOps - wasteSave + dealCost(s) + budCost(s) - (s.hr ? s.hr.save || 0 : 0) + progCost(s) + (s.tp ? s.tp.cost : 0) + (s.snap ? s.snap.paid : 0);
   const capTotal = Object.keys(C).reduce((a, k) => a + (k === 'water' ? 0 : k === 'stores' ? 0 : k === 'acq' && !flags.acquire ? 0 : k === 'build' ? C[k] * buildUse : C[k]), 0) / 4 + (s.ld.investDue > 0 ? Math.min(s.ld.investDue, 0.25) : 0) + storeCost + (s.pol.energy === 'e2' && E.conEdQ === 1 ? 60 : 0) + (s.pol.method === 'p2' && s.methodQ === 1 ? 1.5 : 0);
   let bonds = capTotal * P.bond / 100; let payGo = capTotal - bonds;
   if (s.b.fcb && !sandbox && P.cap && Object.values(P.cap).some(v => v > 0)) rep.notes.push('Financial Control Board: new capital spending is frozen until the budget balances.');
@@ -1894,11 +2024,12 @@ function step(s, o = {}) {
   if (s.q === 2) rgbVote(s, rep, ev, R, sandbox);
   if (s.q === 4 && !sandbox && B.savings + Math.max(0, B.draw) > 0.3) rep.notes.push(`November financial plan: the city is still closing a gap of $${(B.savings + Math.max(0, B.draw)).toFixed(1)}B a year with cuts${B.draw > 0 ? ' and reserves' : ''}.`);
   fedStep(s, rep, ev, R, sandbox);
+  snapStep(s, rep, ev, R, sandbox);
   sbStep(s, L.unemployed / L.lf);
   // --- climate: heat and floods ---
   const CL = s.clim;
   CL.protect = Math.min(1, CL.protect + C.coast / 4 * effK / 15);
-  CL.cool = Math.min(1, CL.cool + C.cool / 4 * effK / 2.5);
+  CL.cool = Math.min(1, CL.cool + C.cool / 4 * effK / 2.5 + (C.nychahp || 0) / 4 * effK / 8);
   CL.heat = 500 * Math.pow(1.01, s.t / 4) * (1 - CL.cool * 0.4) * (E.blackout ? 1.3 : 1) * (1 - (s.hl.life - 82.9) * 0.02);
   // --- region: firms and jobs moving to NJ, Long Island, Connecticut ---
   const finJobs = L.sectors.fin + L.sectors.info + L.sectors.prof;
@@ -1936,7 +2067,7 @@ function step(s, o = {}) {
   if (ev && !sandbox) {
     const r = R(); const sv = A.storm;
     if (r < 0.07) { s.ec.top *= 1 - 0.04 * sv; L.sectors.fin *= 1 - 0.015 * sv; rep.events.push({ k: 'bad', t: 'Wall Street downturn', d: 'Securities profits slump. Income tax receipts from top earners fall; finance trims jobs.' }); }
-    else if (r < 0.12 && s.q >= 3) { H.costIdx *= 1 + 0.01 * sv; s.f.priv *= 1 - 0.03 * sv; W.cond -= 2 * sv; rep.events.push({ k: 'bad', t: 'Coastal storm', d: 'A tropical storm floods parts of the waterfront and strains sewers. About a third of the Hunts Point food market sits in the 100-year floodplain; supply is disrupted.' }); }
+    else if (r < 0.12 && s.q >= 3) { H.costIdx *= 1 + 0.01 * sv; s.f.priv *= 1 - 0.03 * sv * (1 - Math.min(0.7, (s.huntsDone || 0) / 1.2)); W.cond -= 2 * sv; rep.events.push({ k: 'bad', t: 'Coastal storm', d: 'A tropical storm floods parts of the waterfront and strains sewers. About a third of the Hunts Point food market sits in the 100-year floodplain; supply is disrupted.' }); }
     else if (r < 0.18) { s.fedCut = Math.min(0.3, (s.fedCut || 0) + 0.08 * sv); s.snapCut = Math.min(0.03, (s.snapCut || 0) + 0.01 * sv); rep.events.push({ k: 'bad', t: 'Federal funding cut', d: 'Washington trims grants and shifts SNAP costs to states. Federal aid to the city drops about 8%.' }); }
     else if (r < 0.23) { s.migrants = 6000 * sv; rep.events.push({ k: 'warn', t: 'New arrivals', d: 'A new wave of asylum seekers arrives; the right-to-shelter consent decree requires the city to house them.' }); }
     else if (r < 0.27) { H.costIdx *= 1 + 0.015 * sv; rep.events.push({ k: 'warn', t: 'Tariffs raise material prices', d: 'Steel and lumber prices rise; construction costs up about 1.5%.' }); }
@@ -1981,6 +2112,7 @@ function snapshotKPIs(s) {
   return {
     t: s.t, label: qLabel(s), pop: s.pop, offVac: s.of ? s.of.vac : 11.1, fear: s.ice ? s.ice.fear * 100 : 60, fare: s.mta ? s.mta.fare : 3, vote: voteShare(s), supMN: s.op ? borSupport(s, 'MN') : 53, supBK: s.op ? borSupport(s, 'BK') : 58, supQN: s.op ? borSupport(s, 'QN') : 48, supBX: s.op ? borSupport(s, 'BX') : 51, supSI: s.op ? borSupport(s, 'SI') : 28, offVal: s.of ? s.of.val * 100 : 100, shopVac: s.sb ? s.sb.city : 11.32, fedHeld: s.fed ? s.fed.held : 0, cityVac: s.hr ? (s.hr.vac ?? 0.051) * 100 : 5.1, filled: s.hr ? s.hr.filled : 291717, shortage: s.h.shortage, vacancy: s.h.vacancy, rent: s.h.rentIdx, shelter: s.h.shelter, street: s.h.street,
     done: s.h.done * 4, pubDone: s.h.pubDone * 4, nycha: s.h.nychaCond, social: s.h.social,
+    supp: s.pg ? s.pg.suppDone : 0, beds: s.pg ? s.pg.beds : 0, ferry: s.pg ? s.pg.ferry : 7.6, snapPaid: s.snap ? s.snap.paid : 0,
     insec: s.f.insec * 100, stores: s.f.stores, foodShort: s.f.shortage * 100, black: s.f.black,
     margin: s.e.margin ?? (s.e.firm - s.e.peak), peak: s.e.peak, firm: s.e.firm, ghg: s.e.ghg, clean: (s.e.cleanShare || 0) * 100, price: s.e.price,
     unemp: s.lab.unemployed / s.lab.lf * 100, jg: s.lab.jg, gcp: s.ec.gcp, top: s.ec.top, climate: s.ec.climate, exports: s.ec.exportsB, imports: s.ec.importsB,
@@ -2117,4 +2249,4 @@ function balances(s) {
 
 function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US'); }
 
-if (typeof module !== 'undefined') module.exports = { OP_BASE, OPGf, opOf, opStep, groupShare, borSupport, blocShift, voteShare0, AL_P, alOf, alParts, alChance, alDecide, alBlocked, mtaOf, iceOf, newsOf, voteShare, pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };
+if (typeof module !== 'undefined') module.exports = { PROGRAMS, progOf, progAmt, progCost, progRamp, progStep, TPROJ, TP_BASE, tpOf, tpPropose, tpChance, tpStep, tpOpenYear, SNAP0, SNAP_OPTS, snapOf, snapStep, snapDecide, snapInsec, OP_BASE, OPGf, opOf, opStep, groupShare, borSupport, blocShift, voteShare0, AL_P, alOf, alParts, alChance, alDecide, alBlocked, mtaOf, iceOf, newsOf, voteShare, pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };

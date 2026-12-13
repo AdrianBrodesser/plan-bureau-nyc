@@ -62,6 +62,19 @@ run('ambitious', s => { Object.assign(s.pol, { housing: 'h3', energy: 'e1', care
 }
 const mc = M.monteCarlo(M.newGame(), 10);
 check('monte carlo', mc.ends.length === 10);
+// round 3: food, transit projects, programs
+{ const s = M.newGame({ seed: 5 }); s.mode = 'real';
+  check('grocery pilot in force at start', s.pol.food === 'f1');
+  let opened = null, snapAsked = false;
+  for (let i = 0; i < 6; i++) { M.step(s, { events: true }); if (s.f.stores > 0 && opened == null) opened = s.year * 10 + s.q; while (s.decision) { if (s.decision.kind === 'snap') snapAsked = true; M.applyDecision(s, s.decision.id, s.decision.def || 'r3'); } }
+  check('first city store opens by Q1 2028', opened != null && opened <= 20281);
+  check('SNAP pass-through decided in 2027', s.snap.pass != null);
+  check('SNAP decision asked when the State passes costs on', s.snap.pass === 0 || snapAsked);
+  check('programs cost money', (() => { const a = M.newGame({ seed: 5 }); a.plan.prog = { beds: 0.2 }; M.step(a, { events: false }); const b = M.newGame({ seed: 5 }); M.step(b, { events: false }); return a.b.expParts['New programs (laws, care, training)'] > b.b.expParts['New programs (laws, care, training)'] + 0.15; })());
+  const t = M.newGame({ seed: 5 }); t.mode = 'sandbox'; M.tpPropose(t, 'sbs'); for (let i = 0; i < 12; i++) M.step(t, { events: false });
+  check('bus routes open in sandbox within 3 years', t.tp.st.sbs.st === 'open');
+  check('project cannot be proposed twice', M.tpPropose(t, 'sbs') === false);
+}
 console.log('live data generated', M.LIVE.generated, 'unemployment start', M.U0());
 if (fail) { console.error(fail + ' checks failed'); process.exit(1); }
 console.log('all model checks passed');

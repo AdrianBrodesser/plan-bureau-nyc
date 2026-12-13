@@ -1,6 +1,57 @@
 [
  {
   "added": "2026-12-13",
+  "real": "From June 2026 new federal work requirements cut New Yorkers off SNAP, and from October 2027 the State must pay part of SNAP benefits for the first time, up to 15% because of New York's high error rate. The FY2027 city budget raised emergency food funding to about $80M.",
+  "game": "A Food section on Services. In spring 2027 the State decides how much of the new SNAP cost it passes to the city; if it does, you decide whether the city pays, lobbies or lets benefits shrink. You can also fund emergency food and flood-proof the Hunts Point market.",
+  "src": [
+   "snapShare",
+   "snapNyc",
+   "snapKeep",
+   "cfc",
+   "hunts12"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The city-owned grocery pilot (NYC Groceries) will pick a private operator by spring 2027. The first store opens in late 2027 and the East Harlem store at La Marqueta in 2029.",
+  "game": "The five-store pilot is in force at the start and opens on the real timetable: one store late 2027, La Marqueta in 2029, the rest by early 2030.",
+  "src": [
+   "grocery",
+   "groceryOp"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "In June 2026 the Council and Mayor Mamdani settled the lawsuit over the 2023 voucher laws: a new HPD voucher program with cost caps, $300M over two years, for up to 30,000 more people.",
+  "game": "A new law, Rental vouchers, starts at the 2026 deal. You can go back to the old rules or carry out the full 2023 laws. New yearly programs fund eviction prevention, supportive housing and low-barrier beds; each moves the shelter and street counts.",
+  "src": [
+   "cityfheps",
+   "cityfhepsCost",
+   "shelterCensus"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "The city built 20.8 miles of protected bus lanes and 18.2 miles of protected bike lanes in 2025, short of the 30 and 50 the 2019 Streets Plan law requires. The MTA's Interborough Express is in environmental review with half of its $5.5B cost funded.",
+  "game": "A new law, Bus lanes and bike lanes, and a New lines and routes panel on Services: propose bus rapid transit routes, help pay for the Interborough Express, a waterfront streetcar or a Utica Avenue subway study. The MTA and the Governor decide most of them, and rail lines open after 2031. NYC Ferry service can be funded too.",
+  "src": [
+   "streetsPlan",
+   "ibx",
+   "ibxCost",
+   "ferry"
+  ]
+ },
+ {
+  "added": "2026-12-13",
+  "real": "In the first year of Local Law 97, 95% of large buildings that reported met their emissions limits.",
+  "game": "New energy levers the mayor controls: heat pumps for NYCHA (which also cool apartments in heat waves), heat pumps and solar on city buildings, and curbside chargers. A table on the Climate page lists every energy lever and its setting.",
+  "src": [
+   "ll97yr1",
+   "nyisoJ"
+  ]
+ },
+ {
+  "added": "2026-12-13",
   "real": "Kathy Hochul won a second full term as Governor in November 2026. After Senate Majority Leader Andrea Stewart-Cousins died, Senate Democrats chose Shelley Mayer to lead the chamber; Carl Heastie remains Assembly Speaker.",
   "game": "Albany is now two players. Requests need both the Legislature and the Governor; the Governor can put a request in her January budget, or offer a trade if she won't sign. The Legislature is elected in November 2028 and the Governor in November 2030.",
   "src": [

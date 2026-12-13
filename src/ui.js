@@ -297,6 +297,7 @@ CDG.forEach(f => { f.b = BORO_OF[f.id[0]]; f.num = +f.id.slice(1); f.jia = !CDD[
 const CDS = CDG.filter(f => !f.jia);
 const boroName = id => BOROUGHS.find(x => x.id === id).name;
 const cdName = f => `${boroName(f.b)} CD ${f.num}`;
+const cdNameId = id => { const f = CDS.find(x => x.id === id); return f ? cdName(f) : cdLabel(id); };
 const JIA_NAMES = { 164: 'Central Park', 226: 'Van Cortlandt Park', 227: 'Bronx Park', 228: 'Pelham Bay Park', 355: 'Prospect Park', 356: 'Brooklyn Gateway parks', 480: 'LaGuardia Airport', 481: 'Flushing Meadows–Corona Park', 482: 'Forest Park', 483: 'JFK Airport', 484: 'Jamaica Bay & Rockaway parks', 595: 'Staten Island Greenbelt & parks' };
 // borough-weighted baselines so the 2014–18 district pattern can be scaled to the simulated borough level
 const CD_BASE = {}; ['MN', 'BX', 'BK', 'QN', 'SI'].forEach(b => { const fs = CDS.filter(f => f.b === b); const P = fs.reduce((a, f) => a + CDD[f.id].pop, 0); CD_BASE[b] = { pov: fs.reduce((a, f) => a + CDD[f.id].pov * CDD[f.id].pop, 0) / P, unemp: fs.reduce((a, f) => a + CDD[f.id].unemp * CDD[f.id].pop, 0) / P, need: fs.reduce((a, f) => a + CDD[f.id].pop * CDD[f.id].burd, 0), poor: fs.reduce((a, f) => a + CDD[f.id].pop * CDD[f.id].pov, 0) }; });
@@ -481,7 +482,7 @@ function optCard(l, o) {
   if (S.mode === 'real' && o.id !== l.opts[0].id && !e.albany && !on && !o.rgb && !o.mayor) { const v = councilVote(S, o); tags.push(`<span class="tag ${v.pass ? 'good' : 'red'}">Council ${v.yes}–${v.no}</span>`); if (!v.pass && v.short <= DEAL_MAX) tags.push(`<span class="tag warn">Deal: ${v.short} vote${v.short > 1 ? 's' : ''}, $${Math.round(v.short * dealPer(o) * 1000)}M/yr</span>`); }
   return `<div class="opt ${on ? 'on' : ''} ${pend ? 'pend' : ''}" role="button" tabindex="0" data-l="${l.id}" data-o="${o.id}" aria-pressed="${on}"><span class="n">${esc(o.name)} ${qm('opt.' + l.id + '.' + o.id, o.name)}</span><span class="ds">${esc(o.desc)}</span>${o.prec ? `<span class="pr">${esc(o.prec)}</span>` : ''}<span>${tags.join('')}</span></div>`;
 }
-function lawRefresh() { if (tab === 'decide') { decideView(); addNum(); } else { lawsView(); addExtras(); } }
+function lawRefresh() { if (tab === 'decide') { decideView(); addNum(); } else { lawsView(); addExtras(); autoHelp($('#v-laws')); } }
 function chooseLaw(lid, oid) {
   const l = LAWS.find(x => x.id === lid), o = l.opts.find(x => x.id === oid);
   if (S.pol[lid] === oid) { delete S.pending[lid]; changed(); lawRefresh(); return; }
@@ -601,7 +602,7 @@ function runSolver() {
   setTimeout(tick, 30);
 }
 function slider(g, id, name, v, max, step, f, note, off, min = 0) {
-  const ft = g === 'safe' ? (id === 'police' ? 'sbn' : 'bn') : g === 'cap' || id === 'audit' ? 'bn' : g === 'rule' ? 'pc' : 'n';
+  const ft = g === 'safe' ? (id === 'police' ? 'sbn' : 'bn') : g === 'cap' || g === 'prog' || g === 'pgi' || id === 'audit' ? 'bn' : g === 'rule' ? 'pc' : 'n';
   return `<div class="sl ${off ? 'off' : ''}"><span class="slh"><label for="${g}-${id}">${esc(name)}</label>${qm(g + '.' + id, name)}</span><output>${esc(f(v))}</output><input type="range" id="${g}-${id}" data-f="${ft}" min="${min}" max="${max}" step="${step}" value="${v}" ${off ? 'disabled' : ''}><span class="note">${esc(note || '')}</span></div>`;
 }
 let dT = null; function debounce(fn, ms) { clearTimeout(dT); dT = setTimeout(fn, ms); }
@@ -765,7 +766,7 @@ function trendsView() {
     <div class="grid g3">
       <div class="card"><h3>${esc(HIST.population.label)}</h3><div class="fig sm" id="hPop"></div><p class="note">${esc(HIST.population.src)}. The 1970s fiscal crisis cost the city 800,000 residents.</p></div>
       <div class="card"><h3>${esc(HIST.completions.label)}</h3>${hbars(HIST.completions.rows, 'var(--s1)', v => n0(v))}<p class="note">${esc(HIST.completions.src)}. Completions peaked after the 421-a tax break expired in 2022, but permits fell: the pipeline is thinning.</p></div>
-      <div class="card"><h3>Energy: the grid is already tight</h3>${hbars([['Zone J peak (MW)', 11005], ['Projected 2030 shortfall (MW)', -99], ['Offshore wind planned into Zone J (MW)', 816]], 'var(--s4)', v => n0(v))}<p class="note">NYISO 2025–26. NYC uses ≈50,000 GWh a year.</p></div>
+      <div class="card"><h3>Energy: the grid is already tight <button type="button" class="qm" data-help="g:zonej" aria-label="What does this mean?">?</button></h3>${hbars([['Highest power use on a hot day (MW)', 11005], ['Extra capacity the city still needs by 2030 (MW)', 1130], ['Offshore wind planned for the city (MW)', 816]], 'var(--s4)', v => n0(v))}<p class="note">The grid operator (NYISO) finds the city short of power on the hottest days through 2030 unless planned projects arrive, such as the Champlain Hudson cable from Québec. NYC uses ≈50,000 GWh a year. Sources: NYISO 2025 Q3 reliability study and market monitor.</p></div>
     </div>`;
   $$('#v-trends select').forEach(sel => sel.onchange = () => { trSel[+sel.dataset.i] = sel.value; trendsView(); });
   trSel.forEach((k, i) => { const d = KP[k]; lineChart($('#tr' + i), [{ name: d.name, color: 'var(--ink)', pts: series(k) }, { name: 'projection', color: 'var(--red)', pts: pseries(k), dash: true, dot: false }], { yf: v => d.f(v), goal: d.goal ? d.goal(S) : null }); });
@@ -874,10 +875,10 @@ const GUIDE_PAGES = {
   plan: 'Invest and train, and check that homes, builders, power and money add up. Red rows are shortfalls.',
   economy: 'Offices, storefronts, firms and commuters, plus what happens inside the plan: queues, hoarding, black markets and graft.',
   map: 'The 59 community districts. Compare neighbourhoods and set where new public homes go first.',
-  labor: 'Schools and class sizes, child and elder care, city hiring, workers by sector, migration and an ageing population.',
-  services: 'Water, waste, power, the subway, roads and hospitals: the systems that must keep working.',
+  labor: 'Homelessness and the safety net, schools and class sizes, child and elder care, city hiring, migration and an ageing population.',
+  services: 'Water, waste, power, the subway, new lines, roads, food and hospitals: the systems that must keep working.',
   justice: 'Shootings, murders, jails, overdoses and evictions, with the evidence behind each lever.',
-  climate: 'Emissions against the 1.5 °C path, heat deaths, flood protection and sea level rise.',
+  climate: 'Emissions against the 1.5 °C path, what the city can do about energy, heat deaths, flood protection and sea level rise.',
   politics: 'Council blocs, Albany, Washington, unions, protest and public support, and the tools to shape the Council.',
   budget: 'Where the money comes from and where it goes, the credit rating and the yearly budget calendar. Four deficit quarters hand the budget to the State.',
   scenarios: 'Save versions of your plan and compare them across 40 possible futures.',
@@ -1140,6 +1141,7 @@ function decChanges() {
   CAPITAL.forEach(c => { const a = B.plan.cap[c.id] || 0, b = S.plan.cap[c.id] || 0; if (Math.abs(a - b) > 1e-6) out.push({ s: 'cap', a: 'dx-cap-' + c.id, t: c.name, d: `${bn(a)} → ${bn(b)} a year` }); });
   TRAIN.forEach(t => { const a = B.plan.train[t.id] || 0, b = S.plan.train[t.id] || 0; if (Math.abs(a - b) > 0.5) out.push({ s: 'train', a: 'dx-train-' + t.id, t: t.name, d: `${n0(a)} → ${n0(b)} seats` }); });
   DRULES.forEach(r => { const a = B.plan[r[0]] ?? 0, b = S.plan[r[0]] ?? 0; if (Math.abs(a - b) > 1e-6) out.push({ s: 'rule', a: 'dx-rule-' + r[0], t: r[1], d: `${r[4](a)} → ${r[4](b)}` }); });
+  PROGRAMS.forEach(p => { const a = (B.plan.prog || {})[p.id] || 0, b = (S.plan.prog || {})[p.id] || 0; if (Math.abs(a - b) > 1e-6) out.push({ s: 'prog', a: 'dx-prog-' + p.id, t: p.name, d: `${bn(a)} → ${bn(b)} a year` }); });
   DSAFE.forEach(r => { const a = B.plan[r[0]] || 0, b = S.plan[r[0]] || 0; if (Math.abs(a - b) > 1e-6) out.push({ s: 'safe', a: 'dx-safe-' + r[0], t: r[1], d: `${r[5](a)} → ${r[5](b)}` }); });
   if (S.ld && B.ld) SITES.forEach(x => { const a = B.ld[x.id], b = S.ld.sites[x.id].st; if (a && a !== b && (b === 'review' || b === 'appeal')) out.push({ s: 'site', a: 'dx-sites', t: x.name, d: b === 'appeal' ? 'sent to the Appeals Board' : 'proposed for review' }); });
   S.bor.forEach((x, i) => { const a = B.w[i]; if (a != null && Math.abs(a - x.w) > 1e-6) out.push({ s: 'bor', a: 'dx-bor', t: BOROUGHS[i].name + ' priority', d: `${a.toFixed(1)}× → ${x.w.toFixed(1)}×` }); });
@@ -1153,9 +1155,10 @@ const LEV = {
   rule: id => [`dx-rule-${id}`, DRULES.find(r => r[0] === id)[1]],
   safe: id => [`dx-safe-${id}`, DSAFE.find(r => r[0] === id)[1]],
   tax: () => ['dx-tax', 'Taxes'],
+  prog: id => [`dx-prog-${id}`, PROGRAMS.find(p => p.id === id).name],
 };
 const BAL_FIX = { homes: [['cap', 'build'], ['law', 'housing']], crew: [['train', 'constr']], food: [['law', 'food']], access: [['cap', 'stores'], ['law', 'food']], peak: [['cap', 'storage'], ['cap', 'eff'], ['cap', 'wind']], energy: [['cap', 'wind'], ['cap', 'solar']], water: [['cap', 'water']], care: [['cap', 'care'], ['train', 'ece']], aides: [['train', 'aide']], nurses: [['train', 'nurse'], ['train', 'doc']], teachers: [['train', 'teach']], seats: [['cap', 'cuny']], agency: [['train', 'plan'], ['rule', 'audit']], capital: [['rule', 'bond'], ['tax']], budget: [['tax'], ['rule', 'bond']], trade: [] };
-const GOAL_FIX = { shortage: [['cap', 'build'], ['law', 'housing'], ['law', 'land']], shelter: [['rule', 'homeless'], ['cap', 'build']], insec: [['law', 'food'], ['cap', 'stores']], margin: [['cap', 'storage'], ['cap', 'eff'], ['cap', 'wind']], ghg: [['cap', 'eff'], ['law', 'carbon'], ['cap', 'wind'], ['cap', 'fleet']], unemp: [['law', 'labor'], ['train', 'constr']], life: [['law', 'health'], ['train', 'nurse'], ['cap', 'cool']], care: [['law', 'care'], ['cap', 'care'], ['train', 'ece']], support: [['law', 'transit'], ['law', 'housing']], deficit: [['tax'], ['rule', 'bond']] };
+const GOAL_FIX = { shortage: [['cap', 'build'], ['law', 'housing'], ['law', 'land']], shelter: [['law', 'vouchers'], ['prog', 'prevhb'], ['rule', 'homeless'], ['cap', 'build']], insec: [['law', 'food'], ['prog', 'efood'], ['cap', 'stores']], margin: [['cap', 'storage'], ['cap', 'eff'], ['cap', 'wind']], ghg: [['cap', 'eff'], ['law', 'carbon'], ['cap', 'wind'], ['cap', 'fleet']], unemp: [['law', 'labor'], ['train', 'constr']], life: [['law', 'health'], ['train', 'nurse'], ['cap', 'cool']], care: [['law', 'care'], ['cap', 'care'], ['train', 'ece']], support: [['law', 'transit'], ['law', 'housing']], deficit: [['tax'], ['rule', 'bond']] };
 const levLinks = arr => arr.map(([k, id]) => { const [a, n] = LEV[k](id); return `<a class="lk" href="#${a}">${esc(n)}</a>`; }).join(', ');
 function decAttention() {
   const it = [];
@@ -1210,7 +1213,7 @@ function decideView() {
       <section class="datt"><h2>Needs your attention</h2>${att.length ? (() => { const li = a => `<li class="a-${a.k}"><b>${esc(a.t)}</b><span>${a.d}</span>${a.btn ? `<button class="btn go" id="${a.btn[0]}">${esc(a.btn[1])}</button>` : ''}</li>`; return `<ul class="att">${att.slice(0, 5).map(li).join('')}</ul>${att.length > 5 ? `<details class="more"><summary>${att.length - 5} more</summary><ul class="att">${att.slice(5).map(li).join('')}</ul></details>` : ''}`; })() : '<p class="note">Nothing urgent. Every balance holds and every target is on track.</p>'}</section>
       <section class="dside" id="dSide">${decSideHTML()}</section>
     </div>
-    <nav class="dnav" aria-label="Decision groups"><a href="#dx-laws">Laws ${cnt('law') ? '<b>' + cnt('law') + '</b>' : ''}</a><a href="#dx-tax">Taxes ${cnt('tax') ? '<b>' + cnt('tax') + '</b>' : ''}</a><a href="#dx-cap">Investment ${cnt('cap') ? '<b>' + cnt('cap') + '</b>' : ''}</a><a href="#dx-train">Training ${cnt('train') ? '<b>' + cnt('train') + '</b>' : ''}</a><a href="#dx-rules">Rules ${cnt('rule') ? '<b>' + cnt('rule') + '</b>' : ''}</a><a href="#dx-sites">Sites ${cnt('site') ? '<b>' + cnt('site') + '</b>' : ''}</a><a href="#dx-safe">Safety ${cnt('safe') ? '<b>' + cnt('safe') + '</b>' : ''}</a><a href="#dx-bor">Boroughs ${cnt('bor') ? '<b>' + cnt('bor') + '</b>' : ''}</a></nav>
+    <nav class="dnav" aria-label="Decision groups"><a href="#dx-laws">Laws ${cnt('law') ? '<b>' + cnt('law') + '</b>' : ''}</a><a href="#dx-tax">Taxes ${cnt('tax') ? '<b>' + cnt('tax') + '</b>' : ''}</a><a href="#dx-cap">Investment ${cnt('cap') ? '<b>' + cnt('cap') + '</b>' : ''}</a><a href="#dx-train">Training ${cnt('train') ? '<b>' + cnt('train') + '</b>' : ''}</a><a href="#dx-rules">Rules ${cnt('rule') ? '<b>' + cnt('rule') + '</b>' : ''}</a><a href="#dx-sites">Sites ${cnt('site') ? '<b>' + cnt('site') + '</b>' : ''}</a><a href="#dx-safe">Safety ${cnt('safe') ? '<b>' + cnt('safe') + '</b>' : ''}</a><a href="#dx-prog">Programs ${cnt('prog') ? '<b>' + cnt('prog') + '</b>' : ''}</a><a href="#dx-bor">Boroughs ${cnt('bor') ? '<b>' + cnt('bor') + '</b>' : ''}</a></nav>
     <section class="dsec" id="dx-laws"><div class="dsh"><h2>Laws</h2>${tag('law')}<button class="btn" data-go="laws">Full descriptions and precedents</button></div>
       <p class="note">One option per row; black is in force. Hover an option for what it does. Grey notes show its yearly cost, whether Albany must agree, and today's Council count (26 of 51 needed).${S.lost ? '' : ` Laws in force cost <b>${bn(fx.op)}/yr</b> to run.`}</p>
       ${LAWS.map(l => `<div class="dlaw" id="dx-law-${l.id}"><div class="dlh"><b>${esc(l.name)}</b> ${qm('law.' + l.id, l.name)}${(B.pol[l.id] || l.opts[0].id) !== (S.pol[l.id] || l.opts[0].id) ? ' <span class="tag good">changed</span>' : ''}</div><div class="dchips">${l.opts.map(o => dChip(l, o)).join('')}</div></div>`).join('')}</section>
@@ -1232,6 +1235,9 @@ function decideView() {
     <section class="dsec" id="dx-safe"><div class="dsh"><h2>Safety and justice</h2>${tag('safe')}<button class="btn" data-go="justice">Crime, jails, overdoses, evictions</button></div>
       <p class="note">Police and prevention budgets. The laws on policing, drugs and evictions are in the Laws section above.</p>
       <div class="dgrid">${safeSliders()}</div></section>
+    <section class="dsec" id="dx-prog"><div class="dsh"><h2>Yearly programs</h2>${tag('prog')}<span class="num" id="dProgSum">${bn(progCost(S))}/yr</span></div>
+      <p class="note">Money for services each year, on top of today's budget. The money is spent at once; the effect builds up over about a year.</p>
+      ${PG_GROUPS.map(([g, name]) => `<h3 class="dsub">${esc(name)}</h3><div class="dgrid">${progSliders(g, 'prog')}</div>`).join('')}</section>
     <section class="dsec" id="dx-bor"><div class="dsh"><h2>Borough priorities</h2>${tag('bor')}<button class="btn" data-go="map">See needs on the map</button></div>
       <p class="note">Where new city grocery stores go, and public homes on sites that span several boroughs. Most public homes go where their site is (Where to build).</p>
       <div class="dgrid">${S.bor.map((b, i) => `<div class="sl"><span class="slh"><label for="bw-${i}">${esc(BOROUGHS[i].name)}</label></span><output id="bwo-${i}">${b.w.toFixed(1)}× · ${pct(b.w / tot * 100, 0)}</output><input type="range" id="bw-${i}" data-i="${i}" min="0" max="5" step="0.5" value="${b.w}" ${S.lost ? 'disabled' : ''}><span class="note">Poverty ${pct(BOROUGHS[i].pov, 0)}</span></div>`).join('')}</div></section>
@@ -1242,7 +1248,7 @@ function decSideRefresh() { const s = $('#dSide'); if (!s) return; s.innerHTML =
   const { fx, flags } = fxAll(S); const capOff = id => (id === 'acq' && !flags.acquire) || (id === 'stores' && fx.storesCap !== 9999);
   const cs = $('#dCapSum'); if (cs) cs.textContent = bn(Object.keys(S.plan.cap).reduce((a, k) => a + (capOff(k) ? 0 : S.plan.cap[k]), 0)) + '/yr';
   const ts = $('#dTrainSum'); if (ts) ts.textContent = bn(TRAIN.reduce((a, t) => a + S.plan.train[t.id] * t.cost / 1e9, 0)) + '/yr';
-  const en = $('#dEndNote'); if (en) en.textContent = ch.length ? ch.length + ' change' + (ch.length > 1 ? 's' : '') + ' queued.' : 'No changes queued.'; $$('#v-decide .dnav a').forEach(a => { const map = { '#dx-laws': 'law', '#dx-tax': 'tax', '#dx-cap': 'cap', '#dx-train': 'train', '#dx-rules': 'rule', '#dx-safe': 'safe', '#dx-bor': 'bor' }; const n = ch.filter(c => c.s === map[a.getAttribute('href')]).length; a.innerHTML = a.textContent.replace(/\s*\d+$/, '') + (n ? ' <b>' + n + '</b>' : ''); }); }
+  const en = $('#dEndNote'); if (en) en.textContent = ch.length ? ch.length + ' change' + (ch.length > 1 ? 's' : '') + ' queued.' : 'No changes queued.'; $$('#v-decide .dnav a').forEach(a => { const map = { '#dx-laws': 'law', '#dx-tax': 'tax', '#dx-cap': 'cap', '#dx-train': 'train', '#dx-rules': 'rule', '#dx-safe': 'safe', '#dx-prog': 'prog', '#dx-bor': 'bor' }; const n = ch.filter(c => c.s === map[a.getAttribute('href')]).length; a.innerHTML = a.textContent.replace(/\s*\d+$/, '') + (n ? ' <b>' + n + '</b>' : ''); }); }
 function decSideBind() {
   const run = () => $('#next').click();
   [$('#dRun'), $('#dRun2')].forEach(b => { if (b) b.onclick = run; });
@@ -1267,7 +1273,8 @@ function decBind() {
     if (inp.id.startsWith('dtx-')) { const d = TAXDEF.find(t => t.id === inp.dataset.id); tset(taxDraft, d, x); $('#dtxo-' + d.id).textContent = tfmt(d, x); decTaxSum(); return; }
     if (inp.id.startsWith('bw-')) { S.bor[+inp.dataset.i].w = x; const tot = S.bor.reduce((a, b) => a + b.w, 0); S.bor.forEach((b, i) => { const o = $('#bwo-' + i); if (o) o.textContent = `${b.w.toFixed(1)}× · ${pct(b.w / tot * 100, 0)}`; }); changed(); upd(); return; }
     const [g, id] = inp.id.split('-');
-    if (g === 'cap') P.cap[id] = x; else if (g === 'train') P.train[id] = x; else P[id] = x;
+    if (g === 'cap') P.cap[id] = x; else if (g === 'train') P.train[id] = x; else if (g === 'prog') { P.prog = P.prog || {}; P.prog[id] = x; } else P[id] = x;
+    if (g === 'prog') { inp.previousElementSibling.textContent = bn(x) + '/yr'; const ps = $('#dProgSum'); if (ps) ps.textContent = bn(progCost(S)) + '/yr'; changed(); upd(); return; }
     if (g === 'safe') { inp.previousElementSibling.textContent = DSAFE.find(r => r[0] === id)[5](x); changed(); upd(); return; }
     inp.previousElementSibling.textContent = g === 'cap' || id === 'audit' ? bn(x) + (id === 'audit' ? '/yr' : '') : g === 'rule' ? x + '%' : n0(x);
     changed(); upd();
@@ -1740,8 +1747,8 @@ const TIPS = {
   politics: 'Who can block or slow you down: Council blocs, Albany, Washington, union contracts and protest. Lenders are on the Budget page.',
   scenarios: 'Save your current plan, change it, save again and compare. The lower half shows how sure you can be across 40 possible futures.',
   viz: 'Pick up to three indicators and a chart type, or start with one of the questions under "Try".',
-  labor: 'Workers by sector, training pipelines and how the population is ageing. Training takes years, so start early.',
-  services: 'Water, waste, power, transit and hospitals: the systems that have to keep working whatever else you change.',
+  labor: 'Homelessness and the safety net, schools, care, workers by sector and an ageing population. Training takes years, so start early.',
+  services: 'Water, waste, power, transit, new lines, food and hospitals: the systems that have to keep working whatever else you change.',
   budget: 'Where the money comes from and where it goes, and what lenders think of it. Deficits that last four quarters hand the budget to the State.',
   trends: 'Pick any indicator to chart its simulated history and your projection, next to real historical data.',
 };
@@ -1950,7 +1957,98 @@ function economyBind() { $$('#v-economy .cmn').forEach(n => { const go = () => {
 
 
 // ---------- "?" help for every decision ----------
+const PROG_HELP = {
+  prevhb: 'Homebase offices help families about to lose their homes with lawyers, landlord mediation and one-time grants that pay off rent arrears. Keeping a family housed costs far less than a year in shelter, which runs to about $70,000 per person.',
+  supp: 'Supportive housing is a permanent apartment with a social worker in the building, for people with mental illness, addiction or a history of long homelessness. Studies in New York found it cuts shelter, hospital and jail use enough to pay back much of its cost.',
+  beds: 'Safe Havens and stabilization beds are small shelters with fewer rules: no curfew, private or semi-private rooms, and no need to go through the main intake. Outreach workers say most people living on the street accept these beds when they are available.',
+  efood: 'Food pantries and soup kitchens are run by charities and churches, but about 700 of them get city money through Community Food Connection. More money means more food on their shelves, which helps quickly when food benefits are cut.',
+  ferry: 'NYC Ferry is run for the city by the Economic Development Corporation with a private operator. A ride costs the same as the subway with a ten-trip ticket. Ferries help waterfront neighbourhoods far from the subway, but each ride costs the city several times what a subway ride does, and the boats burn diesel.',
+  evc: 'The Department of Transportation and Con Edison install chargers at the curb. Without them most car owners in apartment buildings cannot switch to an electric car.',
+};
+const GLOSS = {
+  hvi: ['Heat vulnerability', 'The Health Department ranks every neighbourhood from 1 to 5 by how likely its residents are to die in a heat wave: poverty, older residents, little green space and fewer air conditioners all raise the risk. 5 is the most vulnerable fifth of the city.', 'Here the rank is estimated from poverty, age and education.'],
+  floodplain: ['The 100-year floodplain', 'Land with at least a 1% chance of flooding in any year, as mapped by FEMA. Over a 30-year mortgage that is about a one-in-four chance. About 1.3 million New Yorkers live in or next to it.'],
+  zonej: ['Zone J and the grid', 'The state grid operator (NYISO) splits New York into zones; New York City is Zone J. On the hottest days the city needs about 11,000 megawatts, and much of it has to be made inside the city because the cables from upstate are full. The operator warns the city will be short on hot days through 2030 unless new cables and batteries arrive.', 'One megawatt powers roughly 800 homes on a hot day.'],
+  unions: ['Union contracts', 'Most city workers are in unions. Every few years the city negotiates their pay. In New York public workers are not allowed to strike (the Taylor Law), but they can slow down by "working to rule", and police and fire unions can go to arbitration. One point of raise for all city workers costs about $0.6B a year.'],
+  bonds: ['Bond markets and the credit rating', 'The city borrows to build schools, housing and pipes by selling bonds. Rating agencies like S&P grade how safe that is (AA is very safe). A lower grade means higher interest on every new loan, which costs money for decades. They watch whether the budget balances and how big the reserves are.'],
+  gorating: ['GO rating', 'GO means "general obligation": bonds backed by the city\'s full taxing power. Their rating is the main grade lenders use for the city.'],
+  reserves: ['Reserves', 'Money set aside for bad years: the Rainy Day Fund and the trust for retired workers\' health care. It can cover a one-time gap, but not a deficit that comes back every year.'],
+  snap: ['SNAP', 'The Supplemental Nutrition Assistance Program, once called food stamps. A monthly amount on a card for buying food, paid for by Washington and run by the city\'s Human Resources Administration. About 1.78 million New Yorkers get it.'],
+  cfc: ['Community Food Connection', 'The city program that pays for food at about 700 pantries and soup kitchens. It used to be called the Emergency Food Assistance Program.'],
+  hunts: ['Hunts Point', 'The city-owned food market in the Bronx, leased to private wholesalers. About 12% of all the food New Yorkers eat passes through it, and about a quarter of the fresh produce. Parts of it sit in the floodplain.'],
+  shelter: ['The shelter system', 'New York has a legal right to shelter: anyone who asks must get a bed. The Department of Homeless Services runs shelters for families and single adults; about 95,000 people slept in city-run shelters in spring 2026. Each person costs about $70,000 a year.'],
+  street: ['Street homelessness', 'People sleeping outside, in the subway or in cars. The city counts them one night each winter (the HOPE count). It is far smaller than the shelter population but the hardest to help: many avoid big shelters because of rules, crowding or past bad experiences.'],
+  vouchers: ['Rental vouchers', 'A voucher pays most of the rent on a private apartment; the tenant pays about 30% of income. CityFHEPS is the city\'s own voucher. The catch: landlords must accept them, and cheap apartments are scarce.'],
+  mta: ['The MTA', 'The Metropolitan Transportation Authority runs the subway, buses and commuter trains. It is a State authority: the Governor appoints most of its board, so the mayor cannot set fares or build lines alone.'],
+  newlines: ['Why new lines take so long', 'A new line needs years of planning, a full environmental review, then construction. In New York, big transit projects cost several times more per mile than in Paris or Madrid, mostly because of station design, labour rules and slow approvals. Bus lanes and busways are the fastest way to speed up trips within one mayor\'s term.'],
+  ll97: ['Local Law 97', 'The city\'s 2019 climate law for buildings. Buildings over 25,000 square feet must stay under an emissions cap that falls in 2030 and again later, or pay $268 for each ton over. In 2024, the first year, 95% of buildings that reported met their cap.'],
+  heatpump: ['Heat pumps', 'Electric machines that move heat instead of burning fuel: they heat in winter and cool in summer. Replacing oil and gas boilers with them is the main way to cut building emissions, as long as the electricity gets cleaner too.'],
+  material: ['Material balances', 'The core tool of a planned economy: for each resource, compare what the plan needs with what is available. A red row means the plan asks for more than exists, so something will be late or missing.'],
+  io: ['Input–output coefficients', 'How much of each input one unit of output needs: for example, how many construction workers and how much steel go into a thousand homes. Planners use these tables (Leontief, 1930s) to check that a plan adds up.'],
+  fcb: ['The Financial Control Board', 'A State board created in the 1975 fiscal crisis. If the city runs deficits, it can take over the budget and freeze new spending.'],
+  rgb: ['The Rent Guidelines Board', 'Nine members appointed by the mayor who vote every June on how much rents may rise for about a million rent-stabilized apartments.'],
+  council: ['The City Council', '51 members, one per district. Laws and the budget need 26 votes. On land use, the Council almost always follows the local member.'],
+  albany: ['Albany', 'The State capital. The Governor and the Legislature control most taxes, rent law and the MTA. The city has to ask for many changes.'],
+  agency: ['Agency load', 'How busy city agencies are compared with what their staff can handle. Above 100%, permits and projects slip and cost more.'],
+  protest: ['Protest pressure', 'A 0–100 index of how much anger is building over queues, rents, commutes, job losses and cuts. High pressure costs public support and makes Council members nervous.'],
+  commuters: ['Commuters', 'About a million people who live in the suburbs work for employers in the city. They pay no city income tax, but they spend money here and fill trains and roads.'],
+  informal: ['The informal economy', 'Cash work and trade that is never reported: off-the-books jobs, street sales, black markets when prices are controlled. It pays no tax.'],
+  queues: ['Queues and waiting lists', 'When something is cheap or free but scarce, people wait instead of paying more: for public housing, child-care seats or goods in city stores. Planned economies were known for them.'],
+  ec: ['Public enterprises', 'Firms owned by the city, like a public power company or grocery stores. Their managers answer to the plan instead of to shareholders, which brings its own problems: hiding spare capacity, hoarding inputs and reporting more than they made.'],
+  calendar: ['The city\'s calendar', 'The budget year starts on 1 July. The mayor proposes a budget in January and April; the Council must adopt one by 30 June. Albany passes the State budget around 1 April.'],
+  washington: ['Washington', 'The federal government pays about $7–9B a year of the city\'s budget, for schools, housing, health and transit. The current administration has threatened to withhold grants from cities that limit help with immigration enforcement.'],
+  opinion: ['Who supports you', 'Support differs by borough and between renters and homeowners. Each group reacts to what touches it. The 2029 election and the Council follow these groups.'],
+  news: ['The news', 'Stories about your programs: rough launches, viral incidents and the occasional success. Bad stories travel further than good ones.'],
+  hiring: ['City hiring', 'The city employs about 292,000 people. New programs need staff, and civil-service exams and approvals make hiring slow.'],
+  ice: ['Immigration enforcement', 'Federal immigration agents (ICE) arrest and deport people. Immigrants are most of the workers in construction, restaurants and home care, so raids shrink those sectors and make families avoid clinics and schools.'],
+  office: ['Office vacancy', 'The share of office space with no tenant. Empty offices pay less property tax, and fewer workers means fewer customers for nearby shops.'],
+  copa: ['COPA', 'The Community Opportunity to Purchase Act gives land trusts and nonprofits the first chance to buy certain buildings when they are sold, so they stay affordable.'],
+  displace: ['Displacement', 'Tenants pushed out by rising rents, often after a neighbourhood gets new transit, parks or investment.'],
+  firms: ['Firms opening and closing', 'About 200,000 businesses operate in the city. Taxes, commercial rents and safety affect how many open, close or leave.'],
+  megaproj: ['Big projects', 'Large public works almost always run late and over budget. The State Comptroller found 64% of city projects were delayed, nearly half by three years or more.'],
+  winners: ['Winners and losers', 'Sample households from each district: how much money they have left after rent and taxes, compared with the start.'],
+  migration: ['Migration', 'People move in and out of the city every year. Policies change it at the margin: high taxes push some high earners out, good services and cheaper rent pull people in.'],
+  childcare: ['Child care', 'Seats for children under five. Under current law, about 45% of families with young children want a seat; the city is expanding free care with the State.'],
+  schools: ['Schools and CUNY', 'About 885,000 children attend city public schools; CUNY is the city university. A 2022 State law caps class sizes, which needs thousands more teachers and rooms.'],
+  eldercare: ['Elder care', 'Home care aides and nursing homes for older New Yorkers. Aides are mostly immigrant women, and the city has too few.'],
+  training: ['Training pipeline', 'Seats in programs that train construction workers, nurses, teachers and other trades. Graduates only arrive after a year or more.'],
+  sectors: ['Jobs by sector', 'How many people work in each part of the economy, from finance to health care to construction.'],
+  rikers: ['Rikers Island', 'The city\'s main jail complex. A 2019 city law closes it in August 2027 and replaces it with four smaller jails in the boroughs.'],
+  research: ['The research', 'What studies of New York and other cities found about police, prevention, jobs and drugs. Each lever in the model uses these estimates.'],
+  emissions: ['Greenhouse gas emissions', 'Measured in millions of tons of CO₂-equivalent a year (Mt). About two-thirds come from buildings burning gas and oil and using electricity, most of the rest from cars and trucks.'],
+  budget15: ['The 1.5 °C budget', 'The amount of CO₂ the world can still emit for a 50% chance of keeping warming to 1.5 °C, split equally per person. This shows the city\'s share.'],
+  sea: ['Rising seas', 'The sea at New York could rise about a foot by the 2050s. Flood insurance prices rise with the risk.'],
+  subway: ['Subway crowding', 'Each line\'s rush-hour load compared with the MTA\'s crowding guideline. Above 100%, trains are packed and people wait for the next one.'],
+  roads: ['Congestion pricing', 'Since January 2025, drivers pay a toll to enter Manhattan below 60th Street. The money funds the MTA, and traffic in the zone fell.'],
+  water: ['Water and sewers', 'The Department of Environmental Protection runs the water supply from upstate reservoirs and the sewers. Old mains break more often; bills, not taxes, pay for them.'],
+  waste: ['Waste', 'The Department of Sanitation collects household trash. Most is trucked or railed out of the state; composting and recycling reduce it.'],
+  hospitals: ['Hospitals', 'NYC Health + Hospitals is the city\'s public hospital system, the largest in the country. Beds per person differ a lot between boroughs.'],
+  newdebt: ['Plan bonds', 'Money the city borrows for your capital plan. It is paid back with interest over 20–30 years, so it adds debt service to every future budget. The State constitution caps how much the city may borrow.'],
+  topearn: ['Top earners index', 'How many high earners still live and pay income tax in the city, compared with the start (100). The top 1% pay almost half of city income tax, so even a small drop matters.'],
+  balance: ['Operating balance', 'Money coming in minus money going out each year for running the city, not counting borrowing for buildings. By law it must not be negative at the end of the year.'],
+  montecarlo: ['How sure is this plan?', 'The same plan is run 40 times with different random events (recessions, storms, strikes) to see how often each goal is met.'],
+  sensitivity: ['Which assumptions matter?', 'Some numbers in the model are estimates. This shows which ones change the result most if they are wrong.'],
+  crc: ['Charter Revision Commission', 'A commission that proposes changes to the City Charter, the city\'s constitution. Its proposals go straight to the voters, without a Council vote.'],
+  primaries: ['Primaries', 'Most Council seats are decided in the Democratic primary in June. Backing candidates there is how a mayor changes who sits in the Council.'],
+  deals: ['Deals with members', 'Council members trade votes for things their district needs: a park, a school, a library. It is how most close votes are won.'],
+  trust: ['Trust in public safety', 'An index of how safe people feel and how much they trust the police, from surveys. 50 is today.'],
+  buildcycle: ['The building cycle', 'Homes take years from plan to keys. If the plan pays for more homes than builders can build, money sits in half-finished projects and costs rise.'],
+  allocation: ['Rules of allocation', 'Who gets what the plan produces: for example how many new public homes go to families in shelter. In a planned economy these rules replace prices.'],
+  capinv: ['Capital investment', 'Money for things that last: buildings, power plants, pipes, buses. Most of it is borrowed and paid back over decades.'],
+  landlords: ['How landlords respond', 'When allowed rents rise less than costs, some owners cut repairs, keep apartments empty or sell. The model tracks how many buildings lose money.'],
+  whopays: ['Who pays', 'Each tax as a share of income for households from the poorest to the richest. A tax that takes a bigger share from the poor is called regressive.'],
+  avoid: ['How taxpayers respond', 'People and firms change behaviour when taxes change: some high earners move, firms book profits elsewhere. The revenue lost this way grows over several years.'],
+  deliver: ['Can the city deliver?', 'Money is not the only limit: permits need reviewers, projects need builders and installers, and agencies need staff.'],
+  causal: ['Cause and effect', 'A map of how the parts of the model push on each other. Green arrows raise, red arrows lower.'],
+  sites: ['Where to build', 'New public homes need land. Each site needs a land use review and usually the local Council member\'s approval.'],
+  propertytax: ['Property tax', 'The city\'s biggest tax, about a third of revenue. The Council sets the rates; homeowners, renters (through rents) and businesses all pay it.'],
+  briefing: ['Briefing', 'A summary of where the plan stands this quarter.'],
+  eoffice: ['Office values', 'What office buildings are worth for tax purposes. When offices empty out, their value and the tax they pay fall.'],
+  power: ['The power grid hour by hour', 'How much electricity the city uses through a hot summer day and a cold winter evening, against the power plants, cables and batteries that can supply it.'],
+};
 const LAW_INFO = {
+  vouchers: 'Rental vouchers pay most of a family\'s rent in a private apartment. They are the main way families leave shelter, and they can stop people losing their home in the first place. The question is how widely to offer them, and who pays.',
+  streets: 'The Department of Transportation decides how streets are used. Bus lanes and busways are the fastest way a mayor can speed up trips; bike lanes add safe ways to get around. Drivers and some shops object to losing lanes and parking.',
   mta: 'What the city pays the MTA beyond what the law requires. The MTA is a State authority; its board sets fares and service.',
   immig: 'How city agencies respond to federal immigration enforcement. Nearly half of the city\'s workers are immigrants.',
   landuse: 'How hard the city pushes rezonings for housing, given that the Council usually follows the local member.',
@@ -1973,7 +2071,7 @@ const LAW_INFO = {
   care: 'Child care for children under five. Families can pay more than $26,000 a year today.',
   cuny: 'The City University, which also trains the workers the plan needs.',
   method: 'How the bureau makes the plan: by budget, by physical balances, with real-time data, with assemblies or with markets.',
-  carbon: 'How hard the city pushes buildings and streets off fossil fuels. Buildings cause about two-thirds of NYC emissions, transport most of the rest.',
+  carbon: 'How hard the city pushes buildings off fossil fuels. Buildings cause about two-thirds of NYC emissions. Bus lanes and busways are under "Bus lanes and bike lanes".',
   firms: 'The rules managers of public enterprises work under. They decide how honestly enterprises report, how much they hoard, how good their output is and who pays for their losses.',
 };
 function fxText(fx) {
@@ -2024,6 +2122,9 @@ function regimeText(k) {
   return [`Managers hide about ${Math.round(g.conceal * 100)}% of capacity and request ${Math.round(g.hoard * 100)}% more inputs than needed.`, g.falsify ? `About ${Math.round(g.falsify * 100)}% of reported completions are not real.` : 'Reports are mostly honest.', g.quality < 0 ? 'Quality of output declines.' : g.quality > 0 ? 'Quality of output improves.' : 'Quality stays as it is.', g.soft >= 0.9 ? 'Losses are always covered by the city budget (a soft budget).' : `The city covers only ${Math.round(g.soft * 100)}% of losses; loss-makers shed staff.`, g.wage ? `Wage pressure: about +${g.wage.toFixed(2)} points a year on pay in public enterprises.` : '', `Enterprises start about ${Math.round(g.hunger * 100)}% more projects than they can build.`, 'These effects grow with the share of the economy public enterprises run (see Economy).'].filter(Boolean);
 }
 const CAP_HELP = {
+  nychahp: 'Replace NYCHA\'s old gas and oil boilers with electric heat pumps, which also cool apartments in summer. NYCHA is testing window heat pumps under its Clean Heat for All program. Cuts emissions and heat deaths among the most vulnerable tenants.',
+  citybldg: 'Heat pumps, insulation and solar panels on schools, offices, libraries and police stations. The city owns about 4,000 buildings and must cut their emissions 50% by 2030 under its own law.',
+  hunts: 'Flood walls and raised loading docks at Hunts Point, plus rebuilding the meat and fish markets next to the new produce market. A storm then disrupts less of the city\'s food supply.',
   build: 'Money for the city to build homes it owns. Each home costs about $650,000 today, rising when builders are scarce. Homes take land-use review plus about two years to build. A share goes to people leaving shelters (see Rules).',
   nycha: 'Extra money to repair existing public housing. NYCHA needs $78.3B over 20 years. Below about $3.9B a year in total, buildings keep deteriorating and some apartments become unlivable.',
   acq: 'Buy existing rental buildings at market value and run them as social housing. Needs the law "Municipalize with compensation". Adds no new homes but lowers rents across the market as the public share grows.',
@@ -2078,6 +2179,9 @@ function helpContent(key) {
     if (o.rgb) vote = 'Set by the Rent Guidelines Board each June for leases from October; no Council vote.'; else if (o.mayor) vote = 'The mayor decides this alone; no Council vote.'; else if (o.id !== l.opts[0].id && S && S.mode === 'real') { if ((o.fx || {}).albany) vote = 'Needs Albany: it waits for the State Legislature.'; else { const v = councilVote(S, o); vote = `Council whip count today: ${v.yes} yes, ${v.no} no (26 needed).`; } }
     return { t: o.name, p: [o.desc], ul: ul.length ? ul : ['No change from today.'], ex: o.prec, foot: vote };
   }
+  if (kind === 'prog' || kind === 'pgi') { const p = PROGRAMS.find(x => x.id === a); return { t: p.name, p: [PROG_HELP[a] || '', p.note], ul: ['A yearly amount on top of today\'s budget, set by the mayor in the budget with the Council. No separate vote.'] }; }
+  if (kind === 'tp') { const x = TPROJ.find(p => p.id === a); return { t: x.name, p: [x.d], ul: [x.who === 'mta' ? 'The MTA is a State authority: its board, mostly appointed by the Governor, must agree.' : 'A city project: it needs an environmental review and the Council.', `City share: about $${x.city}B, spread over the years of work.`], ex: x.prec }; }
+  if (kind.startsWith('g:')) { const g = GLOSS[kind.slice(2)]; if (g) return { t: g[0], p: [g[1]], ex: g[2] }; }
   if (kind === 'cap') { const c = CAPITAL.find(x => x.id === a); return { t: c.name, p: [CAP_HELP[a] || '', c.note] }; }
   if (kind === 'train') { const t = TRAIN.find(x => x.id === a); return { t: t.name, p: [TRAIN_HELP[a] || ''], ul: [`Each seat costs about $${n0(t.cost)}.`, `Graduates start work after ${t.qtrs} quarters (${(t.qtrs / 4).toFixed(t.qtrs % 4 ? 1 : 0)} year${t.qtrs === 4 ? '' : 's'}).`, 'Training capacity at CUNY and colleges is limited; fund CUNY in Capital to expand it.'] }; }
   if (kind === 'tax' && TAXDEF.find(d => d.id === a)) {
@@ -2117,7 +2221,7 @@ function encPlan(name) {
   const tx = S.taxPending ? S.taxPending.tx : S.tax;
   const c = {}; Object.entries(S.plan.cap).forEach(([k, v]) => { if (v) c[k] = +v.toFixed(2); });
   const r = {}; Object.entries(S.plan.train).forEach(([k, v]) => { if (v) r[k] = Math.round(v); });
-  const o = { n: name || '', m: S.mode === 'sandbox' ? 's' : 'r', p, x: TAXDEF.map(d => +(+tget(tx, d)).toFixed(3)), c, r, h: S.plan.homeless, b: S.plan.bond, a: S.plan.audit, pp: S.plan.police || 0, pv: S.plan.prevent || 0, w: S.bor.map(b => b.w) };
+  const o = { n: name || '', m: S.mode === 'sandbox' ? 's' : 'r', p, x: TAXDEF.map(d => +(+tget(tx, d)).toFixed(3)), c, r, h: S.plan.homeless, b: S.plan.bond, a: S.plan.audit, pp: S.plan.police || 0, pv: S.plan.prevent || 0, g: Object.fromEntries(Object.entries(S.plan.prog || {}).filter(([, v]) => v > 0).map(([k, v]) => [k, +v.toFixed(3)])), w: S.bor.map(b => b.w) };
   const json = JSON.stringify(o);
   return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -2130,7 +2234,7 @@ function applyPlan(o) {
   if (Array.isArray(o.x) && o.x.length === TAXDEF.length) TAXDEF.forEach((d, i) => { const v = +o.x[i]; if (isFinite(v)) tset(s.tax, d, Math.max(d.min, Math.min(d.max, v))); });
   Object.entries(o.c || {}).forEach(([k, v]) => { const c = CAPITAL.find(x => x.id === k); if (c) s.plan.cap[k] = Math.max(0, Math.min(c.max, +v || 0)); });
   Object.entries(o.r || {}).forEach(([k, v]) => { const t = TRAIN.find(x => x.id === k); if (t) s.plan.train[k] = Math.max(0, Math.min(t.max, +v || 0)); });
-  if (isFinite(o.h)) s.plan.homeless = o.h; if (isFinite(o.b)) s.plan.bond = o.b; if (isFinite(o.a)) s.plan.audit = o.a; if (isFinite(o.pp)) s.plan.police = Math.max(-3, Math.min(2, o.pp)); if (isFinite(o.pv)) s.plan.prevent = Math.max(0, Math.min(3, o.pv));
+  if (isFinite(o.h)) s.plan.homeless = o.h; if (isFinite(o.b)) s.plan.bond = o.b; if (isFinite(o.a)) s.plan.audit = o.a; if (isFinite(o.pp)) s.plan.police = Math.max(-3, Math.min(2, o.pp)); if (isFinite(o.pv)) s.plan.prevent = Math.max(0, Math.min(3, o.pv)); if (o.g && typeof o.g === 'object') { s.plan.prog = {}; PROGRAMS.forEach(p => { const v = +o.g[p.id]; if (isFinite(v) && v > 0) s.plan.prog[p.id] = Math.min(p.max, v); }); }
   if (Array.isArray(o.w)) o.w.forEach((w, i) => { if (s.bor[i] && isFinite(w)) s.bor[i].w = w; });
   s.sharedName = o.n || 'Shared plan';
   return s;
@@ -2226,6 +2330,9 @@ function sharedPlanFromHash() { const m = (location.hash || '').match(/^#plan=([
 // ---------- safety & justice ----------
 const sbn = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + '$' + Math.abs(v).toFixed(1) + 'B';
 const DSAFE = [['police', 'NYPD budget, change from today', -3, 2, 0.1, v => sbn(v) + '/yr', 'Today ≈ $6.7B. About $160,000 per officer a year, all costs in.'], ['prevent', 'Community prevention', 0, 3, 0.1, v => '$' + v.toFixed(1) + 'B/yr', 'Violence interrupters, youth jobs, crisis teams. Takes 1–2 years to work.']];
+const PG_GROUPS = [['social', 'Homelessness and social services'], ['food', 'Food'], ['transit', 'Transport'], ['climate', 'Climate and energy']];
+function progSliders(g, grp) { return PROGRAMS.filter(p => p.g === g).map(p => `<div id="${grp === 'prog' ? 'dx-prog-' + p.id : 'xpg-' + p.id}">${slider(grp, p.id, p.name, progAmt(S, p.id), p.max, p.step, x => bn(x) + '/yr', p.note)}</div>`).join(''); }
+function bindProgInline(v) { $$('input[id^="pgi-"]', v).forEach(inp => inp.oninput = () => { const id = inp.id.slice(4), x = +inp.value; S.plan.prog = S.plan.prog || {}; S.plan.prog[id] = x; inp.previousElementSibling.textContent = bn(x) + '/yr'; changed(); }); }
 function safeSliders() { return DSAFE.map(r => `<div id="dx-safe-${r[0]}">${slider('safe', r[0], r[1], S.plan[r[0]] || 0, r[3], r[4], r[5], r[6], false, r[2])}</div>`).join(''); }
 function waffle(n, cap, per) {
   const k = Math.ceil(Math.max(n, cap) / per), on = Math.round(n / per), c = Math.round(cap / per);
@@ -2401,12 +2508,14 @@ function heatFloodPanel() {
 function hazardPanel() {
   const X = S.cx; if (!X || !X.cd) return '';
   const cds = Object.entries(X.cd);
-  const heat = cds.slice().sort((a, b) => (b[1].heatD / b[1].pop) - (a[1].heatD / a[1].pop) || b[1].hvi - a[1].hvi).slice(0, 6);
+  const heat = cds.slice().sort((a, b) => b[1].hvi - a[1].hvi || (b[1].heatD / b[1].pop) - (a[1].heatD / a[1].pop) || b[1].pov0 - a[1].pov0).slice(0, 6);
+  const nbh = id => { const d = CDD[id]; return d && d.nb ? d.nb.split(',').slice(0, 2).join(',').trim() : ''; };
+  const cdCell = id => `<b>${esc(cdNameId(id))}</b>${nbh(id) ? `<br><span class="note">${esc(nbh(id))}</span>` : ''}`;
   const flood = cds.filter(([, d]) => d.fp > 0).sort((a, b) => b[1].fp - a[1].fp).slice(0, 6);
   const prot = S.clim ? S.clim.protect : 0;
-  return xSec('Heat and floods, district by district', `<p class="note">About 525 New Yorkers die from heat each summer (Health Department, 2018–2022), most of them at home in poorer, hotter neighbourhoods without air conditioning. Floods hit the waterfront districts and, in cloudbursts, basement homes. Cooling centres and AC access (Plan: heat) cut heat deaths; coastal protection and sewer upgrades cut flood damage.</p>
-    <div class="jgrid" style="border-top:0;padding-top:0"><div><h3>Highest heat risk</h3><table class="jlev"><tbody>${heat.map(([id, d]) => `<tr><td>${esc(cdLabel(id))}</td><td class="r">risk ${d.hvi} of 5</td><td class="r">${d.heatD ? (d.heatD / d.pop * 1e5).toFixed(1) + ' deaths per 100k so far' : ''}</td></tr>`).join('')}</tbody></table></div>
-    <div><h3>Most people in the floodplain</h3><table class="jlev"><tbody>${flood.map(([id, d]) => `<tr><td>${esc(cdLabel(id))}</td><td class="r">${n0(d.fp * (1 - prot))} unprotected</td><td class="r">${d.floodHit ? n0(d.floodHit) + ' flooded so far' : ''}</td></tr>`).join('')}</tbody></table></div></div>
+  return xSec('Heat and floods, district by district', `<p class="note">About 525 New Yorkers die from heat each summer (Health Department, 2018–2022), most of them at home in poorer, hotter neighbourhoods without air conditioning. Floods hit the waterfront districts and, in cloudbursts, basement homes. Cooling centres and air conditioning (Investment: "Cooling") and heat pumps in NYCHA cut heat deaths; coastal protection and sewer upgrades cut flood damage.</p>
+    <div class="jgrid" style="border-top:0;padding-top:0"><div><h3>Most vulnerable to heat <button type="button" class="qm" data-help="g:hvi" aria-label="What is heat vulnerability?">?</button></h3><table class="jlev"><thead><tr><th>District</th><th class="r">Poverty</th><th class="r">${heat.some(([, d]) => d.heatD) ? 'Heat deaths so far' : 'Vulnerability'}</th></tr></thead><tbody>${heat.map(([id, d]) => `<tr><td>${cdCell(id)}</td><td class="r">${pct(d.pov, 0)}</td><td class="r">${d.heatD ? (d.heatD / d.pop * 1e5).toFixed(1) + ' per 100k' : 'highest group (' + d.hvi + ' of 5)'}</td></tr>`).join('')}</tbody></table><p class="note">All six are in the city's highest heat-vulnerability group. Poverty breaks the tie.</p></div>
+    <div><h3>Most people in the floodplain <button type="button" class="qm" data-help="g:floodplain" aria-label="What is the floodplain?">?</button></h3><table class="jlev"><tbody>${flood.map(([id, d]) => `<tr><td>${cdCell(id)}</td><td class="r">${n0(d.fp * (1 - prot))} unprotected</td><td class="r">${d.floodHit ? n0(d.floodHit) + ' flooded so far' : ''}</td></tr>`).join('')}</tbody></table></div></div>
     <p class="note">${X.hz.flash ? `Last cloudburst: ${X.hz.flash.deaths} deaths in ${X.hz.flash.hit.slice(0, 3).map(cdLabel).join(', ')}. ` : ''}Heat risk is an approximation of the Health Department's Heat Vulnerability Index from poverty, age and education. Map layers show both.</p>`);
 }
 function backtestPanel() {
@@ -2485,6 +2594,8 @@ function sitesTable(compact) {
   return `<div class="jtiles"><div class="jt"><span class="note">Approved, not yet used</span><b class="num">${n0(cap.ok)}</b><span class="note">homes</span></div><div class="jt"><span class="note">In review</span><b class="num">${n0(cap.rev)}</b><span class="note">homes</span></div><div class="jt"><span class="note">Budget with no site</span><b class="num">${pct((1 - (L.useShare ?? 1)) * 100, 0)}</b><span class="note">last quarter</span></div></div>
     <div class="tblw"><table class="jlev sites"><thead><tr><th>Site</th><th class="r">Homes left</th><th>How it is approved</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tp]'); if (!b || !S) return; e.preventDefault(); if (tpPropose(S, b.dataset.tp)) { changed(); render(); } });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-goto]'); if (!a || !S) return; e.preventDefault(); tab = a.dataset.goto; render(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 }); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-site]'); if (!b || !S) return; e.preventDefault(); if (proposeSite(S, b.dataset.site, b.dataset.inv === '1')) { changed(); render(); } });
 function sitesPanel() {
   if (!S.ld) return '';
@@ -2583,6 +2694,78 @@ function fedPanel() {
 function qLabelT(t) { return `Q${(t % 4) + 1} ${2027 + Math.floor(t / 4)}`; }
 
 // ---------- city hiring ----------
+// ---------- round 3 panels: food, new lines, homelessness, energy levers ----------
+const qg = (k, lab) => `<button type="button" class="qm" data-help="g:${k}" aria-label="What is ${esc(lab || 'this')}?">?</button>`;
+function foodPanel() {
+  const F = S.f, N = S.snap || {}, amt = SNAP0.benefitsB * SNAP0.share * (N.pass || 0);
+  const pipe = (F.storePipe || []).slice().sort((a, b) => a.q - b.q);
+  const nextStore = pipe.length ? tLab(pipe[0].q) : null;
+  const snapTxt = N.pass == null ? 'The State decides in its spring 2027 budget whether to pass part of its new SNAP cost to the city. From October 2027 the State must pay part of the benefits, up to 15% because of New York\'s high error rate.'
+    : N.pass === 0 ? 'The State covers its new share of SNAP benefits itself. The city pays nothing.'
+    : N.paid >= amt - 1e-6 && amt > 0 ? `The city pays its share: ${bn(N.paid)} a year. Benefits stay whole.`
+    : N.cutShare > 0 ? `The city pays ${bn(N.paid)} of its ${bn(amt)} share; SNAP benefits in the city are ${pct(N.cutShare * 100, 1)} lower.${N.lobby ? ' The city is lobbying Albany to take the share back.' : ''}`
+    : `The State passes ${N.pass === 1 ? 'all' : 'half'} of its new share to the counties and the city: about ${bn(amt)} a year from October 2027.`;
+  return xSec('Food', `<p class="note">Most food in New York is sold by private grocers, bodegas and wholesalers. The city's levers are money and land: food benefits, emergency food, school meals, the Hunts Point market and its own grocery stores.</p>
+    <div class="jtiles">
+      <div class="jt"><span class="note">Food insecure</span><b class="num">${pct(F.insec * 100, 1)}</b><span class="note">of New Yorkers; ${pct(14.6, 1)} at the start</span></div>
+      <div class="jt"><span class="note">On SNAP</span><b class="num">1.78M</b><span class="note">about $5B a year in benefits (Sept 2025)</span></div>
+      <div class="jt"><span class="note">City grocery stores open</span><b class="num">${n0(F.stores)}</b><span class="note">${nextStore ? 'next one ' + nextStore : S.pol.food === 'f1' ? (F.stores >= 5 ? 'all five open' : 'first one due late 2027') : 'law: ' + esc(optOf(S, 'food').name)}</span></div>
+      <div class="jt"><span class="note">School meals a day</span><b class="num">935,000</b><span class="note">free for every public school student</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Food benefits (SNAP) ${qg('snap', 'SNAP')}</h3><p>${esc(snapTxt)}</p><p class="note">New federal work requirements cut people off from June 2026; city outreach helped about 220,000 New Yorkers keep their benefits. Fewer benefits mean more hunger and less money spent in local shops.</p></div>
+      <div class="card"><h3>Emergency food ${qg('cfc', 'Community Food Connection')}</h3>${progSliders('food', 'pgi')}<p class="note">Pantry visits are up about 80% since 2019.</p></div>
+      <div class="card"><h3>School meals</h3><p>Breakfast, lunch and after-school meals are free for every public school student: about 935,000 meals a day in FY2025. The school food budget is about $620M, and 92% of it comes from Washington, so a federal cut would land on the city.</p></div>
+      <div class="card"><h3>Hunts Point market ${qg('hunts', 'Hunts Point')}</h3><p>A $635M rebuild of the produce market was agreed in December 2025: city, State and federal money plus a federal loan. Extra city money can flood-proof the market and rebuild the meat and fish markets too, so a storm disrupts less of the food supply.</p><p class="note">Now: ${bn(S.plan.cap.hunts || 0)} a year extra. <a class="lk" href="#dx-cap-hunts" data-goto="decide">Change on Decisions</a></p></div>
+    </div>`);
+}
+function newLinesPanel() {
+  const T = tpOf(S);
+  const st = x => { const P = T.st[x.id]; if (!P) return '<span class="note">Not proposed</span>'; if (P.st === 'asked') return `<span class="tag warn">Waiting for ${x.who === 'mta' ? 'the MTA' : 'approval'}</span>`; if (P.st === 'refused') return '<span class="tag red">Turned down</span>'; if (P.st === 'open') return `<span class="tag good">${x.study ? 'Study done' : 'Open'}</span>`; const y = tpOpenYear(S, x); return `<span class="tag">${x.study ? 'Study' : 'Building'}: ${x.study ? 'done' : 'opens'} ${y}${y > 2031 ? ' (after this plan)' : ''}</span>`; };
+  return xSec('New lines and routes', `<p class="note">The MTA, a State authority, builds and runs the subway and buses. The city can redesign its streets, pay for projects and lobby, but the MTA board (mostly the Governor's appointees) decides. New rail lines take far longer than one mayor's term. ${qg('newlines', 'why new lines take so long')}</p>
+    <div class="tblw"><table class="jlev"><thead><tr><th>Project</th><th>Decides</th><th class="r">City pays</th><th>Status</th><th></th></tr></thead><tbody>
+    ${TPROJ.map(x => `<tr><td><b>${esc(x.name)}</b> <button type="button" class="qm" data-help="tp.${x.id}" aria-label="About ${esc(x.name)}">?</button></td><td>${x.who === 'mta' ? 'MTA and Governor' : 'City and Council'}</td><td class="r">$${x.city}B</td><td>${st(x)}</td><td>${!T.st[x.id] && !S.lost ? `<button class="btn" data-tp="${x.id}">Propose</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h3>Already underway</h3><ul class="list">${TP_BASE.map(x => `<li><b>${esc(x.name)}.</b> ${esc(x.d)}</li>`).join('')}</ul>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h3>Bus lanes and busways</h3><p>Law now: <b>${esc(optOf(S, 'streets').name)}</b>. Bus lanes need no new tracks and can be painted within months, so they are the fastest way a mayor can speed up trips. ${S.tp && S.tp.streets ? `Buses in the outer boroughs are about ${pct(S.tp.streets * 100, 1)} faster so far.` : ''}</p><p class="note"><a class="lk" href="#dx-law-streets" data-goto="decide">Change on Decisions</a></p></div>
+      <div class="card"><h3>NYC Ferry</h3>${progSliders('transit', 'pgi')}${S.pg && S.pg.ferry > 7.65 ? `<p class="note">Now about ${S.pg.ferry.toFixed(1)}M rides a year.</p>` : ''}</div>
+    </div>`);
+}
+function socialPanel() {
+  const H = S.h, G = progOf(S), h0 = S.hist[0];
+  return xSec('Homelessness and the safety net', `<p class="note">New York has a legal right to shelter: anyone who asks gets a bed. The city decides how many people it keeps out of shelter, how fast they leave for a home, and how it reaches the people sleeping outside. ${qg('shelter', 'the shelter system')}</p>
+    <div class="jtiles">
+      <div class="jt"><span class="note">In shelter</span><b class="num">${n0(H.shelter)}</b><span class="note">${n0(h0.shelter)} at the start</span></div>
+      <div class="jt"><span class="note">On the street ${qg('street', 'street homelessness')}</span><b class="num">${n0(H.street)}</b><span class="note">${n0(h0.street)} at the start</span></div>
+      <div class="jt"><span class="note">Supportive apartments opened</span><b class="num">${n0(G.suppDone)}</b><span class="note">${G.suppPipe.length ? n0(G.suppPipe.reduce((a, x) => a + x.n, 0)) + ' being built' : 'none in the pipeline'}</span></div>
+      <div class="jt"><span class="note">Extra low-barrier beds</span><b class="num">${n0(G.beds)}</b><span class="note">about 3,600 exist</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Rental vouchers ${qg('vouchers', 'rental vouchers')}</h3><p>Law now: <b>${esc(optOf(S, 'vouchers').name)}</b>.</p><p class="note">Vouchers are how most families leave shelter: over 11,000 households left with a CityFHEPS voucher in 2025. <a class="lk" href="#dx-law-vouchers" data-goto="decide">Change on Decisions</a></p>
+        <h3 style="margin-top:12px">People in shelter</h3><div class="fig sm" id="socFig"></div></div>
+      <div class="card"><h3>Programs you can fund</h3>${progSliders('social', 'pgi')}</div>
+    </div>`);
+}
+function energyLeversPanel() {
+  const cap = id => S.plan.cap[id] || 0;
+  const row = (name, now, href, key) => `<tr><td>${esc(name)}${key ? ' ' + qg(key, name) : ''}</td><td class="r">${esc(now)}</td><td><a class="lk" href="#${href}" data-goto="decide">Change</a></td></tr>`;
+  return xSec('What the city can do about energy', `<p class="note">The State and Con Edison run most of the energy system: power plants, the grid and prices. The mayor's levers are the city's own buildings and vehicles, rules for big buildings, streets, and money for clean power and storage.</p>
+    <div class="tblw"><table class="jlev"><thead><tr><th>Lever</th><th class="r">Now</th><th></th></tr></thead><tbody>
+      ${row('Climate rules for buildings', optOf(S, 'carbon').name, 'dx-law-carbon', 'll97')}
+      ${row('Who owns the power system', optOf(S, 'energy').name, 'dx-law-energy')}
+      ${row('Bus lanes and bike lanes', optOf(S, 'streets').name, 'dx-law-streets')}
+      ${row('Road pricing', optOf(S, 'road').name, 'dx-law-road', 'roads')}
+      ${row('NYCHA heat pumps', bn(cap('nychahp')) + '/yr', 'dx-cap-nychahp', 'heatpump')}
+      ${row('City buildings: heat pumps and solar', bn(cap('citybldg')) + '/yr', 'dx-cap-citybldg')}
+      ${row('Building retrofits', bn(cap('eff')) + '/yr', 'dx-cap-eff')}
+      ${row('Rooftop and community solar', bn(cap('solar')) + '/yr', 'dx-cap-solar')}
+      ${row('Battery storage', bn(cap('storage')) + '/yr', 'dx-cap-storage')}
+      ${row('Offshore wind', bn(cap('wind')) + '/yr', 'dx-cap-wind')}
+      ${row('Electric buses and city fleet', bn(cap('fleet')) + '/yr', 'dx-cap-fleet')}
+    </tbody></table></div>
+    <div class="card" style="margin-top:12px"><h3>Chargers for electric cars</h3>${progSliders('climate', 'pgi')}</div>`);
+}
 function hirePanel() {
   const h = S.hr; if (!h) return '';
   return xSec('Hiring the people to do it', `<p class="note">The city employs about 292,000 people full time against 307,000 authorized jobs; about 5% are always empty while people retire, exams run and approvals wait. Every new program needs staff first. Here about 3,000 city jobs come with each $1B of new program spending (an assumption: the rest goes to contractors), and agencies can add about 1,000 people a quarter beyond replacing those who leave. Empty jobs slow everything the plan does.</p>
@@ -2641,15 +2824,15 @@ function landusePanel() {
     <p class="note">In force: <b>${esc(optOf(S, 'landuse').name)}</b>. Sources: <a href="${esc(SOURCES.memberDef[1])}" target="_blank" rel="noopener">${esc(SOURCES.memberDef[0].split(':')[0])}</a>, <a href="${esc(SOURCES.fastTrack[1])}" target="_blank" rel="noopener">${esc(SOURCES.fastTrack[0].split(':')[0])}</a>.</p>`);
 }
 const EXTRAS = {
-  services: () => mtaPanel() + gridPanel() + subwayPanel() + roadPanel() + hospPanel(),
+  services: () => mtaPanel() + newLinesPanel() + subwayPanel() + roadPanel() + foodPanel() + gridPanel() + hospPanel(),
   economy: () => officePanel() + shopsPanel() + bizPanel() + projPanel(),
   budget: () => calPanel() + xSec('Washington', `<p class="note">Federal grants pay about ${bn((S.b.revParts || {})['Federal aid'] ?? 7.4)} a year, shown as "Federal aid" above. Threats to that money and your response to them are on the Politics page.</p>`),
   politics: () => opinionPanel() + albanyPanel() + newsPanel() + fedPanel(),
   plan: () => sitesPanel() + landusePanel() + deliverPanel(),
   laws: () => rgbPanel() + landlordPanel(),
   taxes: () => avoidPanel(),
-  labor: () => schoolPanel() + hirePanel() + icePanel() + migPanel() + hhPanel(),
-  climate: () => heatFloodPanel() + hazardPanel() + seaPanel(),
+  labor: () => socialPanel() + schoolPanel() + hirePanel() + icePanel() + migPanel() + hhPanel(),
+  climate: () => energyLeversPanel() + heatFloodPanel() + hazardPanel() + seaPanel(),
   sources: () => backtestPanel() + auditPanel(),
 };
 function addExtras() {
@@ -2657,6 +2840,8 @@ function addExtras() {
   const html = f(); if (!html) return; v.insertAdjacentHTML('beforeend', html);
   const G = S.cx && S.cx.gr;
   if ($('#gridFig') && G) { const hrs = G.sum.map((_, h) => h); lineChart($('#gridFig'), [{ name: 'Summer day', color: 'var(--red)', pts: hrs.map(h => [h, G.sum[h]]), dot: false, w: 2.5 }, { name: 'Winter day', color: 'var(--s1)', pts: hrs.map(h => [h, G.win[h]]), dot: false, w: 2.5 }, { name: 'Firm supply', color: 'var(--ink)', pts: [[0, G.firmS], [23, G.firmS]], dash: true, dot: false, w: 1.5 }], { xf: h => h + ':00', yf: v => n0(v) + ' MW', rlab: true }); }
+  { const v = $('#v-' + tab); if (v) bindProgInline(v); }
+  if ($('#socFig')) lineChart($('#socFig'), [{ name: '', color: 'var(--s1)', pts: series('shelter'), w: 2.5 }, { name: '', color: 'var(--s1)', pts: pseries('shelter'), dash: true, dot: false }], { yf: v => k1(v), zero: true });
   if ($('#svH')) { const pr = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }]; lineChart($('#svH'), pr('heat', 'var(--s2)'), { yf: v => n0(v), zero: true }); lineChart($('#svF'), pr('protect', 'var(--s1)'), { yf: v => pct(v, 0), zero: true, ymax: 100 }); }
   if ($('#offFig')) { const h = S.hist; lineChart($('#offFig'), [{ name: 'Office vacancy', color: 'var(--ink)', pts: h.map(x => [x.t, x.offVac ?? 11.1]), w: 2.5 }, { name: 'Empty storefronts', color: 'var(--red)', pts: h.map(x => [x.t, x.shopVac ?? 11.32]), w: 2 }], { xf: t => qLabelT(t), yf: v => v.toFixed(1) + '%', rlab: true }); }
   if ($('#bizFig')) { const h = S.hist; lineChart($('#bizFig'), [{ name: 'Opened', color: 'var(--good)', pts: h.map(x => [x.t, x.bizOpen || 0]), w: 2 }, { name: 'Closed', color: 'var(--red)', pts: h.map(x => [x.t, x.bizClose || 0]), w: 2 }, { name: 'Moved away', color: 'var(--ink2)', pts: h.map(x => [x.t, x.bizMoved || 0]), w: 2, dash: true }], { yf: v => n0(v), zero: true, rlab: true }); }
@@ -2675,7 +2860,16 @@ const PILL = {
 const PAGE_ILL = { decide: () => LILL.ledger, economy: () => LILL.factory, services: () => LILL.queue, labor: () => PILL.people, justice: () => PILL.scales, climate: () => LILL.tub, politics: () => PILL.ballot, budget: () => PILL.coins, map: () => LILL.crane };
 function pageIll() { const f = PAGE_ILL[tab], v = $('#v-' + tab); if (!f || !v || v.querySelector('.pgill')) return; const h = v.querySelector(':scope > h1'); if (h) h.insertAdjacentHTML('beforebegin', `<div class="pgill ill" aria-hidden="true">${f()}</div>`); }
 
-function addNum() { try { pageIll(); } catch (e) { } try { addExtras(); } catch (e) { console.error(e); } const h = $('#v-' + tab + ' > h1'); const i = TAB_GROUPS.flatMap(g => g[1]).filter(x => x !== 'guide').indexOf(tab); if (h && tab === 'guide') h.dataset.no = '★'; else if (h && i >= 0) h.dataset.no = '§' + (i + 1); }
+const HEAD_GLOSS = [['Union contracts', 'unions'], ['Lenders and the credit rating', 'bonds'], ['GO rating', 'gorating'], ['Interest on new bonds', 'bonds'], ['Reserves', 'reserves'], ['Plan bonds issued', 'newdebt'], ['Top earners index', 'topearn'], ['Operating balance', 'balance'], ['The year at City Hall', 'calendar'], ['Washington', 'washington'], ['Federal aid', 'washington'], ['City Council, 51 seats', 'council'], ['Shaping the Council', 'council'], ['Albany', 'albany'], ['Charter Revision Commission', 'crc'], ['The 2029 primaries', 'primaries'], ['Deals with members', 'deals'], ['Protest pressure', 'protest'], ['Who supports you', 'opinion'], ['Projected vote', 'opinion'], ['In the news', 'news'], ['Governor', 'albany'], ['Legislature', 'albany'], ['Material balances', 'material'], ['Input–output coefficients', 'io'], ['Capital investment', 'capinv'], ['Training seats', 'training'], ['Training pipeline', 'training'], ['Rules of allocation', 'allocation'], ['Where to build', 'sites'], ['Who decides where homes go', 'council'], ['Can the city deliver?', 'deliver'], ['Agency workload', 'agency'], ['Building permit', 'deliver'], ['Paid for, waiting for installers', 'deliver'], ['Homes paid for but stalled', 'buildcycle'], ['Public enterprises', 'ec'], ['Queues and waiting lists', 'queues'], ['Leaks', 'informal'], ['The building cycle', 'buildcycle'], ['Commuters into the city', 'commuters'], ['Cause and effect', 'causal'], ['Offices and remote work', 'office'], ['Office vacancy', 'office'], ['Office values', 'eoffice'], ['Storefronts and displacement', 'displace'], ['Households displaced', 'displace'], ['COPA', 'copa'], ['Firms opening', 'firms'], ['Businesses', 'firms'], ['Big projects', 'megaproj'], ['Projects delayed', 'megaproj'], ['Child care', 'childcare'], ['Schools and CUNY', 'schools'], ['Class sizes', 'schools'], ['Elder care', 'eldercare'], ['Jobs by sector', 'sectors'], ['Hiring the people', 'hiring'], ['City jobs filled', 'hiring'], ['Vacancy rate', 'hiring'], ['Immigration enforcement', 'ice'], ['Fear of enforcement', 'ice'], ['Who moves in', 'migration'], ['Who wins, who loses', 'winners'], ['Winners and losers', 'winners'], ['In shelter', 'shelter'], ['People in shelter', 'shelter'], ['Supportive apartments', 'shelter'], ['Extra low-barrier beds', 'street'], ['The MTA', 'mta'], ['MTA budget gap', 'mta'], ['Base fare', 'mta'], ['The subway, line by line', 'subway'], ['Cars, tolls and traffic', 'roads'], ['Toll now', 'roads'], ['Water main breaks', 'water'], ['Water used', 'water'], ['Typical homeowner water bill', 'water'], ['Waste diverted', 'waste'], ['Refuse exported', 'waste'], ['NYC Ferry', 'newlines'], ['Bus lanes and busways', 'newlines'], ['Already underway', 'newlines'], ['On SNAP', 'snap'], ['School meals', 'snap'], ['Hospital', 'hospitals'], ['Rikers has to close', 'rikers'], ['What the research says', 'research'], ['Trust in public safety', 'trust'], ['People in city jails', 'rikers'], ['Emissions against the targets', 'emissions'], ['Where emissions come from', 'emissions'], ['What brings emissions down', 'emissions'], ['What pushes emissions up', 'emissions'], ["City's fair share", 'budget15'], ['Rising seas', 'sea'], ['Sea level', 'sea'], ['Average flood premium', 'sea'], ['Waterfront protected', 'floodplain'], ['Heat deaths', 'hvi'], ['Heat and floods, district', 'hvi'], ['Rent Guidelines Board', 'rgb'], ['How landlords respond', 'landlords'], ['Council decides', 'propertytax'], ['Albany decides', 'albany'], ['Who pays', 'whopays'], ['How taxpayers respond', 'avoid'], ['How sure is this plan?', 'montecarlo'], ['Which assumptions matter?', 'sensitivity'], ['Chance of meeting each goal', 'montecarlo'], ['Housing shortage', 'buildcycle']];
+function autoHelp(v) {
+  if (!v) return;
+  v.querySelectorAll('h2, h3, .kpi .l, .jt > .note:first-child, .climtop > div > .note:first-child').forEach(e => {
+    if (e.querySelector('.qm') || e.closest('.dlaw, .opt, .sl, .modal, .dsec, #pop')) return;
+    const t = e.textContent.trim(), k = HEAD_GLOSS.find(([p]) => t.startsWith(p));
+    if (k && GLOSS[k[1]]) e.insertAdjacentHTML('beforeend', ' ' + qg(k[1], t.replace(/\s+/g, ' ').slice(0, 40)));
+  });
+}
+function addNum() { try { pageIll(); } catch (e) { } try { addExtras(); } catch (e) { console.error(e); } try { autoHelp($('#v-' + tab)); } catch (e) { console.error(e); } const h = $('#v-' + tab + ' > h1'); const i = TAB_GROUPS.flatMap(g => g[1]).filter(x => x !== 'guide').indexOf(tab); if (h && tab === 'guide') h.dataset.no = '★'; else if (h && i >= 0) h.dataset.no = '§' + (i + 1); }
 function render() {
   header(); tabs();
   $$('.view').forEach(v => { const on = v.id === 'v-' + tab; v.classList.toggle('on', on); if (!on && v.innerHTML) v.innerHTML = ''; });
@@ -2723,6 +2917,10 @@ function migrate(s) {
   if (s.plan.audit === undefined) s.plan.audit = f.plan.audit;
   if (!s.cx) s.cx = cityInit(s);
   if (s.plan.police === undefined) s.plan.police = 0; if (s.plan.prevent === undefined) s.plan.prevent = 0;
+  if (s.pol.carbon === 'g3') { s.pol.carbon = 'g0'; s.pol.streets = 'st2'; }
+  LAWS.forEach(l => { if (!s.pol[l.id] || !l.opts.some(o => o.id === s.pol[l.id])) s.pol[l.id] = l.opts[0].id; });
+  CAPITAL.forEach(c => { if (s.plan.cap[c.id] === undefined) s.plan.cap[c.id] = 0; });
+  progOf(s); tpOf(s); snapOf(s);
   if (!s.js) s.js = f.js;
   if (!s.cb) s.cb = f.cb;
   if (s.goals && s.goals.ghg === 20) s.goals.ghg = 39.4;

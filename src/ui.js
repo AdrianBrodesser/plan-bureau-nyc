@@ -1808,14 +1808,13 @@ const POSTERS = {
     return g;
   },
 };
-// campaign poster: a golden sun rising behind the skyline, orange-red rays, a plum star
+// campaign poster: a golden half-sun rising on the horizon, orange-red rays fanning upward, plum bands across its lower half
 POSTERS.rally = () => {
-  const cx = 300, cy = 600, L = 640, n = 15, a0 = Math.PI * 1.22, span = Math.PI * 0.56; let g = '<defs><clipPath id="rayClip"><circle cx="300" cy="600" r="590"/></clipPath></defs><g clip-path="url(#rayClip)">';
-  for (let i = 0; i < n; i++) { const w = span / n, b0 = a0 + i * w + w * 0.18, b1 = b0 + w * 0.5; g += `<polygon points="${cx},${cy} ${(cx + Math.cos(b0) * L).toFixed(1)},${(cy + Math.sin(b0) * L).toFixed(1)} ${(cx + Math.cos(b1) * L).toFixed(1)},${(cy + Math.sin(b1) * L).toFixed(1)}" fill="var(--flame)"/>`; }
-  g += '</g>';
-  g += `<circle cx="${cx}" cy="${cy}" r="250" fill="var(--off)"/><circle cx="${cx}" cy="${cy}" r="232" fill="var(--gold)"/><circle cx="${cx}" cy="${cy}" r="186" fill="none" stroke="var(--flame)" stroke-width="16"/>`;
-  const st = Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 58 : 142, a = -Math.PI / 2 + k * Math.PI / 5; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy - 30 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
-  g += `<polygon points="${st}" fill="var(--plum)" stroke="var(--off)" stroke-width="8" stroke-linejoin="round"/>`;
+  const cx = 300, cy = 730, n = 13, L = 700; let g = '<defs><clipPath id="sunUp"><path d="M-170,730 A470,470 0 0 1 770,730 Z"/></clipPath><clipPath id="sunDisc"><circle cx="300" cy="730" r="252"/></clipPath></defs><g clip-path="url(#sunUp)">';
+  for (let i = 0; i < n; i++) { const w = Math.PI / n, b0 = Math.PI + i * w + w * 0.2, b1 = b0 + w * 0.6; g += `<polygon points="${cx},${cy} ${(cx + Math.cos(b0) * L).toFixed(1)},${(cy + Math.sin(b0) * L).toFixed(1)} ${(cx + Math.cos(b1) * L).toFixed(1)},${(cy + Math.sin(b1) * L).toFixed(1)}" fill="var(--flame)"/>`; }
+  g += `<circle cx="${cx}" cy="${cy}" r="272" fill="var(--off)"/><circle cx="${cx}" cy="${cy}" r="252" fill="var(--gold)"/>`;
+  g += '<g clip-path="url(#sunDisc)">' + [[640, 10], [672, 15], [700, 21]].map(([y, h]) => `<rect x="0" y="${y}" width="600" height="${h}" fill="var(--plum)"/>`).join('') + '</g></g>';
+  g += `<rect x="-60" y="${cy}" width="720" height="12" fill="var(--off)"/>`;
   return g;
 };
 Object.assign(POSTERS, {

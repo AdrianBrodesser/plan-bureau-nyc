@@ -13,9 +13,9 @@ jobs:
           pip install --quiet openpyxl pypdf
           mkdir -p probe && cd probe
           UA="Mozilla/5.0 (compatible; PlanBureauVienna-probe/1.0)"
-          get() { curl -sSL -A "$UA" --max-time 90 --retry 2 -o "$1" "$2" || echo "FAIL $2" >> fails.txt; sleep 2; }
+          get() { curl -sSL -A "$UA" --max-time 45 -o "$1" "$2" || echo "FAIL $2" >> fails.txt; sleep 2; }
           get ms_bez.html "https://www.wien.gv.at/spezial/mindestsicherung/tabellenband/alle-beziehenden/"
-          for d in innere-stadt leopoldstadt landstrasse wieden margareten mariahilf neubau josefstadt alsergrund favoriten simmering meidling hietzing penzing rudolfsheim-fuenfhaus ottakring hernals waehring doebling brigittenau floridsdorf donaustadt liesing; do get bez_$d.json "https://www.wien.gv.at/statistik/bezirk-$d.json"; done
+          for d in favoriten; do get bez_$d.json "https://www.wien.gv.at/statistik/bezirk-$d.json"; done
           ls -la
       - name: Extract and report
         run: python3 .github/probe_extract.py probe

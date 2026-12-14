@@ -1,0 +1,39 @@
+name: Vienna data probe (temporary)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download public Vienna sources
+        run: |
+          mkdir -p probe && cd probe
+          UA="PlanBureauVienna-probe/1.0"
+          get() { curl -sSL -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> fails.txt; }
+          for m in 1126 1026 0926 1225; do get ams_bez_$m.xlsx "https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_am_daten_pol_bez_$m.xlsx"; done
+          get ams_report_nov26.pdf "https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_arbeitsmarktreport_november_2026.pdf"
+          get ams_page.html "https://www.ams.at/arbeitsmarktdaten-und-medien/arbeitsmarkt-daten-und-arbeitsmarkt-forschung/der-wiener-arbeitsmarkt"
+          get ckan_alq.json "https://www.data.gv.at/katalog/api/3/action/package_show?id=9462d680-ede9-40b9-8102-b9baebaa4fbb"
+          get ckan_biz.json "https://www.data.gv.at/katalog/api/3/action/package_search?q=Bezirke%20in%20Zahlen&rows=300"
+          get ckan_wien.json "https://www.data.gv.at/katalog/api/3/action/package_search?q=Bezirke%20Wien%20seit&rows=300"
+          get income_2023.html "https://www.wien.gv.at/statistik/einkommen-bezirke"
+          get income_ft_2024.html "https://www.wien.gv.at/statistik/einkommen-vollzeit-bezirk"
+          get ms_bez.html "https://www.wien.gv.at/spezial/mindestsicherung/tabellenband/alle-beziehenden/"
+          for n in $(seq 1 23); do b=$(printf %02d $n); get biz_$b.pdf "https://www.wien.gv.at/pdf/ma23/bezirke-in-zahlen-$n-2024.pdf"; done
+          python3 - <<'PY'
+          import json, urllib.request
+          req = lambda u: urllib.request.Request(u, headers={"User-Agent": "PlanBureauVienna-probe/1.0"})
+          for f in ['ckan_alq.json']:
+              try:
+                  d = json.load(open(f))
+                  for r in d['result']['resources']:
+                      u = r.get('url'); print(u)
+                      open('alq_' + u.rsplit('/', 1)[-1][:60], 'wb').write(urllib.request.urlopen(req(u), timeout=60).read())
+              except Exception as e: print('ERR', f, e)
+          PY
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe

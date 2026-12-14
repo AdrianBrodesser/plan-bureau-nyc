@@ -4,6 +4,8 @@
 Sources (public, no key needed):
   * Eurostat, population on 1 January by NUTS 2 region (demo_r_d2jan, region AT13 = Vienna).
   * AMS Wien monthly labour-market report (PDF): unemployment rate, national method.
+  * AMS Wien "Arbeitsmarktdaten nach Bezirken" (XLSX): registered unemployed in each of the 23 districts,
+    turned into district rates by scripts/build_districts.py.
 
 Other starting figures (district data, budget) are checked by hand on the schedule in
 data/manual.json; the site flags them when a check is due.
@@ -27,6 +29,8 @@ EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data
             "?geo=AT13&sex=T&age=TOTAL&unit=NR&format=JSON&lang=EN")
 BOUNDS = {"city.pop": (1_800_000, 2_400_000, 0.05), "city.unemp": (4.0, 20.0, 0.25)}
 AMS_URL = "https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_arbeitsmarktreport_{m}_{y}.pdf"
+AMS_BEZ = "https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_am_daten_pol_bez_{mm:02d}{yy:02d}.xlsx"
+REAL_PATH = ROOT / "data" / "district_real.json"
 MONTHS = ["jaenner", "februar", "maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"]
 
 
@@ -93,6 +97,33 @@ def latest_ams(today):
     raise RuntimeError("no AMS report could be read for the last five months")
 
 
+def parse_ams_bez(data):
+    """Registered unemployed per district from the AMS district workbook.
+
+    Sheets '1.Bezirk' … '23.Bezirk'; the row starting 'Vorgem. Arbeitslose' holds this month and the same month a year earlier."""
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True, read_only=True)
+    out = {}
+    for n in range(1, 24):
+        ws = wb[f"{n}.Bezirk"]
+        row = next(r for r in ws.iter_rows(values_only=True) if r and r[0] and str(r[0]).strip().startswith("Vorgem. Arbeitslose"))
+        out[f"{n:02d}"] = [int(row[1]), int(row[2])]
+    return out
+
+
+def latest_ams_bez(today):
+    y, m = today.year, today.month
+    for _ in range(5):
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        try:
+            return parse_ams_bez(fetch_bytes(AMS_BEZ.format(mm=m, yy=y % 100))), f"{MONTHS[m - 1].replace('ae', 'ä').capitalize()} {y}"
+        except Exception:
+            continue
+    raise RuntimeError("no AMS district workbook could be read for the last five months")
+
+
 def accept(key, new, old):
     lo, hi, jump = BOUNDS[key]
     if not (lo <= new <= hi):
@@ -133,10 +164,24 @@ def main():
             report.append(f"- city.unemp: kept {old}; new value {rate} rejected ({why})")
     except Exception as e:
         report.append(f"- city.unemp: kept old value; fetch failed ({type(e).__name__}: {e})")
+    real = json.loads(REAL_PATH.read_text(encoding="utf-8"))
+    try:
+        bez, month = latest_ams_bez(dt.date.today())
+        tot, old_tot = sum(v[0] for v in bez.values()), sum(v[0] for v in real["amsUnemp"].values())
+        if 60_000 <= tot <= 250_000 and abs(tot - old_tot) / old_tot <= 0.3:
+            real["amsUnemp"] = bez; real["_meta"]["amsMonth"] = month
+            report.append(f"- district unemployed: {old_tot} → {tot} ({month})")
+        else:
+            report.append(f"- district unemployed: kept; new total {tot} rejected")
+    except Exception as e:
+        report.append(f"- district unemployed: kept old values; fetch failed ({type(e).__name__}: {e})")
     live["generated"] = today
     if a.dry_run:
         print("\n".join(report)); return
     LIVE_PATH.write_text(json.dumps(live, ensure_ascii=False, indent=1), encoding="utf-8")
+    REAL_PATH.write_text(json.dumps(real, ensure_ascii=False, indent=1), encoding="utf-8")
+    import subprocess as sp, sys
+    sp.run([sys.executable, str(ROOT / "scripts" / "build_districts.py")], check=False, capture_output=True)
     REPORT_PATH.write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report))
 

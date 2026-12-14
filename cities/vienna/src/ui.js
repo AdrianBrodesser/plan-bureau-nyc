@@ -305,7 +305,7 @@ function cdVals(s) {
   CDS.forEach(f => {
     const d = CDD[f.id], bo = s.bor.find(x => x.id === f.b), B0 = BOROUGHS.find(x => x.id === f.b), base = CD_BASE[f.b];
     out[f.id] = {
-      pov: d.pov * bo.pov / base.pov, unemp: d.unemp * bo.unemp / base.unemp, burd: d.burd, dens: d.pop / f.sqmi, foreign: d.foreign, gb: d.gb, spo: d.vote ? d.vote['SPÖ'] : null, fpo: d.vote ? d.vote['FPÖ'] : null, o65: d.o65, bach: d.bach, crime: d.crime,
+      pov: d.pov * bo.pov / base.pov, unemp: d.unemp * bo.unemp / base.unemp, burd: d.burd, dens: d.pop / f.sqmi, foreign: d.foreign, ms: d.ms, net: d.net, gb: d.gb, spo: d.vote ? d.vote['SPÖ'] : null, fpo: d.vote ? d.vote['FPÖ'] : null, o65: d.o65, bach: d.bach, crime: d.crime,
       fpu: d.fp == null ? null : d.fp * (1 - (s.clim ? s.clim.protect : 0)), pub: bo.pubUnits * d.pop * d.burd / base.need, stores: bo.stores * d.pop * d.pov / base.poor, bsup: bo.support ?? s.support, pop: d.pop, units: d.units,
       ...(s.cx && s.cx.cd && s.cx.cd[f.id] ? (x => ({ rentI: x.rent, dispK: x.dispYr / (x.units * 0.8) * 1000, gp: x.gp * 100, hvi: x.hvi, heatK: x.heatYr / x.pop * 1e5, crimeD: x.crime })) (s.cx.cd[f.id]) : {}),
     };
@@ -313,15 +313,17 @@ function cdVals(s) {
   return out;
 }
 const DLAYERS = [
-  { id: 'pov', name: 'At risk of poverty (estimate)', f: v => pct(v), dyn: 1 },
-  { id: 'unemp', name: 'Unemployment (estimate)', f: v => pct(v), dyn: 1 },
+  { id: 'pov', name: 'At risk of poverty (derived)', f: v => pct(v), dyn: 1 },
+  { id: 'unemp', name: 'Unemployment (AMS)', f: v => pct(v), dyn: 1 },
+  { id: 'ms', name: 'On minimum income, 2023', f: v => pct(v) },
+  { id: 'net', name: 'Average net pay per employee, 2024', f: v => '€' + n0(v) },
   { id: 'spo', name: 'SPÖ vote, April 2025', f: v => pct(v) },
   { id: 'fpo', name: 'FPÖ vote, April 2025', f: v => pct(v) },
   { id: 'foreign', name: 'Foreign citizens', f: v => pct(v) },
-  { id: 'gb', name: 'Homes in council housing (estimate)', f: v => pct(v, 0) },
+  { id: 'gb', name: 'Homes in council housing', f: v => pct(v, 0) },
   { id: 'burd', name: 'Share of income spent on rent (estimate)', f: v => pct(v) },
   { id: 'dens', name: 'People per km²', f: v => n0(v) },
-  { id: 'o65', name: 'Residents 65+ (estimate)', f: v => pct(v) },
+  { id: 'o65', name: 'Residents 65+', f: v => pct(v) },
   { id: 'bach', name: 'Residents with a degree (estimate)', f: v => pct(v) },
   { id: 'crime', name: 'Offences per 1,000 (estimate)', f: v => v.toFixed(1) },
   { id: 'fpu', name: 'People exposed to river floods (estimate)', f: v => k1(v), dyn: 1 },
@@ -358,7 +360,7 @@ function mapView() {
           <div class="scalebar" id="mapScale"><i></i><span></span></div></div>
         <div class="legend"><span>${esc(L.name)}:</span>${RAMP.map((c, i) => `<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c}"></i>${i === 0 ? '≤' + esc(L.f(br[0])) : i === 4 ? '>' + esc(L.f(br[3])) : esc(L.f(br[i - 1])) + '–' + esc(L.f(br[i]))}</span>`).join('')}${vals.some(v => v == null) ? '<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:var(--panel2);border:1px solid var(--line)"></i>no data</span>' : ''}</div>
         <div class="legend"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--ink)"></span>key sites <span style="display:inline-block;width:10px;height:10px;background:var(--red)"></span> ≈2,000 public homes <span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--s3)"></span> city store <span style="display:inline-block;width:10px;height:10px;background:var(--park)"></span> parks &amp; woods</div>
-        <p class="note">Boundaries: City of Vienna open data (district boundaries, simplified). District data: ${esc(LIVE.cdMeta ? LIVE.cdMeta.src + ', ' + LIVE.cdMeta.asOf : 'City of Vienna and Statistik Austria')}. Population is official (1 January 2025); net pay, unemployment, council-housing share, poverty and flood exposure by district are estimates. Poverty and unemployment keep each district's pattern but move with your plan's area results. Plan homes go to districts by rent burden, grocery halls by poverty.</p></div>
+        <p class="note">Boundaries: City of Vienna open data (district boundaries, simplified). District data: ${esc(LIVE.cdMeta ? LIVE.cdMeta.src + ', ' + LIVE.cdMeta.asOf : 'City of Vienna and Statistik Austria')}. Official by district: population (1 January 2025), registered unemployed (AMS, monthly), net pay (2024), minimum-income recipients (2023), council flats (Wiener Wohnen open data) and residents 65+. Derived: the unemployment rate (per resident aged 15–64, scaled to Vienna's AMS rate) and the at-risk-of-poverty rate (Vienna's rate, half spread evenly and half by the minimum-income share). Rent burden, degrees, crime and flood exposure by district remain estimates. Poverty and unemployment keep each district's pattern but move with your plan's area results. Plan homes go to districts by rent burden, grocery halls by poverty.</p></div>
       <div class="card">
         <h2>${esc(cdName(sel))}</h2><p class="note">${esc(dd.nb)}</p>
         <table><tbody>

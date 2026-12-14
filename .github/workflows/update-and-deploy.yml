@@ -36,7 +36,7 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
         run: |
-          pip install --quiet pypdf
+          pip install --quiet pypdf openpyxl
           python scripts/update_data.py
           python cities/vienna/scripts/update_data.py
 

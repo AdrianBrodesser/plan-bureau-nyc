@@ -85,3 +85,9 @@ AMS unemployment 2025 by office: 20th 15.7%, 10th 15.6%, 11th 14.7%, 15th 14.5%;
 - cities/vienna/scripts/update_data.py: Eurostat population (AT13), fallback-safe; AMS etc. manual (data/manual.json).
 - Danube drawn along the 21/22 border.
 - Open: status-quo SPÖ vote ends ~32% (VWIN 32) — status quo narrowly loses; NYC start-support question still open.
+
+## 2026-12-14 (evening): real district data
+- data/district_real.json: AMS unemployed by district (Nov 2026, auto-refreshed monthly from 900_am_daten_pol_bez_MMYY.xlsx), net pay 2024,
+  minimum-income recipients 2023, council flats (OGD GEMBAUTENFLOGD, Vienna Living Map counts for 2,10,11,12,20,21,22,23 where OGD duplicates),
+  occupied dwellings 2023, residents 65+/15–64 (BIZ 2024). scripts/build_districts.py writes live.json cd.
+- Events log (14 entries), permit and fare back-tests, AMS city rate auto-refresh (parser tested on the real Nov 2026 PDF).

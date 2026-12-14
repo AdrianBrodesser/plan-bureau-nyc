@@ -5,6 +5,11 @@ const LIVE = (typeof LIVE_DATA !== 'undefined' && LIVE_DATA) || (() => { try { r
 function LV(k, d) { const x = LIVE.values && LIVE.values[k]; return x && typeof x.v === 'number' && isFinite(x.v) ? x.v : d; }
 // ===== DATA: every figure carries a source key (see SOURCES) or is marked as a model assumption =====
 const SOURCES = {
+  amsBez: ['AMS Wien: labour-market data by district, November 2026 (registered unemployed by district of residence)', 'https://www.ams.at/arbeitsmarktdaten-und-medien/arbeitsmarkt-daten-und-arbeitsmarkt-forschung/der-wiener-arbeitsmarkt'],
+  msBez: ['Stadt Wien: Wiener Mindestsicherung 2023, recipients by district', 'https://www.wien.gv.at/spezial/mindestsicherung/tabellenband/alle-beziehenden/'],
+  gembau: ['Stadt Wien open data: Wiener Wohnen council estates with number of flats (GEMBAUTENFLOGD)', 'https://data.wien.gv.at/daten/geo?service=WFS&request=GetFeature&version=1.1.0&typeName=ogdwien:GEMBAUTENFLOGD&srsName=EPSG:4326&outputFormat=json'],
+  dwellings: ['Stadt Wien statistics: occupied dwellings by district, 2023', 'https://www.wien.gv.at/statistik/verkehr-wohnen/tabellen/wohnungen-bewohnt-bez.html'],
+  biz: ['Stadt Wien: Bezirke in Zahlen 2024, district fact sheets (age groups)', 'https://www.wien.gv.at/statistik/bezirke/'],
   permitsSA: ['Statistik Austria: building permits 2024 and 2025, Vienna 9,145 and 8,906 homes in new buildings (2025 preliminary)', 'https://www.statistik.at/fileadmin/announcement/2026/04/20260424Baubewilligungen2025.pdf'],
   boris: ['Stadt Wien: after the record flood of September 2024 the Wien river basins at Auhof were rebuilt and their walls raised', 'https://www.wien.gv.at/umwelt/wienfluss-hochwasserschutz-ausgebaut'],
   ms2025: ['Stadt Wien press service, 3 December 2026: 146,983 people on minimum income in 2025 (−1.5%), rate 7.2% after 7.4%', 'https://presse.wien.gv.at/presse/2026/12/03/wiener-mindestsicherung-weniger-beziehende-2025-rueckgang-setzt-sich-2026-fort'],
@@ -79,13 +84,13 @@ const SOURCES = {
 
 // Five area groups of Vienna's 23 districts. Internal ids are kept from the shared engine.
 // pop: 1 Jan 2025 (Statistik Austria); units ≈ pop / 2.0 (average household size); inc: median net household income (model estimate
-// from district pay); pov: at-risk-of-poverty rate scaled to Vienna's ~25% (model estimate); unemp: scaled from AMS office rates (2025).
+// from district pay); pov: Vienna's ~25% at-risk-of-poverty rate, half spread evenly and half by the minimum-income share (2023); unemp: AMS registered unemployed per resident 15–64 (Nov 2026), scaled to Vienna's AMS rate.
 const BOROUGHS = [
-  { id: 'BX', name: 'South (10, 11, 12, 23)', pop: 561446, units: 280700, inc: 39000, pov: 30, unemp: 12.6, area: 95.1, src: 'pop,income,ams2025', derived: 'income, poverty and unemployment estimated' },
-  { id: 'BK', name: 'West (13–17)', pop: 390553, units: 195300, inc: 41000, pov: 27, unemp: 12.1, area: 95.4, src: 'pop,income,ams2025', derived: 'income, poverty and unemployment estimated' },
-  { id: 'MN', name: 'Inner districts (1–9)', pop: 444181, units: 236000, inc: 45000, pov: 22, unemp: 11.5, area: 40.4, src: 'pop,income,ams2025', derived: 'income, poverty and unemployment estimated' },
-  { id: 'QN', name: 'Across the Danube (21, 22)', pop: 417709, units: 200000, inc: 46000, pov: 21, unemp: 11.2, area: 146.7, src: 'pop,income,ams2025', derived: 'income, poverty and unemployment estimated' },
-  { id: 'SI', name: 'North-west (18, 19, 20)', pop: 214400, units: 110000, inc: 44000, pov: 25, unemp: 11.4, area: 37.0, src: 'pop,income,ams2025', derived: 'income, poverty and unemployment estimated' },
+  { id: 'BX', name: 'South (10, 11, 12, 23)', pop: 561446, units: 280700, inc: 39000, pov: 28.0, unemp: 13.3, area: 95.1, src: 'pop,income,ams2025', derived: 'unemployment from AMS district counts; poverty derived from the minimum-income share by district; income estimated' },
+  { id: 'BK', name: 'West (13–17)', pop: 390553, units: 195300, inc: 41000, pov: 25.0, unemp: 11.3, area: 95.4, src: 'pop,income,ams2025', derived: 'unemployment from AMS district counts; poverty derived from the minimum-income share by district; income estimated' },
+  { id: 'MN', name: 'Inner districts (1–9)', pop: 444181, units: 236000, inc: 45000, pov: 21.3, unemp: 9.6, area: 40.4, src: 'pop,income,ams2025', derived: 'unemployment from AMS district counts; poverty derived from the minimum-income share by district; income estimated' },
+  { id: 'QN', name: 'Across the Danube (21, 22)', pop: 417709, units: 200000, inc: 46000, pov: 25.0, unemp: 12.3, area: 146.7, src: 'pop,income,ams2025', derived: 'unemployment from AMS district counts; poverty derived from the minimum-income share by district; income estimated' },
+  { id: 'SI', name: 'North-west (18, 19, 20)', pop: 214400, units: 110000, inc: 44000, pov: 24.6, unemp: 10.6, area: 37.0, src: 'pop,income,ams2025', derived: 'unemployment from AMS district counts; poverty derived from the minimum-income share by district; income estimated' },
 ];
 
 // The 23 districts (Bezirke)

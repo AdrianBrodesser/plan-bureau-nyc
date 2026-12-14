@@ -1,15 +1,131 @@
 [
- {"added": "2026-12-14", "real": "3 December 2026: 146,983 people received Vienna's minimum income on average in 2025, 1.5% fewer than in 2024; the share of the population fell from 7.4% to 7.2%.", "game": "The Food section starts from about 147,000 people on minimum income. The new federal Sozialhilfe rules in January 2027 apply to this group, and you decide in the first quarter how Vienna writes them into its own law.", "src": ["ms2025", "sozialhilfeNeu", "shPlan"]},
- {"added": "2026-12-14", "real": "November 2026: Vienna's unemployment rate was 11.6% (AMS, national method), 0.2 points lower than a year earlier; 124,277 people were registered unemployed and 33,727 were in training.", "game": "The game starts from 11.6% unemployment. The monthly data refresh now reads the newest AMS Vienna report and updates this figure.", "src": ["amsRep", "amsNov"]},
- {"added": "2026-12-14", "real": "October 2026: Wiener Linien confirmed that the annual pass rises from €467 to €483.10 in 2027 and will follow inflation from now on.", "game": "The fare law's status quo (\"€467 annual pass\") now means a pass that rises with inflation each year.", "src": ["pass2027", "fares2026"]},
- {"added": "2026-12-14", "real": "Autumn 2026: the 2027 draft budget plans €22.24B of spending and €1.46B of new borrowing, after a 2025 deficit of €2.84B. Debt is expected to reach about €18.4B at the end of 2027.", "game": "The game starts with about €17B of debt and a borrowing path that falls from €1.46B in 2027. Borrowing beyond it strains the Stability Pact; four deficit quarters in a row freeze new spending.", "src": ["budget27", "ra2025", "stabpakt"]},
- {"added": "2026-12-14", "real": "1 July 2026: the overnight tax rose from 3.2% to 5%; a second step to 8% follows in July 2027. The housing-promotion contribution rose from 1% to 1.5% of payroll on 1 January 2026.", "game": "Both levies are on the Taxes page at their 2027 rates. Raising them further is a City Council vote; NEOS opposes new levy rises.", "src": ["ortstaxe", "wbf"]},
- {"added": "2026-12-14", "real": "April 2026: Statistik Austria counted 8,906 homes approved in new buildings in Vienna in 2025 (preliminary), after 9,145 in 2024 and 13,218 in 2022.", "game": "Private building starts at this low. A new check on the Sources page replays 2022–2025: the model misses the slump, because it has no interest-rate channel.", "src": ["permitsSA", "permits"]},
- {"added": "2026-12-14", "real": "1 April 2026: the Vienna reference rent rose from €6.67 to €6.74 per m². Under the federal rent brake, regulated rents may rise at most 1% in 2026 and 2% in 2027.", "game": "Council-housing rents start under the rent brake. Each spring you decide whether Wiener Wohnen raises them as far as allowed or freezes them.", "src": ["richtwert", "rentBrake"]},
- {"added": "2026-12-14", "real": "January 2026: the annual pass rose from €365 to €467, the first rise since 2012. Season tickets saw a wave of cancellations in November 2025 but recovered quickly.", "game": "A new check on the Sources page forecasts 2026 ridership from the game's fare response: about 894 million passengers. Wiener Linien publishes the real figure in early 2027.", "src": ["fares2026", "wlBilanz"]},
- {"added": "2026-12-14", "real": "2025: Wiener Linien carried 903 million passengers, 3.4% more than in 2024 but still below the more than 960 million before the pandemic; a record 1.34 million people held a season ticket.", "game": "U-Bahn, tram and bus ridership starts at 903 million a year.", "src": ["wlBilanz"]},
- {"added": "2026-12-14", "real": "27 April 2025: the SPÖ won 39.4% in the City Council election (43 of 100 seats) and renewed its coalition with NEOS. The FPÖ came second with 22 seats.", "game": "The City Council starts with SPÖ 43, Greens 15, NEOS 10 and FPÖ plus ÖVP 32; you need 51 votes. The SPÖ was strongest in Brigittenau, Favoriten and Meidling, which shapes the map's vote layer and who supports you.", "src": ["vote2025", "vote2025hi"]},
- {"added": "2026-12-14", "real": "2025: the first stage of the U2/U5 was confirmed for 2030 instead of 2026, and the second stage was postponed to save money.", "game": "The U2/U5 opens in 2030 in the game. Bringing stage 2 forward is a project you can propose, but it needs the federal government, which pays half.", "src": ["u2u5", "u2u5cost"]},
- {"added": "2026-12-14", "real": "September 2024: Storm Boris brought record rain; up to 440,000 litres a second flowed through the Wien river, and the Auhof retention basins reached their limit for the first time. The city has since rebuilt the basins and raised their walls.", "game": "Floods in the game come from cloudbursts and the Wien river rather than the Danube, and grow about 1% a year. Flood and heavy-rain protection in the Plan lowers the damage.", "src": ["boris"]},
- {"added": "2026-12-14", "real": "July 2024: a Building Code change limited the short-term rental of whole flats to 90 days a year without a permit, and banned it in residential zones.", "game": "This is the status quo of the \"Short-term rentals\" law. A full ban or stronger enforcement returns flats to long-term tenants over time.", "src": ["airbnb"]}
+ {
+  "added": "2026-12-14",
+  "real": "Official district figures: AMS counted 124,277 registered unemployed in November 2026, from 405 in the 1st district to 16,441 in Favoriten. Minimum-income recipients (2023), net pay (2024), council flats and residents 65+ are now available for all 23 districts.",
+  "game": "The map now uses these instead of estimates: unemployment by district (refreshed monthly from AMS), net pay, the minimum-income share, the council-housing share and older residents. Poverty by district is derived from the minimum-income share. Rent burden, degrees, crime and flood exposure by district are still estimates and are marked as such.",
+  "src": [
+   "amsBez",
+   "msBez",
+   "incomeBez",
+   "gembau",
+   "dwellings",
+   "biz"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "3 December 2026: 146,983 people received Vienna's minimum income on average in 2025, 1.5% fewer than in 2024; the share of the population fell from 7.4% to 7.2%.",
+  "game": "The Food section starts from about 147,000 people on minimum income. The new federal Sozialhilfe rules in January 2027 apply to this group, and you decide in the first quarter how Vienna writes them into its own law.",
+  "src": [
+   "ms2025",
+   "sozialhilfeNeu",
+   "shPlan"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "November 2026: Vienna's unemployment rate was 11.6% (AMS, national method), 0.2 points lower than a year earlier; 124,277 people were registered unemployed and 33,727 were in training.",
+  "game": "The game starts from 11.6% unemployment. The monthly data refresh now reads the newest AMS Vienna report and updates this figure.",
+  "src": [
+   "amsRep",
+   "amsNov"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "October 2026: Wiener Linien confirmed that the annual pass rises from €467 to €483.10 in 2027 and will follow inflation from now on.",
+  "game": "The fare law's status quo (\"€467 annual pass\") now means a pass that rises with inflation each year.",
+  "src": [
+   "pass2027",
+   "fares2026"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "Autumn 2026: the 2027 draft budget plans €22.24B of spending and €1.46B of new borrowing, after a 2025 deficit of €2.84B. Debt is expected to reach about €18.4B at the end of 2027.",
+  "game": "The game starts with about €17B of debt and a borrowing path that falls from €1.46B in 2027. Borrowing beyond it strains the Stability Pact; four deficit quarters in a row freeze new spending.",
+  "src": [
+   "budget27",
+   "ra2025",
+   "stabpakt"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "1 July 2026: the overnight tax rose from 3.2% to 5%; a second step to 8% follows in July 2027. The housing-promotion contribution rose from 1% to 1.5% of payroll on 1 January 2026.",
+  "game": "Both levies are on the Taxes page at their 2027 rates. Raising them further is a City Council vote; NEOS opposes new levy rises.",
+  "src": [
+   "ortstaxe",
+   "wbf"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "April 2026: Statistik Austria counted 8,906 homes approved in new buildings in Vienna in 2025 (preliminary), after 9,145 in 2024 and 13,218 in 2022.",
+  "game": "Private building starts at this low. A new check on the Sources page replays 2022–2025: the model misses the slump, because it has no interest-rate channel.",
+  "src": [
+   "permitsSA",
+   "permits"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "1 April 2026: the Vienna reference rent rose from €6.67 to €6.74 per m². Under the federal rent brake, regulated rents may rise at most 1% in 2026 and 2% in 2027.",
+  "game": "Council-housing rents start under the rent brake. Each spring you decide whether Wiener Wohnen raises them as far as allowed or freezes them.",
+  "src": [
+   "richtwert",
+   "rentBrake"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "January 2026: the annual pass rose from €365 to €467, the first rise since 2012. Season tickets saw a wave of cancellations in November 2025 but recovered quickly.",
+  "game": "A new check on the Sources page forecasts 2026 ridership from the game's fare response: about 894 million passengers. Wiener Linien publishes the real figure in early 2027.",
+  "src": [
+   "fares2026",
+   "wlBilanz"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "2025: Wiener Linien carried 903 million passengers, 3.4% more than in 2024 but still below the more than 960 million before the pandemic; a record 1.34 million people held a season ticket.",
+  "game": "U-Bahn, tram and bus ridership starts at 903 million a year.",
+  "src": [
+   "wlBilanz"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "27 April 2025: the SPÖ won 39.4% in the City Council election (43 of 100 seats) and renewed its coalition with NEOS. The FPÖ came second with 22 seats.",
+  "game": "The City Council starts with SPÖ 43, Greens 15, NEOS 10 and FPÖ plus ÖVP 32; you need 51 votes. The SPÖ was strongest in Brigittenau, Favoriten and Meidling, which shapes the map's vote layer and who supports you.",
+  "src": [
+   "vote2025",
+   "vote2025hi"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "2025: the first stage of the U2/U5 was confirmed for 2030 instead of 2026, and the second stage was postponed to save money.",
+  "game": "The U2/U5 opens in 2030 in the game. Bringing stage 2 forward is a project you can propose, but it needs the federal government, which pays half.",
+  "src": [
+   "u2u5",
+   "u2u5cost"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "September 2024: Storm Boris brought record rain; up to 440,000 litres a second flowed through the Wien river, and the Auhof retention basins reached their limit for the first time. The city has since rebuilt the basins and raised their walls.",
+  "game": "Floods in the game come from cloudbursts and the Wien river rather than the Danube, and grow about 1% a year. Flood and heavy-rain protection in the Plan lowers the damage.",
+  "src": [
+   "boris"
+  ]
+ },
+ {
+  "added": "2026-12-14",
+  "real": "July 2024: a Building Code change limited the short-term rental of whole flats to 90 days a year without a permit, and banned it in residential zones.",
+  "game": "This is the status quo of the \"Short-term rentals\" law. A full ban or stronger enforcement returns flats to long-term tenants over time.",
+  "src": [
+   "airbnb"
+  ]
+ }
 ]

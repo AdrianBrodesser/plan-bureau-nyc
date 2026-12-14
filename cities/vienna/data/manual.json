@@ -421,5 +421,36 @@
   "url": "",
   "verified": "2026-12-14",
   "reviewMonths": 12
+ },
+ "amsBez": {
+  "label": "amsBez",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": null,
+  "autoUpdates": "district unemployment"
+ },
+ "msBez": {
+  "label": "msBez",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "gembau": {
+  "label": "gembau",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "dwellings": {
+  "label": "dwellings",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "biz": {
+  "label": "biz",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
  }
 }

@@ -14,7 +14,11 @@ jobs:
           mkdir -p probe && cd probe
           UA="Mozilla/5.0 (compatible; PlanBureauVienna-probe/1.0)"
           get() { curl -sSL -A "$UA" --max-time 75 -o "$1" "$2" || echo "FAIL $2" >> fails.txt; sleep 2; }
-          for n in $(seq 1 23); do b=$(printf %02d $n); get biz_$b.pdf "https://www.wien.gv.at/pdf/ma23/bezirke-in-zahlen-$n-2024.pdf"; sleep 4; done
+          get gb1.json "https://data.wien.gv.at/daten/geo?service=WFS&request=GetFeature&version=1.1.0&typeName=ogdwien:GEMBAUTENFLOGD&srsName=EPSG:4326&outputFormat=json"
+          get gb2.json "https://data.wien.gv.at/daten/geo?service=WFS&request=GetFeature&version=1.1.0&typeName=ogdwien:GEMEINDEBAUOGD&srsName=EPSG:4326&outputFormat=json"
+          get caps.xml "https://data.wien.gv.at/daten/geo?service=WFS&request=GetCapabilities&version=1.1.0"
+          get wohnungen.html "https://www.wien.gv.at/statistik/verkehr-wohnen/tabellen/wohnungen-bewohnt-bez.html"
+          for n in $(seq 1 23); do b=$(printf %02d $n); get biz_$b.pdf "https://www.wien.gv.at/pdf/ma23/bezirke-in-zahlen-$n-2024.pdf"; sleep 20; done
           ls -la
       - name: Extract and report
         run: python3 .github/probe_extract.py probe

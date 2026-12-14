@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Refresh the live figures that Plan Bureau Vienna starts from.
+
+Source (public, no key needed):
+  * Eurostat, population on 1 January by NUTS 2 region (demo_r_d2jan, region AT13 = Vienna).
+
+Other starting figures (AMS unemployment, district data, budget) are checked by hand on the
+schedule in data/manual.json; the site flags them when a check is due.
+
+Safety rules: a figure is only replaced when the new value is inside sane bounds and has not
+jumped too far from the previous value. Anything that fails keeps its old value and is listed in
+data/update_report.md. The script never exits with an error because a source is down.
+
+Usage:
+  python cities/vienna/scripts/update_data.py            # fetch and update data/live.json
+  python cities/vienna/scripts/update_data.py --dry-run  # fetch and report, write nothing
+"""
+import argparse, datetime as dt, json, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIVE_PATH = ROOT / "data" / "live.json"
+REPORT_PATH = ROOT / "data" / "update_report.md"
+UA = "PlanBureauVienna-data-updater/1.0"
+EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan"
+            "?geo=AT13&sex=T&age=TOTAL&unit=NR&format=JSON&lang=EN")
+BOUNDS = {"city.pop": (1_800_000, 2_400_000, 0.05)}
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def latest_jsonstat(d):
+    """Return (year, value) for the latest period in a single-series Eurostat JSON-stat answer."""
+    idx = d["dimension"]["time"]["category"]["index"]
+    by_pos = {pos: year for year, pos in idx.items()}
+    vals = {int(k): v for k, v in d["value"].items()}
+    pos = max(vals)
+    return by_pos[pos], vals[pos]
+
+
+def accept(key, new, old):
+    lo, hi, jump = BOUNDS[key]
+    if not (lo <= new <= hi):
+        return False, f"outside bounds {lo}–{hi}"
+    if old and abs(new - old) / old > jump:
+        return False, f"jumped more than {int(jump * 100)}% from {old}"
+    return True, ""
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
+    live = json.loads(LIVE_PATH.read_text(encoding="utf-8"))
+    vals = live.setdefault("values", {})
+    today = dt.date.today().isoformat()
+    report = [f"# Vienna data update {today}", ""]
+    try:
+        year, v = latest_jsonstat(fetch_json(EUROSTAT))
+        old = (vals.get("city.pop") or {}).get("v")
+        ok, why = accept("city.pop", v, old)
+        if ok:
+            vals["city.pop"] = {"v": v, "asOf": f"{year}-01-01", "src": "Eurostat (demo_r_d2jan, AT13)",
+                                "url": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table",
+                                "method": "auto", "fetched": today}
+            report.append(f"- city.pop: {old} → {v} (1 January {year})")
+        else:
+            report.append(f"- city.pop: kept {old}; new value {v} rejected ({why})")
+    except Exception as e:  # source down or format changed: keep the old value
+        report.append(f"- city.pop: kept old value; fetch failed ({type(e).__name__}: {e})")
+    live["generated"] = today
+    if a.dry_run:
+        print("\n".join(report)); return
+    LIVE_PATH.write_text(json.dumps(live, ensure_ascii=False, indent=1), encoding="utf-8")
+    REPORT_PATH.write_text("\n".join(report) + "\n", encoding="utf-8")
+    print("\n".join(report))
+
+
+if __name__ == "__main__":
+    main()

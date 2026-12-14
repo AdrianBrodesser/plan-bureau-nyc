@@ -230,8 +230,8 @@ const HIST = {
 
 const CITIES = [
   { id: 'nyc', name: 'New York City', sub: 'Ready to play', ready: true },
+  { id: 'vie', name: 'Vienna', sub: 'Ready to play', ready: true, href: 'vienna/' },
   { id: 'ber', name: 'Berlin', sub: 'Coming next: data in preparation', ready: false },
-  { id: 'vie', name: 'Vienna', sub: 'Coming next: data in preparation', ready: false },
   { id: 'lon', name: 'London', sub: 'Coming next: data in preparation', ready: false },
 ];
 

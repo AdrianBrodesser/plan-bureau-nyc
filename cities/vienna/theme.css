@@ -1,0 +1,120 @@
+
+/* ===== Vienna layer (appended after the shared shell CSS) =====
+   VOICE Red Vienna, 1920s: the city as builder; plain, civic, confident
+   IDEA a Gemeindebau façade: the city's own red, white render, black iron, a little Secession gold
+   PICTURE the start page: white inscription lettering on Vienna red over the Karl-Marx-Hof arches
+   COLOUR Wiener Rot #C8102E, white #FFFFFF, iron black #1A1A1A, Secession gold #C9A13B, lime render #EEEBE5
+   TYPE Jost (geometric 1920s sans, Futura's cousin) for everything; inscriptions in wide capitals
+   LAYOUT square corners, rectilinear Wiener Werkstätte grid, hard black shadows kept for the press-down buttons */
+:root{
+--plum:#C8102E;--gold:#FFFFFF;--flame:#C9A13B;--off:#1A1A1A;--vred:#C8102E;--vredd:#9E0C24;--vgold:#C9A13B;
+--bg:light-dark(#EEEBE5,#141313);--panel:light-dark(#FFFFFF,#1F1D1D);--panel2:light-dark(#F7E4E6,#3A1A1F);--ink:light-dark(#1A1A1A,#F4F2EE);--ink2:light-dark(#4A4545,#CFC9C2);--line:light-dark(#CFC8BE,#4A4444);--rule:light-dark(#1A1A1A,#F4F2EE);
+--paper:light-dark(#FFFFFF,#1F1D1D);--navy:light-dark(#C8102E,#FF8A97);--navyd:#C8102E;--orange:#C9A13B;--yellow:#C9A13B;--pink:light-dark(#F2B8BF,#B4505E);
+--red:#C8102E;--redtx:light-dark(#A30D26,#FF8A97);--redfill:#C8102E;--redbg:light-dark(#F7D7DB,#4C1820);--good:light-dark(#1B6B3A,#8FDDA9);--goodbg:light-dark(#DDEBDD,#20392A);--warn:light-dark(#7A5300,#F0C46A);--warnbg:light-dark(#F4E6C4,#45391C);
+--band:light-dark(#C8102E,#9E0C24);--onbg:light-dark(#1A1A1A,#FFFFFF);--onfg:light-dark(#FFFFFF,#1A1A1A);
+--s1:light-dark(#C8102E,#FF8A97);--s2:light-dark(#1A1A1A,#F4F2EE);--s3:light-dark(#2F6E8E,#8CCBE8);--s4:light-dark(#8A6A1E,#E3C46E);
+--r0:light-dark(#F6DCDF,#4A1A21);--r1:light-dark(#EBA9B1,#76222F);--r2:light-dark(#DC6B7A,#A62A3D);--r3:light-dark(#C21F38,#D9485E);--r4:light-dark(#7A0A1B,#FF9AA6);
+--water:light-dark(#B9CFDA,#1E3440);--park:light-dark(#CBD5B5,#2C3A2A);--land:light-dark(#F7F4EF,#2A2727);
+--head:"Jost","Futura","Century Gothic",Arial,sans-serif;--hand:"Jost","Futura","Century Gothic",Arial,sans-serif;
+--display:"Jost","Futura","Century Gothic",Arial,sans-serif;--text:"Jost","Futura","Century Gothic",Arial,sans-serif}
+body{font-size:16px;letter-spacing:.003em}
+/* headings in the shared CSS ask for weight 400 (the NYC slab face has one weight); Jost is set heavier here */
+h1,h2,h3,.ph,.bigq,.unum,.prostats b,.qtr,.brand,.rail .railhead,.card>h2:first-child,.card>.row.sp:first-child>h2,.modal .card>h2:first-child,.plab,#begin,.tip b,.upd time,.teach-h,.cfhead h1,.myth .mq,.qq,.gloop li::before,.pctl .plab,main>.view>h1:not(.ph)[data-no]::before,.kpi .v,.sl output{font-weight:700!important;font-stretch:100%!important}
+h1,h2,h3,.kpi .v{letter-spacing:-.005em}
+/* square, rectilinear: Wiener Werkstätte rather than rounded posters */
+.btn,.chip,.card,.toy,.dside,.subform,#pop,.tt,.tip,.opt,.modal .card,.pctl,.teach,.myth,.bigq,.rail .railsub,#tabs .railsub,.city,.seg button,.kpi,.cmtxt{border-radius:0!important}
+.btn{border:2px solid var(--off);background:#FFFFFF;color:var(--off);box-shadow:4px 4px 0 var(--off);font-weight:600}
+.btn:not(.go):not(.proGo):hover,.btn:hover{background:#FFFFFF}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:#F4F2EE;box-shadow:4px 4px 0 #000}}
+:root[data-theme=dark] .btn{border-color:#F4F2EE;box-shadow:4px 4px 0 #000}
+.btn.go,.btn.subst,.teach .btn.teach-b,.bar .btn.go,.btn.drun,.btn.proGo{background:var(--vred);color:#FFFFFF;border-color:var(--off)}
+.btn.go:hover,.btn.subst:hover,.teach .btn.teach-b:hover,.bar .btn.go:hover,.btn.proGo:hover{background:var(--vred)}
+.bar .btn,.btn.proAlt,.btn.queued.has{background:#FFFFFF;color:var(--off);border-color:var(--off)}
+.btn.queued b,.dnav a b{background:var(--vred);color:#FFFFFF}
+:focus-visible{outline:3px solid var(--vgold)}
+.bar :focus-visible,.rail :focus-visible,.hero :focus-visible{outline-color:#FFFFFF}
+/* bar: the red flag band with a thin gold rule */
+.bar{background:var(--vred);color:#FFFFFF;border-bottom:4px solid var(--vgold);box-shadow:0 3px 0 var(--off)}
+.qtr{color:#FFFFFF;text-shadow:none;letter-spacing:.04em}
+.bar .brand,.ptop .brand{color:#FFFFFF;text-shadow:none;text-transform:uppercase;letter-spacing:.12em;font-size:16px}
+.bar .chip{border-color:rgba(255,255,255,.7);color:#FFFFFF}
+.bar .chip b{color:#FFFFFF}
+.bar .chip.dec{background:#FFFFFF;color:var(--vred);border-color:var(--off)}
+.bar .chip.inv{background:var(--off);color:#FFFFFF}
+.prog span.on{background:#FFFFFF}.prog span.now{background:var(--vgold)}
+/* rail: black iron with white lettering, the open department marked in red */
+.rail .railhead{background:var(--vred);color:#FFFFFF;text-shadow:none;border-bottom:4px solid var(--vgold);text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+.rail .railhead small{color:#FFFFFF;letter-spacing:.02em;text-transform:none}
+.rail button,.tabs button{color:#F4F2EE}
+.rail button:hover{color:#FFFFFF;background:#2C2A2A}
+.rail button .no{color:var(--vgold)}
+.rail button[aria-selected=true],.tabs button[aria-selected=true]{background:#FFFFFF;color:var(--off);box-shadow:inset 6px 0 0 var(--vred)}
+.rail .railsub,.railsub,#tabs .railsub{background:var(--vred);color:#FFFFFF;border:2px solid #FFFFFF;box-shadow:3px 3px 0 var(--vgold)}
+.rail .railsub:hover{box-shadow:3px 3px 0 var(--vgold)}
+/* page headings: no offset shadow; a red bar and a gold hairline instead */
+main>.view>h1:not(.ph),.view>.learn>h1,.cfhead h1{text-shadow:none}
+main>.view>h1:not(.ph)[data-no]::before{color:var(--redtx)}
+main>.view>h1:not(.ph)::after,.view>.learn>h1::after,.cfhead::after{background:linear-gradient(90deg,var(--vred) 0 120px,var(--vgold) 120px 124px,transparent 124px)}
+.card>h2:first-child,.card>.row.sp:first-child>h2,.modal .card>h2:first-child{background:var(--band);color:#FFFFFF;font-size:16px;letter-spacing:.02em}
+.card>h2:first-child .qm,.card>.row.sp:first-child>h2 .qm,.modal .card>h2:first-child .qm{color:#FFFFFF;border-color:#FFFFFF}
+.card>h2:first-child .qm:hover,.card>h2:first-child .qm:focus-visible{background:#FFFFFF;color:var(--vred)}
+.cft .grp td{background:var(--band);color:#FFFFFF}
+.kpi.sel{outline:3px solid var(--vred)}
+.modal .card{border:2px solid var(--off);border-top:10px solid var(--vred);box-shadow:8px 8px 0 var(--off)}
+.toy,.dside,.subform,#pop{border:2px solid var(--off);box-shadow:5px 5px 0 var(--vred)}
+.tt{background:var(--off);color:#FFFFFF;border-left:5px solid var(--vred)}
+.tip{border:2px solid var(--off);border-left:10px solid var(--vred)}
+.calq.now,.gcol.gin{box-shadow:5px 5px 0 var(--vred)}
+.gcol.gout{color:#FFFFFF}.gcol.gout .gnode b{color:#FFFFFF}
+.gloop li::before{color:var(--redtx);text-shadow:none}
+.gback,.gloopback span{font-weight:600;font-size:16px;color:var(--redtx)}
+.cmtxt{border-left:8px solid var(--vred)}
+.opt.on{border:2px solid var(--off);box-shadow:inset 8px 0 0 var(--vred),4px 4px 0 var(--off)}
+.opt.on::after{font:600 14px/1.2 var(--text);color:#FFFFFF;background:var(--vred);border:0;padding:3px 8px;letter-spacing:.04em}
+.dchip.on::before{background:var(--vred);border-color:var(--vred)}
+.steps button.on{background:var(--vred);color:#FFFFFF}
+.bigq{color:var(--redtx);border:3px solid var(--vred)}
+.myth{background:var(--vred);color:#FFFFFF;border:2px solid var(--off);box-shadow:6px 6px 0 var(--off)}
+.myth .mq{color:#FFFFFF}.myth::after{color:#FFFFFF;font:600 15px var(--text)}
+.unum{color:var(--redtx);text-shadow:none}
+.prostats b{color:var(--vred);text-shadow:none}
+.ingame{border-left:8px solid var(--vred)}
+.bg-red{background:var(--vred);color:#FFFFFF}.bg-red h2{text-shadow:none;color:#FFFFFF}
+.bg-black{color:#FFFFFF}.bg-black h2{color:#FFFFFF;text-shadow:none}
+.bg-paper{--ink:#FFFFFF;--ink2:#F4E4E6;--paper:#C8102E;--bg:#C8102E;background:var(--vred);color:#FFFFFF}
+.bg-paper h2{color:#FFFFFF;text-shadow:none}
+#prologue[data-bg=paper] .prodots{color:#FFFFFF}
+.pronext{font:600 19px/1 var(--text)}
+.intro .ill{background:var(--vred)}.intro .ill .red{fill:var(--off)}.intro .ill .pap{fill:var(--vred)}
+#prologue .proskip,#prologue[data-bg=black] .proskip{background:#FFFFFF;color:var(--off)}
+input[type=checkbox],input[type=radio]{accent-color:var(--vred)}
+.bg-black .qm,.gcol.gout .qm{color:#FFFFFF;border-color:#FFFFFF}
+/* ===== the start page: a Gemeindebau façade ===== */
+.start{background:var(--off);color:#FFFFFF}
+.start .note{color:#E6E0D8}
+.hero{background:var(--vred);color:#FFFFFF;background-image:none}
+.ptop{border-bottom:3px solid #FFFFFF}
+.ptop .brand .star{fill:#FFFFFF}
+.start .wrap .slogan,.slogan{transform:none;margin:0 0 10px;color:#FFFFFF;font:600 clamp(15px,1.4vw,18px)/1.3 var(--text);letter-spacing:.14em;text-transform:uppercase;border-top:3px solid var(--vgold);padding-top:8px}
+.slogan::after{display:none}
+.ph,.start .ph{font:800 clamp(52px,8.4vw,132px)/.9 var(--head);color:#FFFFFF;text-shadow:none;text-transform:uppercase;letter-spacing:.035em;max-width:8ch;margin:8px 0 24px}
+#start .plead,.plead{background:#FFFFFF;color:var(--off);border-left:10px solid var(--off);transform:none;font-weight:500}
+.pctl{background:#FFFFFF;color:var(--off);border:2px solid var(--off);box-shadow:8px 8px 0 var(--vgold)}
+.pctl .plab{color:var(--off);text-transform:uppercase;letter-spacing:.1em;font-size:14px}
+.city.on,.seg button.on{background:var(--vred);color:#FFFFFF;border-color:var(--off)}
+#begin{font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+.teach{background:#FFFFFF;color:var(--off);border:2px solid var(--off);box-shadow:8px 8px 0 var(--vred);transform:none}
+.teach .btn.teach-b{background:var(--vred);color:#FFFFFF}
+.chero h1.ph{color:var(--ink);text-shadow:none;letter-spacing:.02em}
+.skyline path{fill:var(--off)}
+/* the shield of Vienna replaces the star */
+.star{display:none}
+.vshield{width:20px;height:24px;flex:none}
+.pgfx{position:relative;z-index:3}
+.skyline{height:clamp(70px,8vw,140px)}
+.city{background:#FFFFFF;border:2px solid var(--off)}
+.city:disabled{background:#F1EEE9;opacity:.75}
+.city.on{background:var(--vred);color:#FFFFFF}
+.hero>.wrap{position:relative;z-index:3}
+.hero .skyline{z-index:1}
+@media (min-width:900px){.bar .brand{letter-spacing:.06em;font-size:14.5px;white-space:nowrap}}

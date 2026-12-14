@@ -1,0 +1,381 @@
+{
+ "pop": {
+  "label": "Statistik Austria / Stadt Wien: 2,028,289 residents on 1 January 2025; population by district",
+  "url": "https://www.wien.gv.at/statistik/bevoelkerung",
+  "verified": "2026-12-14",
+  "reviewMonths": 12,
+  "autoUpdates": "city.pop"
+ },
+ "popStat": {
+  "label": "Stadt Wien statistics: 36.4% of residents were foreign citizens on 1 January 2025",
+  "url": "https://www.wien.gv.at/statistik/bevoelkerung",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "income": {
+  "label": "Statistik Austria wage-tax statistics 2018: median net pay per employee by district (Stadt Wien table)",
+  "url": "https://www.wien.gv.at/statistik/arbeit",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "poverty": {
+  "label": "Statistik Austria, EU-SILC 2025: 16% at risk of poverty in Austria; median household income €51,152",
+  "url": "https://www.statistik.at/fileadmin/announcement/2026/04/20260429Armut2025.pdf",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wienArmut": {
+  "label": "ORF Wien: 29% of Viennese at risk of poverty or social exclusion (Austria 19%)",
+  "url": "https://wien.orf.at/stories/3352477/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "vote2025": {
+  "label": "Stadt Wien electoral office: City Council election of 27 April 2025, results by district",
+  "url": "https://www.wien.gv.at/wahlergebnis/en/GR251/index.html",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "amsNov": {
+  "label": "AMS Wien labour-market statistics: 11.6% unemployment in November 2026 (national method)",
+  "url": "https://www.ams.at/regionen/wien",
+  "verified": "2026-12-14",
+  "reviewMonths": 3
+ },
+ "ams2025": {
+  "label": "AMS Wien: 2025 unemployment by AMS office, 9.6% to 15.7% (20th district highest); Vienna 11.9%",
+  "url": "https://www.ams.at/regionen/wien",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "budget27": {
+  "label": "ORF Wien: 2027 draft budget, €22.24B spending, €1.46B deficit, debt about €18.4B at the end of 2027",
+  "url": "https://wien.orf.at/stories/3380758/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "ra2025": {
+  "label": "ORF Wien: 2025 accounts, deficit €2.84B (budgeted €2.2B)",
+  "url": "https://wien.orf.at/stories/3354720/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "stadtRH": {
+  "label": "ORF Wien: City Court of Audit sees €7.3B consolidation need; debt forecast €20.24B in 2030",
+  "url": "https://wien.orf.at/stories/3381195/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "debt2025": {
+  "label": "Vienna City Council minutes, 22 June 2026: debt €14.4B at the end of 2025 (€6.4B in 2015)",
+  "url": "https://www.wien.gv.at/mdb/gr/2026/gr-016-w-2026-06-22-044.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "budget": {
+  "label": "Stadt Wien finance department: 2026 budget, €19.51B receipts and €22.13B payments",
+  "url": "https://wien.gv.at/spezial/leistungsberichte/leistungsberichte-der-magistratsdienststellen/magistratsabteilung-5-finanzwesen/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "ertragsanteile": {
+  "label": "Vienna Landtag minutes, 24 March 2026: shared federal taxes for Vienna rose from €5.8B (2021) to €8.5B (2025)",
+  "url": "https://www.wien.gv.at/mdb/ltg/2026/ltg-010-w-2026-03-24-056.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "stabpakt": {
+  "label": "Austrian Stability Pact 2025 (LGBl. für Wien 10/2026): deficit paths for federal state, states and municipalities",
+  "url": "https://www.ris.bka.gv.at/Dokumente/Landesnormen/LWI40018055/LWI40018055.pdf",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "ortstaxe": {
+  "label": "ORF Wien: overnight tax rises from 3.2% to 5% on 1 July 2026, then to 8% in July 2027",
+  "url": "https://wien.orf.at/stories/3320996/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "wbf": {
+  "label": "Vienna Landtag minutes, 28 April 2026: housing-promotion contribution raised from 1% to 1.5% of payroll on 1 January 2026, about €235M a year more",
+  "url": "https://www.wien.gv.at/mdb/ltg/2026/ltg-011-w-2026-04-28-016.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "dga": {
+  "label": "ORF Wien: the employer levy for the U-Bahn (Dienstgeberabgabe) stays at €2 per employee per week; no new levies in 2027",
+  "url": "https://wien.orf.at/stories/3378466/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "fares2026": {
+  "label": "ORF Wien: annual pass €467 from January 2026 (+27.85%), parking permit €13 a month, about €285M more a year",
+  "url": "https://wien.orf.at/stories/3319878",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "leerstand": {
+  "label": "Falter: why Vienna's SPÖ no longer backs a vacancy levy (2 February 2026)",
+  "url": "https://www.falter.at/morgen/20260202/warum-die-wiener-spoe-ploetzlich-nicht-mehr-fuer-eine-leerstandsabgabe-ist",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wlBilanz": {
+  "label": "Wiener Linien annual results 2025: 903 million passengers, 2.47 million a day, 1.34 million season-ticket holders",
+  "url": "https://www.wienerlinien.at/news/bilanz-2025",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "u2u5": {
+  "label": "Wiener Linien: U2 to Matzleinsdorfer Platz and U5 to Frankhplatz open in 2030; stage 2 postponed",
+  "url": "https://www.wienerlinien.at/news/update-oeffi-ausbau-u2xu5",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "u2u5cost": {
+  "label": "ORF Wien: first stage of U2/U5 to cost €2.1B; federal government pays half of U-Bahn construction",
+  "url": "https://wien.orf.at/stories/3081092/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "fsw": {
+  "label": "ORF Wien: about 4,630 places and 2,440 supported flats in homeless services; 13,260 users and €166M in 2025",
+  "url": "https://wien.orf.at/stories/3377475/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "wwhDaily": {
+  "label": "Vienna City Council minutes, 22 June 2026: more than 7,000 people a day supported by homeless services",
+  "url": "https://www.wien.gv.at/mdb/gr/2026/gr-016-w-2026-06-22-088.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "rentBrake": {
+  "label": "Stadt Wien tenant advice: regulated rents may rise at most 1% in 2026 and 2% in 2027 (federal rent brake)",
+  "url": "https://www.wien.gv.at/wohnen/mieterhilfe-beratung",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "richtwert": {
+  "label": "ORF: the Vienna reference rent rises from €6.67 to €6.74 per m² on 1 April 2026",
+  "url": "https://orf.at/stories/3425026/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "permits": {
+  "label": "ORF: building permits in Vienna fell from 21,400 homes (2019) to 5,772 (2025), BUWOG/EHL market report",
+  "url": "https://orf.at/stories/3423706/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "sozialhilfeNeu": {
+  "label": "ORF: Nationalrat passes \"Sozialhilfe NEU\", in force 1 January 2027",
+  "url": "https://orf.at/stories/3450623/",
+  "verified": "2026-12-14",
+  "reviewMonths": 6
+ },
+ "shPlan": {
+  "label": "ORF: the agreed \"Sozialhilfe NEU\": fixed €1,230 base rate, integration phase for newcomers, new child rates",
+  "url": "https://orf.at/stories/3445879/",
+  "verified": "2026-12-14",
+  "reviewMonths": 6
+ },
+ "wms": {
+  "label": "Vienna Landtag motion, November 2025: about 135,000 people received Vienna minimum income in September 2025",
+  "url": "https://www.wien.gv.at/ma08/infodat/2025/lg-1492616-2025-lat.pdf",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "wmsCost": {
+  "label": "Vienna Landtag minutes, 20 October 2026: €1.14B spent on minimum income in 2025",
+  "url": "https://www.wien.gv.at/mdb/ltg/2026/ltg-015-w-2026-10-20-076.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "policeWien": {
+  "label": "Stadt Wien: district heads collect signatures for more police; Austria averages 333 officers per 100,000 residents, Vienna fewer",
+  "url": "https://www.wien.gv.at/politik/favoriten-floridsdorf-unterschriften-mehr-polizei",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "ghg": {
+  "label": "Stadt Wien energy report: local emissions 2.09 t CO2e per person in 2024, target path 1.91 t",
+  "url": "https://www.wien.gv.at/spezial/energiebericht/die-stadt-wien-arbeitet-an-der-energiewende/der-klimafahrplan-als-rahmen/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "ghgTotal": {
+  "label": "Stadt Wien climate monitoring: total emissions fell from just over 5 Mt (2005) to about 4 Mt CO2e",
+  "url": "https://www.wien.gv.at/spezial/klimafahrplan-monitoring/einleitung/klimakrise-in-wien-kennwerte-zeigen-die-veranderung/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "rausAusGas": {
+  "label": "Vienna environment report 2024/25: about 600,000 gas heaters to replace by 2040 (\"Raus aus Gas\")",
+  "url": "https://wien.gv.at/spezial/umweltbericht/themenfelder/energie/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "sima": {
+  "label": "Wiener Linien: U2xU5 progress, 12 stations and 11 km in total",
+  "url": "https://www.wienerlinien.at/u2-u5",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "ams": {
+  "label": "AMS Wien and Vienna police partnership (December 2026)",
+  "url": "https://www.ams.at/regionen/wien/news/2026/12/ams-wien-und-wiener-polizei-bauen-ihre-zusammenarbeit-aus",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wohnfonds": {
+  "label": "wohnfonds_wien, the city's land and renewal fund",
+  "url": "https://www.wohnfonds.wien.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wienEnergie": {
+  "label": "Wien Energie, owned by the city through Wiener Stadtwerke",
+  "url": "https://www.wienenergie.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "sozialmarkt": {
+  "label": "Social markets in Vienna (SOMA and others) sell food to low-income households",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "markets": {
+  "label": "Stadt Wien markets department (MA 59): permanent food markets",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wigev": {
+  "label": "Wiener Gesundheitsverbund, the city's hospital group",
+  "url": "https://gesundheitsverbund.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "old": {
+  "label": "Statistik Austria: about 340,000 Viennese aged 65+ (model estimate from 2025 population)",
+  "url": "https://www.statistik.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "sdw": {
+  "label": "Sucht- und Drogenkoordination Wien",
+  "url": "https://sdw.wien/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "fawos": {
+  "label": "FAWOS, Vienna's eviction-prevention service (Volkshilfe Wien, funded by the city)",
+  "url": "https://www.volkshilfe-wien.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "kiga": {
+  "label": "Stadt Wien: free kindergarten since 2009",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "waff": {
+  "label": "waff, the Vienna employment promotion fund",
+  "url": "https://www.waff.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "parkpickerl": {
+  "label": "Stadt Wien: citywide short-term parking zones since 1 March 2022",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "innereStadt": {
+  "label": "Stadt Wien: plan for a traffic-calmed 1st district with camera access control (model summary)",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "schools": {
+  "label": "Vienna Landtag minutes, April 2026: opposition criticises postponed school buildings",
+  "url": "https://www.wien.gv.at/mdb/ltg/2026/ltg-011-w-2026-04-28-017.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "airbnb": {
+  "label": "Vienna Building Code amendment (2023): short-term rentals limited to 90 days a year from July 2024",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "widmung": {
+  "label": "Vienna Building Code: zoning category \"subsidised housing\" (2019), two-thirds subsidised floor space",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "wirtschaftsagentur": {
+  "label": "Vienna Business Agency (Wirtschaftsagentur Wien)",
+  "url": "https://wirtschaftsagentur.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "cityStaff": {
+  "label": "Stadt Wien, employer of about 65,000 people incl. hospitals (model estimate)",
+  "url": "https://www.wien.gv.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "wohnbeihilfe": {
+  "label": "Vienna City Council minutes, 25 March 2026: general housing allowance widened in the 2026 budget",
+  "url": "https://www.wien.gv.at/mdb/gr/2026/gr-012-w-2026-03-25-008.htm",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "radoffensive": {
+  "label": "Stadt Wien: cycling offensive (Radwegoffensive) with €130M of investment",
+  "url": "https://www.5min.at/wien/5202511090821/mit-volldampf-richtung-klimaneutralitaet-wien-machts-vor/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "gdp": {
+  "label": "Statistik Austria regional accounts: Vienna gross regional product about €120B (model calibration)",
+  "url": "https://www.statistik.at/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "jobs": {
+  "label": "AMS / Dachverband: about 947,000 employees in Vienna (2026); sector split is a model estimate",
+  "url": "https://www.ams.at/regionen/wien",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "budgetCal": {
+  "label": "Vienna budget calendar: draft in autumn, City Council vote in December; accounts in June",
+  "url": "https://www.wien.gv.at/finanzen/budget/",
+  "verified": "2026-12-14",
+  "reviewMonths": null
+ },
+ "homelessReg": {
+  "label": "neunerhaus: 11,400 people registered homeless in Vienna in 2023",
+  "url": "https://www.neunerhaus.at/wp-content/uploads/2025/04/Wien-Wahl-2025-neunerhaus-fragt.pdf",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "evictRise": {
+  "label": "vienna.at: shelters full in summer 2026, more evictions",
+  "url": "https://www.vienna.at/wiener-notschlafstelle-musste-erstmals-menschen-abweisen/10532072",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "winter": {
+  "label": "news.at: winter shelters over 95% full, winter package 2026/27",
+  "url": "https://www.news.at/politik/winternotquartiere-in-wien-zu-mehr-als-95-prozent-belegt",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ }
+}

@@ -2887,7 +2887,7 @@ function render() {
 let pickCity = 'nyc';
 function startScreen() {
   $('#cities').innerHTML = CITIES.map(c => `<button class="city ${c.id === pickCity ? 'on' : ''}" data-c="${c.id}" ${c.ready ? '' : 'disabled'}><b>${esc(c.name)}</b><span>${esc(c.sub)}</span></button>`).join('');
-  $$('#cities .city').forEach(b => b.onclick = () => { pickCity = b.dataset.c; startScreen(); });
+  $$('#cities .city').forEach(b => b.onclick = () => { const c = CITIES.find(x => x.id === b.dataset.c); if (c && c.href) { location.href = c.href; return; } pickCity = b.dataset.c; startScreen(); });
   $$('#modeSeg button').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('#modeSeg button').forEach(x => x.classList.toggle('on', x === b)); });
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
   const shared = sharedPlanFromHash();

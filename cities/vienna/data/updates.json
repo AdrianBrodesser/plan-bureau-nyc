@@ -1,0 +1,8 @@
+[
+ {
+  "added": "2026-12-14",
+  "real": "Vienna's 2027 budget plans new borrowing of €1.46B, down from about €2.6B in 2025, after fare, fee and overnight-tax rises in 2026. The federal \"Sozialhilfe NEU\" law takes effect on 1 January 2027.",
+  "game": "The Vienna version starts in January 2027 from this budget path: borrowing beyond it strains the Stability Pact, and in the first quarter you decide how Vienna writes the new minimum-income rules into its own law.",
+  "src": ["budget27", "stabpakt", "sozialhilfeNeu"]
+ }
+]

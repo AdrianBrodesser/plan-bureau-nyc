@@ -2541,11 +2541,17 @@ function hazardPanel() {
     <p class="note">${X.hz.flash ? `Last cloudburst hit ${X.hz.flash.hit.slice(0, 3).map(cdLabel).join(', ')}. ` : ''}Heat risk combines poverty, age and education by district; flood exposure by district is a model estimate. Map layers show both.</p>`);
 }
 function backtestPanel() {
-  const b = backtest();
-  return xSec('Does the model reproduce the past?', `<p class="note">A model is only as good as its fit to what already happened. For Vienna there are few usable series yet. The crime equations are run on 2023–2025 using only the unemployment rate and the long-run trend, and compared with the murders the Vienna police recorded (19, 26 and 15).</p>
-    <div class="fig" id="btFig" style="height:240px"></div>
+  const b = backtest(), p = replayPermits(), f = replayFare();
+  return xSec('Does the model reproduce the past?', `<p class="note">A model is only as good as its fit to what already happened. Three checks against real Vienna data, including one the model fails.</p>
+    <h3>1. Murders, 2023–2025</h3><p class="note">The crime equations are run using only the unemployment rate and the long-run trend, and compared with the murders the Vienna police recorded (19, 26 and 15).</p>
+    <div class="fig" id="btFig" style="height:220px"></div>
     <div class="jtiles"><div class="jt"><span class="note">Average error</span><b class="num">${b.mape.toFixed(0)}%</b><span class="note">"no change" guess: ${b.mapeNaive.toFixed(0)}%</span></div><div class="jt"><span class="note">What it shows</span><b class="num" style="font-size:24px">Not much</b><span class="note">with 15–26 murders a year, chance dominates</span></div></div>
-    <p class="note">For Vienna, sensible next checks are the 2023–25 permit slump and the effect of the 2026 fare rise on ridership.</p>`);
+    <h3>2. The building-permit slump, 2022–2025</h3><p class="note">Homes approved in new buildings fell from ${n0(p.obs[0])} in 2022 to ${n0(p.obs[3])} in 2025 (Statistik Austria; 2025 preliminary). The game's private building responds to the business climate and the housing shortage, not to interest rates. Replayed with its own drivers it stays at the 2022 level and misses the slump: interest rates jumped from 0% to 4% and building costs rose sharply.</p>
+    <div class="fig" id="btPerm" style="height:220px"></div>
+    <div class="jtiles"><div class="jt"><span class="note">Average error 2023–25</span><b class="num">${p.mape.toFixed(0)}%</b><span class="note">the model fails this test</span></div><div class="jt"><span class="note">What the game does about it</span><b class="num" style="font-size:22px">Starts at the low</b><span class="note">private building begins at about ${n0(ASSUME.privPermits.v)} homes a year and does not recover by itself when rates fall</span></div></div>
+    <h3>3. The 2026 fare rise</h3><p class="note">The annual pass went from €365 to €467 in January 2026. The game's fare law implies about 2% fewer riders from such a rise. Its forecast for 2026: about ${n0(f.pred)} million passengers, against ${n0(f.noRise)} million without the rise. Wiener Linien publishes the real 2026 figure in early 2027; this check will then be filled in. So far, season tickets saw a wave of cancellations in November 2025 but recovered quickly with new subscriptions.</p>
+    <div class="fig" id="btFare" style="height:200px"></div>
+    <p class="note">Sources: ${srcA('permits')}, ${srcA('permitsSA')}, ${srcA('wlBilanz')}, ${srcA('fares2026')}.</p>`);
 }
 function migPanel() {
   const O = S.oc; if (!O) return '';
@@ -2715,11 +2721,11 @@ function foodPanel() {
   return xSec('Food', `<p class="note">Food in Vienna is sold by supermarkets, markets and shops. The city's levers are money, its 17 permanent markets and the safety net: minimum income, social markets and free meals at all-day schools.</p>
     <div class="jtiles">
       <div class="jt"><span class="note">Cannot afford a proper meal every other day</span><b class="num">${pct(F.insec * 100, 1)}</b><span class="note">of Viennese; ${pct(INSEC0 * 100, 1)} at the start (estimate)</span></div>
-      <div class="jt"><span class="note">On minimum income</span><b class="num">≈135,000</b><span class="note">people (September 2025); €1.14B in 2025</span></div>
+      <div class="jt"><span class="note">On minimum income</span><b class="num">≈147,000</b><span class="note">people on average in 2025 (7.2% of Viennese); €1.14B spent</span></div>
       <div class="jt"><span class="note">City grocery halls open</span><b class="num">${n0(F.stores)}</b><span class="note">${nextStore ? 'next one ' + nextStore : 'law: ' + esc(optOf(S, 'food').name)}</span></div>
     </div>
     <div class="grid g2">
-      <div class="card"><h3>Minimum income ${qg('snap', 'minimum income')}</h3><p>${esc(snapTxt)}</p><p class="note">Sources: ${srcA('shPlan')}, ${srcA('wms')}.</p></div>
+      <div class="card"><h3>Minimum income ${qg('snap', 'minimum income')}</h3><p>${esc(snapTxt)}</p><p class="note">Sources: ${srcA('shPlan')}, ${srcA('ms2025')}, ${srcA('wmsCost')}.</p></div>
       <div class="card"><h3>Social markets and food banks ${qg('cfc', 'social markets')}</h3>${progSliders('food', 'pgi')}<p class="note">Most are run by charities today; the city can fund more.</p></div>
       <div class="card"><h3>Meals at school and kindergarten</h3><p>Lunch is free at Vienna's all-day public compulsory schools. Kindergarten is free apart from meals, whose price rose in 2026. Free meals reach children whose families would otherwise skip them.</p></div>
       <div class="card"><h3>The wholesale market ${qg('hunts', 'the wholesale market')}</h3><p>Much of the city's fresh produce passes through the Großmarkt Wien in Inzersdorf. Extra city money for cold storage and logistics keeps food moving when storms or heat disrupt supply.</p><p class="note">Now: ${bn(S.plan.cap.hunts || 0)} a year extra. <a class="lk" href="#dx-cap-hunts" data-goto="decide">Change on Decisions</a></p></div>
@@ -2810,7 +2816,7 @@ function newsPanel() {
 // ---------- Wiener Linien ----------
 function mtaPanel() {
   const M = S.mta; if (!M) return '';
-  return xSec('Wiener Linien', `<p class="note">The city owns Wiener Linien and sets the fares. In January 2026 the annual pass went from €365 to €467; 903 million passengers rode in 2025 and 1.34 million people held a season ticket. The city covers the operating loss and most investment; the federal state pays half of new U-Bahn lines. City levers: the fare law, the "Wiener Linien service" law and transit investment in the Plan.</p>
+  return xSec('Wiener Linien', `<p class="note">The city owns Wiener Linien and sets the fares. In January 2026 the annual pass went from €365 to €467, and from 2027 it follows inflation (€483.10). 903 million passengers rode in 2025 and 1.34 million people held a season ticket. The city covers the operating loss and most investment; the federal state pays half of new U-Bahn lines. City levers: the fare law, the "Wiener Linien service" law and transit investment in the Plan.</p>
     <div class="jtiles"><div class="jt"><span class="note">Annual pass</span><b class="num">${S.pol.transit === 't2' ? 'Free' : S.pol.transit === 't1' ? '€365' : '€467'}</b><span class="note">${S.pol.transit === 't2' ? 'no fares at all' : 'single ticket €3.20'}</span></div><div class="jt"><span class="note">Passengers</span><b class="num">${n0(S.tr.rides)}M</b><span class="note">a year</span></div><div class="jt"><span class="note">Service lost to cuts</span><b class="num">${pct(M.cut * 100, 1)}</b><span class="note">of riders</span></div></div>
     <p class="note">Sources: ${srcA('wlBilanz')}, ${srcA('fares2026')}.</p>`);
 }
@@ -2852,6 +2858,8 @@ function addExtras() {
   if ($('#svH')) { const pr = (k, c) => [{ name: '', color: c, pts: series(k) }, { name: '', color: c, pts: pseries(k), dash: true, dot: false }]; lineChart($('#svH'), pr('heat', 'var(--s2)'), { yf: v => n0(v), zero: true }); lineChart($('#svF'), pr('protect', 'var(--s1)'), { yf: v => pct(v, 0), zero: true, ymax: 100 }); }
   if ($('#offFig')) { const h = S.hist; lineChart($('#offFig'), [{ name: 'Flats listed for tourists', color: 'var(--ink)', pts: h.map(x => [x.t, x.offVac ?? OF0.list]), w: 2.5 }], { xf: t => qLabelT(t), yf: v => n0(v), rlab: true, zero: true }); }
   if ($('#bizFig')) { const h = S.hist; lineChart($('#bizFig'), [{ name: 'Opened', color: 'var(--good)', pts: h.map(x => [x.t, x.bizOpen || 0]), w: 2 }, { name: 'Closed', color: 'var(--red)', pts: h.map(x => [x.t, x.bizClose || 0]), w: 2 }, { name: 'Moved away', color: 'var(--ink2)', pts: h.map(x => [x.t, x.bizMoved || 0]), w: 2, dash: true }], { yf: v => n0(v), zero: true, rlab: true }); }
+  if ($('#btPerm')) { const p = replayPermits(); lineChart($('#btPerm'), [{ name: 'Approved (Statistik Austria)', color: 'var(--ink)', pts: p.years.map((y, i) => [y, p.obs[i]]), w: 2.5 }, { name: 'Model replay', color: 'var(--red)', pts: p.years.map((y, i) => [y, p.model[i]]), dash: true, w: 2 }], { xf: x => String(x), yf: v => n0(v), zero: true, rlab: true }); }
+  if ($('#btFare')) { const f = replayFare(); lineChart($('#btFare'), [{ name: 'Passengers (million)', color: 'var(--ink)', pts: f.years.slice(0, 2).map((y, i) => [y, f.obs[i]]), w: 2.5 }, { name: 'Model forecast', color: 'var(--red)', pts: [[2025, f.obs[1]], [2026, f.pred]], dash: true, w: 2 }], { xf: x => String(x), yf: v => n0(v), rlab: true }); }
   if ($('#btFig')) { const b = backtest(); lineChart($('#btFig'), [{ name: 'Recorded', color: 'var(--ink)', pts: b.years.map((y, i) => [y, b.actual[i]]), w: 2.5 }, { name: 'Model', color: 'var(--red)', pts: b.years.map((y, i) => [y, b.model[i]]), dash: true, w: 2 }], { xf: x => String(x), yf: v => n0(v), zero: true, rlab: true }); }
 }
 

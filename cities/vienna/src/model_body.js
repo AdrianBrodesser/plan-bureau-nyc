@@ -71,7 +71,7 @@ const LAWS = [
     { id: 'f4', name: 'Ration cards for staples', desc: 'Every resident gets a monthly staples quota. Hunger falls, but choice and support fall too.', prec: 'Austrian food ration cards 1939–53.', fx: { ration: true, support: -6, black: 3, op: 0.12 } },
   ]},
   { id: 'transit', name: 'Public transport fares', opts: [
-    { id: 't0', name: '€467 annual pass', desc: 'The Wiener Linien annual pass rose from €365 to €467 in January 2026; a single ticket costs €3.20. The city owns Wiener Linien and sets the fares.', prec: 'Status quo. About 1.34 million people held a season ticket in 2025.', src: 'fares2026', fx: {} },
+    { id: 't0', name: '€467 annual pass, then with inflation', desc: 'The Wiener Linien annual pass rose from €365 to €467 in January 2026 and follows inflation from 2027 (€483.10); a single ticket costs €3.20. The city owns Wiener Linien and sets the fares.', prec: 'Status quo. About 1.34 million people held a season ticket in 2025.', src: 'fares2026', fx: {} },
     { id: 't1', name: 'Back to the €365 pass', desc: 'Return to "one euro a day". Costs about €0.1B a year in lost fares; more people buy passes.', prec: 'Vienna\'s €365 pass (2012–25) roughly doubled the number of annual-pass holders.', src: 'fares2026', fx: { op: 0.1, rides: 0.02, support: 2 } },
     { id: 't2', name: 'Fare-free public transport', desc: 'Buses, trams and U-Bahn free in Vienna: replace about €0.75B a year of fares. Regional trains (ÖBB) in the city must be paid for too.', prec: 'Luxembourg made all public transport free in 2020; Tallinn in 2013.', src: 'wlBilanz', fx: { op: 0.8, rides: 0.1, support: 3 } },
   ]},
@@ -1478,12 +1478,19 @@ function seaStep(s) {
 }
 
 // ===== REPLAYS: run parts of the model on real episodes =====
+// Replays against real Vienna data (see Sources page). Permits: Statistik Austria, dwellings approved in new buildings in Vienna
+// (2022: WIFO 13,218; 2023: ≈10,500; 2024: 539 + 8,588 + 18; 2025: 561 + 8,300 + 45, preliminary). Fares: annual pass €365 → €467
+// in January 2026; 903M passengers in 2025 (+3.4% on 2024). 2026 ridership is published by Wiener Linien in early 2027.
 const REPLAY = {
-  rent: { years: [2019, 2020, 2021, 2022, 2023, 2024], obs: { 2019: 5.5, 2020: 6.5, 2022: 9.9, 2024: 9.2 }, pioc: [3.2, 3.0, 4.2, 8.1, 3.9, 6.3], allowed: [1.5, 0, 0.75, 3.25, 3.0, 2.75] },
-  permits: { years: [2019, 2020, 2021, 2022, 2023, 2024], obs: [null, null, 23352, 68610, 16359, 15626] },
+  permits: { years: [2022, 2023, 2024, 2025], obs: [13218, 10500, 9145, 8906] },
+  fare: { years: [2024, 2025, 2026], obs: [873, 903, null], pass: [365, 365, 467] },
 };
-function replayRent() { const R0 = REPLAY.rent; let d = 5.5; const model = [d]; for (let i = 0; i < R0.years.length - 1; i++) { d = d + 0.6 * (R0.pioc[i] - R0.allowed[i]) - (d - 5.5) * 0.04; model.push(+d.toFixed(2)); } return { years: R0.years, model, obs: R0.years.map(y => R0.obs[y] ?? null) }; }
-function replayPermits() { const base = 22000, rush = base * 8.5 * 0.25; return { years: REPLAY.permits.years, model: REPLAY.permits.years.map(y => y <= 2021 ? base : y === 2022 ? Math.round(base * 0.75 + rush) : Math.round(base * 0.75)), noExp: REPLAY.permits.years.map(y => y <= 2021 ? base : Math.round(base * 0.75)), obs: REPLAY.permits.obs }; }
+// The model's private building has no interest-rate channel: replayed with its own drivers (business climate roughly flat), it keeps
+// 2022's level. The gap shows what the model cannot explain: the jump in interest rates and building costs from 2022.
+function replayPermits() { const R0 = REPLAY.permits; const model = R0.years.map(() => R0.obs[0]); const err = R0.years.slice(1).map((y, i) => Math.abs(model[i + 1] - R0.obs[i + 1]) / R0.obs[i + 1] * 100); return { years: R0.years, obs: R0.obs, model, mape: err.reduce((a, v) => a + v, 0) / err.length }; }
+// Fare response from the game's own fare law (back to €365 = +2% riders): about −2% riders for the 2026 rise, on top of trend growth
+// (population +1%/yr; the 2025 post-pandemic recovery of +3.4% is not assumed to continue).
+function replayFare() { const R0 = REPLAY.fare, cut = 0.02; const pred = Math.round(R0.obs[1] * 1.01 * (1 - cut)); return { years: R0.years, obs: R0.obs, model: [R0.obs[0], R0.obs[1], pred], noRise: Math.round(R0.obs[1] * 1.01), pred }; }
 
 // ===== OPEN CITY, DELIVERY LIMITS, BEHAVIOURAL RESPONSES =====
 // Households move in and out as their net gain from city policy changes. Some leavers keep their Vienna job and commute in
@@ -2225,4 +2232,4 @@ function balances(s) {
 
 function fmt(n) { n = Math.round(n); return n.toLocaleString('en-US'); }
 
-if (typeof module !== 'undefined') module.exports = { PROGRAMS, progOf, progAmt, progCost, progRamp, progStep, TPROJ, TP_BASE, tpOf, tpPropose, tpChance, tpStep, tpOpenYear, SNAP0, SNAP_OPTS, snapOf, snapStep, snapDecide, snapInsec, OP_BASE, OPGf, opOf, opStep, groupShare, borSupport, blocShift, voteShare0, AL_P, alOf, alParts, alChance, alDecide, alBlocked, mtaOf, iceOf, newsOf, voteShare, pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayRent, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };
+if (typeof module !== 'undefined') module.exports = { PROGRAMS, progOf, progAmt, progCost, progRamp, progStep, TPROJ, TP_BASE, tpOf, tpPropose, tpChance, tpStep, tpOpenYear, SNAP0, SNAP_OPTS, snapOf, snapStep, snapDecide, snapInsec, OP_BASE, OPGf, opOf, opStep, groupShare, borSupport, blocShift, voteShare0, AL_P, alOf, alParts, alChance, alDecide, alBlocked, mtaOf, iceOf, newsOf, voteShare, pushDecision, nextDecision, rgbOf, rgbChance, rgbVote, rgbLeases, BUD_OPTS, budOf, budCost, budAsk, budDecide, OF0, ofOf, ofStep, SB0, sbOf, sbStep, copaOn, FED0, FED_THREATS, FED_OPTS, fedOf, fedHeld, fedStep, fedDecide, HR0, hrOf, hrStep, dealPer, lawRadical, cnOf, seatsOf, grudgeOf, dealCost, dealQuote, makeDeal, primOpen, charterOptions, crcBallotYear, crcYes, startCRC, cnStep, PRIM, DEAL_VOTE, DEAL_MAX, OPEN_2029, CHARTER_OK, SEATS0, councilVote, auditChecks, ocInit, OC0, SITES, ldInit, proposeSite, sitesCap, siteChance, tollNow, scInit, hpInit, flInit, replayFare, replayPermits, REPLAY, ROAD0, SC0, HP0, cityInit, cityStep, hhSummary, backtest, BACKTEST, SUB_LINES, BIZ_SECT, GRID_SHAPE, cdLabel, JS0, jsInit, CLIMATE, cbInit, REGIMES, deepInit, LIVE, LV, U0, TAX0, TAXDEF, GROUPS, BLOCS, CONTRACTS, RAISE_OPTS, taxCalc, distribution, councilVote, propTaxVote, applyDecision, ratingName, lawRadical, SOURCES, BOROUGHS, SECTORS, LAWS, TRAIN, CAPITAL, HIST, CITIES, ASSUME, GOALDEF, newGame, step, project, balances, fxAll, snapshotKPIs, clone, cityPov, qLabel, fmt, optOf, solveGen, monteCarlo, sensitivity, evalPlan, voteShare, gap, goalVal, lite };

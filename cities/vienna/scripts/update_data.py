@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Refresh the live figures that Plan Bureau Vienna starts from.
 
-Source (public, no key needed):
+Sources (public, no key needed):
   * Eurostat, population on 1 January by NUTS 2 region (demo_r_d2jan, region AT13 = Vienna).
+  * AMS Wien monthly labour-market report (PDF): unemployment rate, national method.
 
-Other starting figures (AMS unemployment, district data, budget) are checked by hand on the
-schedule in data/manual.json; the site flags them when a check is due.
+Other starting figures (district data, budget) are checked by hand on the schedule in
+data/manual.json; the site flags them when a check is due.
 
 Safety rules: a figure is only replaced when the new value is inside sane bounds and has not
 jumped too far from the previous value. Anything that fails keeps its old value and is listed in
@@ -15,7 +16,7 @@ Usage:
   python cities/vienna/scripts/update_data.py            # fetch and update data/live.json
   python cities/vienna/scripts/update_data.py --dry-run  # fetch and report, write nothing
 """
-import argparse, datetime as dt, json, urllib.request
+import argparse, datetime as dt, io, json, re, subprocess, tempfile, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +25,9 @@ REPORT_PATH = ROOT / "data" / "update_report.md"
 UA = "PlanBureauVienna-data-updater/1.0"
 EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan"
             "?geo=AT13&sex=T&age=TOTAL&unit=NR&format=JSON&lang=EN")
-BOUNDS = {"city.pop": (1_800_000, 2_400_000, 0.05)}
+BOUNDS = {"city.pop": (1_800_000, 2_400_000, 0.05), "city.unemp": (4.0, 20.0, 0.25)}
+AMS_URL = "https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_arbeitsmarktreport_{m}_{y}.pdf"
+MONTHS = ["jaenner", "februar", "maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"]
 
 
 def fetch_json(url):
@@ -40,6 +43,54 @@ def latest_jsonstat(d):
     vals = {int(k): v for k, v in d["value"].items()}
     pos = max(vals)
     return by_pos[pos], vals[pos]
+
+
+def fetch_bytes(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def pdf_text(data):
+    """Text of the first pages of a PDF: pypdf if installed, else poppler's pdftotext."""
+    try:
+        from pypdf import PdfReader
+        rd = PdfReader(io.BytesIO(data))
+        return "\n".join((p.extract_text() or "") for p in rd.pages[:3])
+    except ImportError:
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+            f.write(data); f.flush()
+            return subprocess.run(["pdftotext", "-l", "3", "-layout", f.name, "-"], capture_output=True, text=True, check=True).stdout
+
+
+def parse_ams(text):
+    """Vienna unemployment rate (national method) from an AMS Wien monthly report.
+
+    The first page has a line like
+      'Arbeitslosenquote in % (geschätzter Wert) * 11,6% -0,2 7,6% 0,1'
+    where the first percentage is Vienna and the second Austria."""
+    m = re.search(r"Arbeitslosenquote in %.{0,80}?(\d{1,2}),(\d)\s*%", text, re.S)
+    if not m:
+        raise ValueError("unemployment line not found")
+    rate = float(f"{m.group(1)}.{m.group(2)}")
+    title = re.search(r"Arbeitsmarkt\s+(J[äa]n+er|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(20\d\d)", text)
+    return rate, (title.group(1) + " " + title.group(2)) if title else None
+
+
+def latest_ams(today):
+    """Try the newest monthly report first, going back up to four months."""
+    y, m = today.year, today.month
+    for _ in range(5):
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        url = AMS_URL.format(m=MONTHS[m - 1], y=y)
+        try:
+            rate, label = parse_ams(pdf_text(fetch_bytes(url)))
+            return rate, f"{y}-{m:02d}", url
+        except Exception:
+            continue
+    raise RuntimeError("no AMS report could be read for the last five months")
 
 
 def accept(key, new, old):
@@ -70,6 +121,18 @@ def main():
             report.append(f"- city.pop: kept {old}; new value {v} rejected ({why})")
     except Exception as e:  # source down or format changed: keep the old value
         report.append(f"- city.pop: kept old value; fetch failed ({type(e).__name__}: {e})")
+    try:
+        rate, as_of, url = latest_ams(dt.date.today())
+        old = (vals.get("city.unemp") or {}).get("v")
+        ok, why = accept("city.unemp", rate, old)
+        if ok:
+            vals["city.unemp"] = {"v": rate, "asOf": as_of, "src": "AMS Wien monthly labour-market report (national method)",
+                                  "url": url, "method": "auto", "fetched": today}
+            report.append(f"- city.unemp: {old} → {rate} ({as_of})")
+        else:
+            report.append(f"- city.unemp: kept {old}; new value {rate} rejected ({why})")
+    except Exception as e:
+        report.append(f"- city.unemp: kept old value; fetch failed ({type(e).__name__}: {e})")
     live["generated"] = today
     if a.dry_run:
         print("\n".join(report)); return

@@ -40,7 +40,8 @@
   "label": "AMS Wien labour-market statistics: 11.6% unemployment in November 2026 (national method)",
   "url": "https://www.ams.at/regionen/wien",
   "verified": "2026-12-14",
-  "reviewMonths": 3
+  "reviewMonths": 3,
+  "autoUpdates": "city.unemp"
  },
  "ams2025": {
   "label": "AMS Wien: 2025 unemployment by AMS office, 9.6% to 15.7% (20th district highest); Vienna 11.9%",
@@ -375,6 +376,49 @@
  "winter": {
   "label": "news.at: winter shelters over 95% full, winter package 2026/27",
   "url": "https://www.news.at/politik/winternotquartiere-in-wien-zu-mehr-als-95-prozent-belegt",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "amsRep": {
+  "label": "AMS Wien monthly report",
+  "url": "https://www.ams.at/arbeitsmarktdaten-und-medien/arbeitsmarkt-daten-und-arbeitsmarkt-forschung/der-wiener-arbeitsmarkt",
+  "verified": "2026-12-14",
+  "reviewMonths": null,
+  "autoUpdates": "city.unemp"
+ },
+ "permitsSA": {
+  "label": "permitsSA",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "boris": {
+  "label": "boris",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "ms2025": {
+  "label": "ms2025",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "pass2027": {
+  "label": "pass2027",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "incomeBez": {
+  "label": "incomeBez",
+  "url": "",
+  "verified": "2026-12-14",
+  "reviewMonths": 12
+ },
+ "vote2025hi": {
+  "label": "vote2025hi",
+  "url": "",
   "verified": "2026-12-14",
   "reviewMonths": 12
  }

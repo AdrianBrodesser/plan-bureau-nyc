@@ -36,12 +36,14 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
         run: |
+          pip install --quiet pypdf
           python scripts/update_data.py
           python cities/vienna/scripts/update_data.py
 
       - name: Test and build
         run: |
           python tests/test_update.py
+          python tests/test_vienna_update.py
           python scripts/build.py
           node tests/test_model.js && node tests/test_directions.js && node tests/test_vienna.js
 

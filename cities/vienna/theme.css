@@ -118,3 +118,4 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vred)}
 .hero>.wrap{position:relative;z-index:3}
 .hero .skyline{z-index:1}
 @media (min-width:900px){.bar .brand{letter-spacing:.06em;font-size:14.5px;white-space:nowrap}}
+.rail .railhead{font-size:15px!important;letter-spacing:.04em!important}

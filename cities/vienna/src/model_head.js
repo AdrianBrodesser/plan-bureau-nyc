@@ -5,6 +5,13 @@ const LIVE = (typeof LIVE_DATA !== 'undefined' && LIVE_DATA) || (() => { try { r
 function LV(k, d) { const x = LIVE.values && LIVE.values[k]; return x && typeof x.v === 'number' && isFinite(x.v) ? x.v : d; }
 // ===== DATA: every figure carries a source key (see SOURCES) or is marked as a model assumption =====
 const SOURCES = {
+  permitsSA: ['Statistik Austria: building permits 2024 and 2025, Vienna 9,145 and 8,906 homes in new buildings (2025 preliminary)', 'https://www.statistik.at/fileadmin/announcement/2026/04/20260424Baubewilligungen2025.pdf'],
+  boris: ['Stadt Wien: after the record flood of September 2024 the Wien river basins at Auhof were rebuilt and their walls raised', 'https://www.wien.gv.at/umwelt/wienfluss-hochwasserschutz-ausgebaut'],
+  ms2025: ['Stadt Wien press service, 3 December 2026: 146,983 people on minimum income in 2025 (−1.5%), rate 7.2% after 7.4%', 'https://presse.wien.gv.at/presse/2026/12/03/wiener-mindestsicherung-weniger-beziehende-2025-rueckgang-setzt-sich-2026-fort'],
+  amsRep: ['AMS Wien labour-market report November 2026: unemployment 11.6% (−0.2 points), 124,277 registered unemployed, 33,727 in training', 'https://www.ams.at/content/dam/download/arbeitsmarktdaten/wien/900_arbeitsmarktreport_november_2026.pdf'],
+  pass2027: ['ORF Wien: annual pass rises to €483.10 in 2027 (+3.45%), indexed to inflation from now on', 'https://wien.orf.at/stories/3376621/'],
+  incomeBez: ['Stadt Wien statistics: annual pay of employees by district (Statistik Austria wage-tax statistics)', 'https://www.wien.gv.at/statistik/einkommen-bezirke'],
+  vote2025hi: ['Vienna electoral office: 2025 City Council election, districts with the highest SPÖ and FPÖ shares', 'https://www.wien.gv.at/wahlergebnis/de/GR251/minmax-SP%C3%96-high.html'],
   pop: ['Statistik Austria / Stadt Wien: 2,028,289 residents on 1 January 2025; population by district', 'https://www.wien.gv.at/statistik/bevoelkerung'],
   popStat: ['Stadt Wien statistics: 36.4% of residents were foreign citizens on 1 January 2025', 'https://www.wien.gv.at/statistik/bevoelkerung'],
   income: ['Statistik Austria wage-tax statistics 2018: median net pay per employee by district (Stadt Wien table)', 'https://www.wien.gv.at/statistik/arbeit'],
